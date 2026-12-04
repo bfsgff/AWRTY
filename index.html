@@ -8707,10 +8707,11 @@ const TORYAK_ASSET_GLB_WATCH='';
   async function pushGame(rec){
     const m=await tgCloud.putGame(rec);rec.cloud=m.cloud;rec.cloudSynced=true;rec.updatedAt=m.updatedAt;await saveGameRecord(rec);return rec;
   }
-  let syncingG=false;
+  let syncingGPromise=null;
   async function syncGames(){
-    if(syncingG||!window.tgCloud) return;syncingG=true;
-    try{
+    if(syncingGPromise)return syncingGPromise;
+    if(!window.tgCloud)return;
+    const pending=(async()=>{
       const remote=await tgCloud.listGames();if(!remote) return;
       const local=await getAllGameRecords(),lm=new Map(local.map(r=>[r.id,r])),rm=new Set();let changed=false;
       for(const {id,data} of remote){
@@ -8739,7 +8740,9 @@ const TORYAK_ASSET_GLB_WATCH='';
         try{await pushGame(l);changed=true;}catch(e){console.warn('game upload',e);}
       }
       if(changed){gamesGrid.querySelectorAll('[data-published-game]').forEach(c=>{(c._urls||[]).forEach(u=>URL.revokeObjectURL(u));c.remove();});await loadPublishedGames();}
-    }finally{syncingG=false;}
+    })();
+    syncingGPromise=pending;
+    try{await pending;}finally{if(syncingGPromise===pending)syncingGPromise=null;}
   }
   window.tgSyncGames=syncGames;
   let nmT=0;
