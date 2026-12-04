@@ -1757,6 +1757,7 @@ body.lang-ltr .welcome-card{text-align:center}.lang-ltr .welcome-search,.lang-lt
 .toryak-game-card-info{direction:rtl;padding:22px 20px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;min-width:0;}
 .toryak-game-card-info h2{font-size:1.16rem;margin:0;}
 .toryak-game-card-info p{font-size:.86rem;line-height:1.6;color:rgba(255,255,255,.68);margin:0 0 7px;}
+.toryak-local-only-badge{display:inline-block;padding:4px 9px;border:1px solid rgba(255,210,168,.32);border-radius:20px;color:#ffd2a8;font-size:.72rem;}
 .toryak-game-open{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;border-radius:11px;padding:9px 16px;cursor:pointer;font:inherit;font-size:.85rem;}
 .toryak-game-open:hover{background:rgba(255,255,255,.2);}
 .toryak-game-open:disabled{opacity:.55;cursor:default;}
@@ -7800,10 +7801,15 @@ const TORYAK_ASSET_GLB_WATCH='';
     }
     const info=document.createElement('div');info.className='toryak-game-card-info';
     const h=document.createElement('h2');h.textContent=rec.name;
-    const p=document.createElement('p');p.textContent=rec.description||'لعبة منشورة على الموقع';
+    const p=document.createElement('p');p.textContent=rec.description||'لعبة';
+    if(!rec.cloudSynced){
+      const badge=document.createElement('span');badge.className='toryak-local-only-badge';
+      badge.textContent='محفوظة على هذا الجهاز فقط';badge.title='لم يتم رفع اللعبة إلى المنشورات المشتركة';
+      info.append(h,p,badge);
+    }else info.append(h,p);
     const b=document.createElement('button');b.type='button';b.className='toryak-game-open';b.textContent=dlLabel(rec);
     b.addEventListener('click',()=>downloadGame(rec));
-    info.append(h,p,b);card.append(cover,info);
+    info.append(b);card.append(cover,info);
     card.addEventListener('click',e=>{if(!e.target.closest('button')) openDetail(rec);});
     gamesGrid.appendChild(card);
   }
@@ -7842,6 +7848,10 @@ const TORYAK_ASSET_GLB_WATCH='';
     author.append(ownerButton,ownerName);
     const title=document.createElement('h2');title.textContent=rec.title||'فكرة فنية';
     const description=document.createElement('p');description.textContent=rec.description||'';
+    if(!rec.sample&&!rec.cloudSynced){
+      const badge=document.createElement('span');badge.className='toryak-local-only-badge';
+      badge.textContent='محفوظ على هذا الجهاز فقط';info.appendChild(badge);
+    }
     const actions=document.createElement('div');actions.className='toryak-art-card-actions';
     const views=document.createElement('span');views.className='toryak-art-card-views';
     views.textContent='المشاهدات: '+((Number(rec.views)||0)+(Number(rec.localViews)||0));
@@ -8733,7 +8743,7 @@ const TORYAK_ASSET_GLB_WATCH='';
           await dbTx('games','readwrite',s=>s.delete(l.id));changed=true;
         }
       }
-      if(userKey()!=='guest') for(const l of local){
+      if(userKey()!=='guest'&&window.tgCloud.canWrite()) for(const l of local){
         if(l.cloudSynced||rm.has(l.id)) continue;
         if(l.owner&&l.owner!==userKey()) continue;
         if(!l.owner){l.owner=userKey();l.ownerName=me.name||'';l.ownerPhoto=me.photo||'';l.ownerJoined=window.__joined(userKey());}
@@ -8771,11 +8781,15 @@ const TORYAK_ASSET_GLB_WATCH='';
       await saveGameRecord(rec);addPublishedCard(rec);
       let msg=prev?'تم تحديث اللعبة وحفظ إضافاتك بدون حذفها.':'تم حفظ اللعبة.';
       if(window.tgCloud&&await tgCloud.ok()){
-        st.textContent='جارٍ النشر للجميع...';
-        try{await pushGame(rec);addPublishedCard(rec);msg=prev?'تم تحديث اللعبة ونُشرت للجميع.':'تم نشر اللعبة للجميع.';}
-        catch(ce){console.warn(ce);
-          if(ce.message==='name-taken'&&!prev){await dbTx('games','readwrite',s=>s.delete(rec.id));const cc=gamesGrid.querySelector('[data-published-game="'+CSS.escape(rec.id)+'"]');if(cc) cc.remove();st.textContent='⚠ هذا الاسم مطابق لاسم لعبة أو مجسم موجود. اختر اسمًا آخر.';return;}
-          msg=ce.message==='too-large'?'حُفظت على جهازك فقط: أحد الملفات أكبر من 25 ميجا.':'حُفظت على جهازك فقط، تعذر النشر للجميع ['+(ce.code||ce.message)+'] اضغط على ⚠ أسفل الشاشة لمعرفة السبب.';}
+        if(!tgCloud.canWrite()){
+          msg=prev?'حُفظت تعديلات اللعبة على هذا الجهاز فقط؛ النشر للجميع يتطلب تسجيل الدخول بحساب Firebase.':'حُفظت اللعبة على هذا الجهاز فقط؛ النشر للجميع يتطلب تسجيل الدخول بحساب Firebase.';
+        }else{
+          st.textContent='جارٍ النشر للجميع...';
+          try{await pushGame(rec);addPublishedCard(rec);msg=prev?'تم تحديث اللعبة ونُشرت للجميع.':'تم نشر اللعبة للجميع.';}
+          catch(ce){console.warn(ce);
+            if(ce.message==='name-taken'&&!prev){await dbTx('games','readwrite',s=>s.delete(rec.id));const cc=gamesGrid.querySelector('[data-published-game="'+CSS.escape(rec.id)+'"]');if(cc) cc.remove();st.textContent='⚠ هذا الاسم مطابق لاسم لعبة أو مجسم موجود. اختر اسمًا آخر.';return;}
+            msg=ce.message==='too-large'?'حُفظت على جهازك فقط: أحد الملفات أكبر من 25 ميجا.':'حُفظت على جهازك فقط، تعذر النشر للجميع ['+(ce.code||ce.message)+'] اضغط على ⚠ أسفل الشاشة لمعرفة السبب.';}
+        }
       }else msg+=' (على هذا الجهاز فقط: النشر للجميع غير مفعّل)';
       st.textContent=msg;
       this.reset();resetCover();resetVideo();exitDev();updateLivePreview();
