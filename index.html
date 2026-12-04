@@ -138,6 +138,7 @@
             padding: 3px;
             background: conic-gradient(from 0deg, transparent 0%, transparent 70%, #ffffff 90%, #ffffff 100%);
             -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
             -webkit-mask-composite: xor;
             mask-composite: exclude;
             opacity: 0;
@@ -431,39 +432,6 @@
 
         .restart-btn:hover {
             background: rgba(255, 255, 255, 0.25);
-        }
-
-        /* تنسيق لعبة حل الألغاز السريعة */
-        .puzzle-question {
-            font-size: 0.95rem;
-            text-align: center;
-            margin-bottom: 15px;
-            line-height: 1.4;
-            color: #fff;
-        }
-
-        .puzzle-options {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            width: 100%;
-        }
-
-        .puzzle-option-btn {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 10px 15px;
-            border-radius: 12px;
-            color: #fff;
-            cursor: pointer;
-            font-size: 0.9rem;
-            text-align: right;
-            transition: all 0.2s;
-        }
-
-        .puzzle-option-btn:hover {
-            background: rgba(255, 255, 255, 0.18);
-            border-color: #fff;
         }
 
         /* تنسيق لعبة تفادي السيارات المصغرة */
@@ -1275,7 +1243,7 @@
     .published-model-preview canvas { position:absolute; inset:0; width:100%; height:100%; display:block; z-index:1; }
     .published-model-info { padding:22px 20px; display:flex; flex-direction:column; justify-content:center; gap:8px; min-width:0; }
     .published-model-info .model-name { font-size:1.28rem; line-height:1.25; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .published-model-info .model-desc { font-size:.84rem; line-height:1.4; color:rgba(255,255,255,.68); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+    .published-model-info .model-desc { font-size:.84rem; line-height:1.4; color:rgba(255,255,255,.68); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; overflow:hidden; }
     .published-model-badge { font-size:.68rem; color:#a9d6ff; letter-spacing:.04em; }
     @media (max-width:760px) {
         .published-model-card { grid-template-columns:56% 44%; min-height:250px; height:250px; }
@@ -1678,12 +1646,13 @@ body.lang-ltr .welcome-card{text-align:center}.lang-ltr .welcome-search,.lang-lt
 
 <style id="toryak-games-additions">
 /* إضافات صفحة الألعاب فقط؛ تصميم الصفحة الرئيسية الأصلي باقٍ كما هو */
-#mainSearchArc{position:absolute;inset:-6px;border-radius:36px;padding:2px;pointer-events:none;opacity:0;z-index:12;background:conic-gradient(from 0deg,transparent 0deg 265deg,rgba(255,255,255,.2) 280deg,#fff 315deg,transparent 350deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;}
+#mainSearchArc{position:absolute;inset:-6px;border-radius:36px;padding:2px;pointer-events:none;opacity:0;z-index:12;background:conic-gradient(from var(--a,0deg),transparent 0deg 265deg,rgba(255,255,255,.2) 280deg,#fff 315deg,transparent 350deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;}
 #mainSearchArc.run{animation:toryakSearchArcDrop .95s cubic-bezier(.2,.72,.25,1) both;}
 @keyframes toryakSearchArcDrop{0%{opacity:0;transform:translateY(-205px) scale(.42) rotate(0deg)}18%{opacity:1}72%{opacity:1;transform:translateY(0) scale(1) rotate(360deg)}88%{opacity:1;transform:translateY(0) scale(1) rotate(420deg)}100%{opacity:0;transform:translateY(0) scale(1) rotate(440deg)}}
-.toryak-games-page,.toryak-game-studio,.toryak-game-player{position:fixed;inset:0;width:100%;height:100%;height:100dvh;background:#0b0f19;color:#fff;display:none;flex-direction:column;overflow:hidden;}
+.toryak-games-page,.toryak-art-page,.toryak-game-studio,.toryak-game-player{position:fixed;inset:0;width:100%;height:100%;height:100dvh;background:#0b0f19;color:#fff;display:none;flex-direction:column;overflow:hidden;}
 .toryak-games-page{z-index:420;}
-.toryak-games-page.active,.toryak-game-studio.active,.toryak-game-player.active{display:flex;}
+.toryak-art-page{z-index:420;}
+.toryak-games-page.active,.toryak-art-page.active,.toryak-game-studio.active,.toryak-game-player.active{display:flex;}
 .toryak-games-menu-wrap{position:absolute;top:16px;right:22px;z-index:8;}
 .toryak-games-dots{width:43px;height:43px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.09);color:#fff;font-size:27px;line-height:1;cursor:pointer;backdrop-filter:blur(8px);}
 .toryak-games-dots:hover{background:rgba(255,255,255,.17);}
@@ -1694,6 +1663,93 @@ body.lang-ltr .welcome-card{text-align:center}.lang-ltr .welcome-search,.lang-lt
 .toryak-games-main{width:100%;max-width:1120px;margin:0 auto;padding:76px 24px 18px;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;}
 .toryak-games-title{font-size:2rem;text-align:center;margin:6px 0 28px;letter-spacing:1px;text-shadow:0 0 12px rgba(255,255,255,.2);}
 .toryak-games-grid{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:20px;justify-content:center;align-items:stretch;}
+.toryak-art-page>.main-search-wrapper{position:absolute!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;box-sizing:border-box;top:16px;left:50%;right:auto;width:min(620px,calc(100% - 140px));max-width:none!important;transform:translateX(-50%);z-index:430;}
+.toryak-art-page .toryak-games-main{align-items:stretch;width:100%;max-width:none;padding:104px clamp(12px,2vw,28px) 120px;}
+.toryak-art-grid{width:100%;columns:250px;column-gap:18px;column-fill:balance;}
+.toryak-art-card{display:inline-block;width:100%;min-width:0;margin:0 0 18px;overflow:hidden;break-inside:avoid;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:rgba(255,255,255,.065);box-shadow:0 12px 30px rgba(0,0,0,.2);direction:rtl;transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease;}
+.toryak-art-card:hover{transform:translateY(-4px) rotate(.25deg);border-color:rgba(255,255,255,.4);box-shadow:0 18px 38px rgba(0,0,0,.32);}
+.toryak-art-card-media{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));align-items:start;gap:5px;padding:8px;}
+.toryak-art-card-media img{display:block;width:100%;height:auto;object-fit:contain;border-radius:10px;background:rgba(0,0,0,.25);cursor:zoom-in;}
+.toryak-art-profile{position:fixed;z-index:12;right:20px;bottom:22px;width:54px;height:54px;padding:0;overflow:hidden;border:2px solid rgba(255,255,255,.8);border-radius:50%;background:rgba(18,24,38,.88);color:#fff;font:inherit;font-size:1.25rem;font-weight:800;cursor:grab;touch-action:none;box-shadow:0 8px 26px rgba(0,0,0,.4);backdrop-filter:blur(8px);}
+.toryak-art-profile:active{cursor:grabbing;}
+.toryak-art-profile img{display:block;width:100%;height:100%;object-fit:cover;}
+.toryak-art-card-info{padding:12px 16px 16px;}
+.toryak-art-card-author{position:absolute;right:14px;bottom:14px;z-index:2;display:flex;align-items:center;gap:9px;padding:5px 9px;border:1px solid rgba(255,255,255,.2);border-radius:24px;background:rgba(7,10,16,.68);backdrop-filter:blur(8px);color:rgba(255,255,255,.9);font-size:.78rem;}
+.toryak-art-card-author button{width:34px;height:34px;flex:0 0 auto;overflow:hidden;padding:0;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:800;cursor:pointer;transition:transform .2s,border-color .2s;}
+.toryak-art-card-author button:hover{transform:scale(1.1);border-color:#fff;}
+.toryak-art-card-author img{display:block;width:100%;height:100%;object-fit:cover;}
+.toryak-art-card-info h2{margin:0 0 6px;font-size:1.05rem;overflow-wrap:anywhere;}
+.toryak-art-card-info p{margin:0;color:rgba(255,255,255,.7);font-size:.85rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;}
+.toryak-art-card-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.toryak-art-card-views{flex:1 0 100%;color:rgba(255,255,255,.66);font-size:.78rem;}
+.toryak-art-open,.toryak-art-download,.toryak-art-card-comments{display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.3);border-radius:10px;background:#fff;color:#000;padding:8px 13px;font:inherit;font-size:.82rem;font-weight:700;text-decoration:none;cursor:pointer;}
+.toryak-art-card-comments{background:rgba(255,255,255,.08);color:#fff;}
+.toryak-art-card-actions button{flex:1 1 0;min-width:0;padding:8px 6px;white-space:nowrap;}
+.toryak-art-open:hover,.toryak-art-download:hover{background:#000;color:#fff;}
+.toryak-art-sample-badge{display:inline-block;margin-top:10px;padding:4px 9px;border:1px solid rgba(255,255,255,.18);border-radius:20px;color:rgba(255,255,255,.7);font-size:.72rem;}
+.toryak-art-empty{display:none;margin:24px 0;color:rgba(255,255,255,.65);text-align:center;}
+.toryak-art-empty.active{display:block;}
+.toryak-art-page-status{display:none;min-height:20px;margin:0 0 12px;color:#c9e8ff;text-align:center;font-size:.84rem;}
+.toryak-art-page-status.active{display:block;}
+.toryak-art-publish-overlay{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,6,12,.58);backdrop-filter:blur(6px);}
+.toryak-art-publish-overlay.active{display:flex;}
+.toryak-art-publish-dialog{position:relative;width:min(620px,100%);max-height:90vh;overflow:auto;padding:22px;border:1px solid rgba(255,255,255,.2);border-radius:20px;background:#111722;color:#fff;box-shadow:0 25px 70px rgba(0,0,0,.55);}
+.toryak-art-publish-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;}
+.toryak-art-publish-head h2{margin:0;font-size:1.2rem;}
+.toryak-art-close{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:18px;cursor:pointer;}
+.toryak-art-upload-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;}
+.toryak-art-upload-preview img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;}
+.toryak-art-publish-overlay .toryak-game-form{padding:0;border:0;background:transparent;}
+.toryak-art-publish-overlay .toryak-game-publish{width:100%;}
+.toryak-art-status{min-height:20px;margin:0;color:#c9e8ff;font-size:.84rem;}
+.toryak-art-page .toryak-games-footer{position:absolute;inset:auto 0 0;z-index:5;pointer-events:none;transition:transform .55s ease,opacity .55s ease;}
+.toryak-art-detail-overlay{position:fixed;inset:0;z-index:870;display:none;background:#05070c;color:#fff;}
+.toryak-art-detail-overlay.active{display:block;}
+.toryak-art-detail{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#05070c;color:#fff;}
+.toryak-art-detail>.toryak-art-close{position:fixed;top:16px;left:16px;z-index:8;background:rgba(12,16,24,.45);backdrop-filter:blur(10px);}
+.toryak-art-detail-images{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;scrollbar-width:none;}
+.toryak-art-detail-images::-webkit-scrollbar{display:none;}
+.toryak-art-feed-item{position:relative;display:grid;place-items:center;width:100%;height:100vh;height:100dvh;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;background:#05070c;}
+.toryak-art-feed-image{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;touch-action:pan-y;}
+.toryak-art-feed-shade{position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.72));pointer-events:none;}
+.toryak-art-feed-info{position:absolute;left:clamp(16px,5vw,56px);right:100px;bottom:28px;max-width:760px;text-align:right;text-shadow:0 2px 8px #000;}
+.toryak-art-feed-info h2{margin:0 0 6px;font-size:1.25rem;}
+.toryak-art-feed-info p{margin:0 0 8px;color:rgba(255,255,255,.82);font-size:.9rem;line-height:1.55;white-space:pre-wrap;}
+.toryak-art-feed-views{color:rgba(255,255,255,.76);font-size:.8rem;}
+.toryak-art-feed-author{position:absolute;right:22px;top:44%;z-index:3;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:92px;color:#fff;font-size:.72rem;text-shadow:0 1px 5px #000;}
+.toryak-art-feed-avatar{width:52px;height:52px;overflow:hidden;padding:0;border:2px solid #fff;border-radius:50%;background:rgba(18,24,38,.78);color:#fff;font:inherit;font-size:1.15rem;font-weight:800;cursor:pointer;box-shadow:0 4px 16px #0008;}
+.toryak-art-feed-avatar img{display:block;width:100%;height:100%;object-fit:cover;}
+.toryak-art-zoom-controls{position:absolute;top:72px;left:16px;z-index:6;display:flex;align-items:center;gap:6px;padding:5px;border:1px solid rgba(255,255,255,.2);border-radius:24px;background:rgba(12,16,24,.55);backdrop-filter:blur(8px);}
+.toryak-art-zoom-controls button{min-width:36px;height:34px;padding:0 9px;border:1px solid rgba(255,255,255,.25);border-radius:18px;background:rgba(255,255,255,.1);color:#fff;font:inherit;cursor:pointer;}
+.toryak-art-zoom-controls button:hover{background:rgba(255,255,255,.24);}
+.toryak-art-download{position:absolute;right:24px;bottom:26px;z-index:4;width:48px;height:48px;padding:0;border-color:rgba(255,255,255,.58);border-radius:50%;background:rgba(255,255,255,.14);color:#fff;backdrop-filter:blur(8px);}
+.toryak-art-download:hover{background:rgba(255,255,255,.3);color:#fff;}
+.toryak-art-comments-open{position:absolute;right:24px;bottom:82px;z-index:4;min-height:42px;padding:0 12px;border:1px solid rgba(255,255,255,.58);border-radius:24px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:.78rem;backdrop-filter:blur(8px);cursor:pointer;}
+.toryak-art-comments-open:hover{background:rgba(255,255,255,.3);}
+.toryak-art-feed-bubbles{position:absolute;right:18px;bottom:142px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:min(420px,calc(100% - 36px));pointer-events:none;}
+.toryak-art-card-bubbles{position:absolute;right:10px;bottom:58px;left:10px;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;}
+.toryak-art-feed-bubble{max-width:100%;padding:8px 12px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(12,16,24,.62);color:#fff;font-size:.82rem;line-height:1.45;overflow-wrap:anywhere;backdrop-filter:blur(8px);animation:toryakArtCommentFloat 4.2s ease both;}
+@keyframes toryakArtCommentFloat{0%{opacity:0;transform:translateY(24px)}12%,72%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-28px)}}
+.toryak-art-comments{position:fixed;inset:0;z-index:890;display:none;align-items:flex-end;justify-content:center;padding:0;background:rgba(0,0,0,.52);backdrop-filter:blur(5px);}
+.toryak-art-comments.active{display:flex;}
+.toryak-art-comments-panel{display:flex;flex-direction:column;width:min(720px,100%);height:min(78dvh,760px);padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));border:1px solid rgba(255,255,255,.16);border-bottom:0;border-radius:22px 22px 0 0;background:rgba(13,17,26,.96);color:#fff;box-shadow:0 -16px 48px rgba(0,0,0,.35);animation:tgRise .24s ease both;}
+.toryak-art-comments-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.12);}
+.toryak-art-comments-head h2{margin:0;font-size:1.05rem;}
+.toryak-art-comments-list{flex:1;min-height:0;overflow-y:auto;padding:12px 0;overscroll-behavior:contain;}
+.toryak-art-comment{margin-bottom:10px;padding:10px 12px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:rgba(255,255,255,.055);animation:tgRise .24s ease both;}
+.toryak-art-comment b{display:block;margin-bottom:4px;font-size:.84rem;}
+.toryak-art-comment p{margin:0;color:rgba(255,255,255,.86);font-size:.84rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;}
+.toryak-art-comment time{display:block;margin-top:5px;color:rgba(255,255,255,.48);font-size:.68rem;}
+.toryak-art-comment-form{display:flex;gap:8px;align-items:flex-end;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);}
+.toryak-art-comment-form textarea{flex:1;min-width:0;min-height:44px;max-height:120px;resize:vertical;padding:10px 12px;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:.84rem;outline:none;}
+.toryak-art-comment-form button{min-height:44px;}
+.toryak-games-page.scrolling-down .toryak-games-footer,.toryak-art-page.scrolling-down .toryak-games-footer,.models-page.scrolling-down>.footer-section{transform:translateY(78%);opacity:.2;}
+.toryak-games-page .toryak-games-footer,.models-page>.footer-section{transition:transform .55s ease,opacity .55s ease;}
+.models-page>.footer-section{position:absolute;inset:auto 0 0;z-index:5;pointer-events:none;}
+.models-page .models-main{padding-bottom:120px;}
+.models-page .models-grid{padding-bottom:20px;}
+.toryak-art-feed-empty{display:grid;place-items:center;width:100%;height:100%;color:#fff;text-align:center;}
+.toryak-art-page .toryak-games-main{scrollbar-gutter:stable;}
 .toryak-game-card{min-width:0;min-height:230px;display:grid;grid-template-columns:46% 54%;direction:ltr;overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:rgba(255,255,255,.065);box-shadow:0 12px 30px rgba(0,0,0,.2);transition:transform .2s ease,border-color .2s ease;}
 .toryak-game-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.34);}
 .toryak-game-card-preview{min-width:0;min-height:230px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.12),rgba(255,255,255,.025) 60%,transparent 82%);color:rgba(255,255,255,.55);}
@@ -1706,8 +1762,6 @@ body.lang-ltr .welcome-card{text-align:center}.lang-ltr .welcome-search,.lang-lt
 .toryak-game-open:disabled{opacity:.55;cursor:default;}
 .toryak-xo-mini{width:126px;height:126px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;transform:rotate(-5deg);}
 .toryak-xo-mini span{display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.28);border-radius:8px;background:rgba(255,255,255,.045);font-size:24px;font-weight:700;color:#fff;}
-.toryak-puzzle-mini{display:flex;gap:10px;}
-.toryak-puzzle-mini span{width:54px;height:64px;border:1px solid rgba(255,255,255,.28);border-radius:10px;display:grid;place-items:center;font-size:27px;background:rgba(255,255,255,.06);}
 .toryak-games-empty{display:none;margin:24px 0;color:rgba(255,255,255,.65);text-align:center;}
 .toryak-games-empty.active{display:block;}
 .toryak-games-footer{flex:0 0 auto;}
@@ -1735,20 +1789,25 @@ body.lang-ltr .welcome-card{text-align:center}.lang-ltr .welcome-search,.lang-lt
 .toryak-game-download{margin:auto;text-align:center;line-height:2;}
 .toryak-game-download a,.toryak-game-external{color:#b8dcff;text-decoration:underline;cursor:pointer;margin:10px auto;}
 .toryak-game-external{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:2;padding:8px 13px;border-radius:20px;background:rgba(0,0,0,.7);}
-#xoModalOverlay.active,#puzzleModalOverlay.active,#carModalOverlay.active{z-index:700;}
+#xoModalOverlay.active,#carModalOverlay.active{z-index:700;}
 @media(max-width:760px){
  .toryak-games-main{padding:72px 14px 12px;}
  .toryak-games-title{font-size:1.65rem;margin-bottom:20px;}
  .toryak-games-grid{grid-template-columns:minmax(0,1fr);gap:14px;}
+ .toryak-art-grid{columns:220px;column-gap:12px;}
+ .toryak-art-page .toryak-games-main{padding-top:98px;}
+ .toryak-art-grid{columns:220px;column-gap:12px;}
+ .toryak-art-card{margin-bottom:12px;}
  .toryak-game-card{min-height:190px;grid-template-columns:42% 58%;}
  .toryak-game-card-preview{min-height:190px;}
  .toryak-game-card-info{padding:15px 13px;gap:7px;}
  .toryak-game-studio-content{grid-template-columns:minmax(0,1fr);padding:16px 12px 26px;}
  .toryak-game-studio-head{padding:10px 12px;}
  .toryak-game-studio-head h1{font-size:1rem;}
+ .toryak-art-comments-panel{height:min(82dvh,760px);}
+ .toryak-art-feed-info{left:16px;right:82px;bottom:22px;}
 }
 /* ===== تعديلات: الخط الدوار، بطاقات الألعاب، التفاصيل، محرر الصورة ===== */
-#mainSearchArc{inset:-5px -5px 5px -5px;border-radius:34px;--a:0deg;opacity:0;background:conic-gradient(from var(--a),transparent 0 68%,rgba(255,255,255,.3) 84%,#fff 100%)}
 .search-box::placeholder{transition:color .35s ease}
 .search-box.ph-out::placeholder{color:transparent}
 .tg-swap{transition:opacity .35s ease}.tg-swap.out{opacity:0}
@@ -1823,7 +1882,7 @@ body.lang-ltr .welcome-card{text-align:center}.lang-ltr .welcome-search,.lang-lt
 .tg-dev-banner{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.12);font-size:.85rem}
 #tgAvatar{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:800;cursor:pointer;overflow:hidden;padding:0}
 #tgAvatar img{width:100%;height:100%;object-fit:cover;display:block}
-#tgAcctMenu{position:fixed;z-index:870;min-width:180px;padding:7px;border-radius:14px;background:rgba(19,24,35,.9);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18);animation:modalPop .2s ease both}
+#tgAcctMenu{position:fixed;z-index:870;min-width:210px;max-height:calc(100dvh - 24px);overflow-y:auto;padding:7px;border-radius:14px;background:rgba(19,24,35,.94);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18);animation:modalPop .2s ease both}
 #tgAcctMenu button{display:block;width:100%;padding:10px 12px;border:0;border-radius:9px;background:none;color:#fff;font:inherit;text-align:right;cursor:pointer}
 #tgAcctMenu button:hover{background:rgba(255,255,255,.12)}
 .tg-acct-name{padding:8px 12px;color:rgba(255,255,255,.6);font-size:.82rem;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:4px}
@@ -1986,9 +2045,9 @@ a{color:#fff;cursor:pointer}
                     <div class="side-bubble bubble-3" id="openCarModal">
                         <div class="bubble-text">الألعاب</div>
                     </div>
-                    <!-- زر لعبة حل الألغاز السريعة (يفتح نافذة شفافة منبثقة) -->
-                    <div class="side-bubble bubble-4" id="openPuzzleModal">
-                        <div class="bubble-text">الألغاز السريعة</div>
+                    <!-- زر مختبر الفن -->
+                    <div class="side-bubble bubble-4" id="openArtLabBtn">
+                        <div class="bubble-text">مختبر الفن</div>
                     </div>
                 </div>
             </div>
@@ -2031,16 +2090,6 @@ a{color:#fff;cursor:pointer}
                         <button class="toryak-game-open" type="button" id="toryakOpenXoGame">تشغيل اللعبة</button>
                     </div>
                 </article>
-                <article class="toryak-game-card" data-game-search="الألغاز السريعة لغز ألغاز puzzle سؤال" id="toryakPuzzleGameCard">
-                    <div class="toryak-game-card-preview toryak-puzzle-preview" aria-hidden="true">
-                        <div class="toryak-puzzle-mini"><span>؟</span><span>؟</span><span>؟</span></div>
-                    </div>
-                    <div class="toryak-game-card-info">
-                        <h2>الألغاز السريعة</h2>
-                        <p>أجب عن الأسئلة وانتقل إلى اللغز التالي.</p>
-                        <button class="toryak-game-open" type="button" id="toryakOpenPuzzleGame">تشغيل اللعبة</button>
-                    </div>
-                </article>
             </div>
             <p class="toryak-games-empty" id="toryakGamesEmpty">لم نعثر على لعبة بهذا الاسم. يمكنك نشر لعبة جديدة من استوديو جيم.</p>
         </main>
@@ -2048,6 +2097,69 @@ a{color:#fff;cursor:pointer}
             <div class="wave-container"><div class="wave wave1"></div><div class="wave wave2"></div></div>
         </div>
     </section>
+
+    <section class="toryak-art-page" id="toryakArtPage" aria-hidden="true">
+        <button class="top-btn tg-games-back" id="tgArtBack" type="button">رجوع</button>
+        <button class="toryak-art-profile" id="toryakArtProfile" type="button" aria-label="عرض مشاريعي" title="اسحب الصورة لتحريكها">ح</button>
+        <div class="toryak-games-menu-wrap">
+            <button class="toryak-games-dots" id="toryakArtDots" type="button" aria-label="خيارات مختبر الفن" aria-expanded="false">⋮</button>
+            <div class="toryak-games-menu" id="toryakArtMenu" role="menu">
+                <button type="button" id="toryakOpenArtPublish" role="menuitem">اعرض فكرتك</button>
+            </div>
+        </div>
+        <main class="toryak-games-main">
+            <h1 class="toryak-games-title" id="toryakArtTitle">مختبر الفن</h1>
+            <p class="toryak-art-page-status" id="toryakArtStatus" role="status"></p>
+            <div class="toryak-art-grid" id="toryakArtGrid"></div>
+            <p class="toryak-art-empty" id="toryakArtEmpty">لا توجد أفكار فنية منشورة بهذا البحث بعد.</p>
+        </main>
+        <div class="footer-section toryak-games-footer">
+            <div class="wave-container"><div class="wave wave1"></div><div class="wave wave2"></div></div>
+        </div>
+    </section>
+
+    <div class="toryak-art-publish-overlay" id="toryakArtPublishOverlay" aria-hidden="true">
+        <div class="toryak-art-publish-dialog" role="dialog" aria-modal="true" aria-labelledby="toryakArtPublishTitle">
+            <div class="toryak-art-publish-head">
+                <h2 id="toryakArtPublishTitle">اعرض فكرتك</h2>
+                <button class="toryak-art-close" id="toryakArtPublishClose" type="button" aria-label="إغلاق">✕</button>
+            </div>
+            <form class="toryak-game-form" id="toryakArtPublishForm">
+                <label>اسم الفكرة
+                    <input id="toryakArtName" type="text" maxlength="90" required placeholder="اكتب اسم فكرتك">
+                </label>
+                <label>وصف الفكرة (اختياري)
+                    <textarea id="toryakArtDescription" rows="3" maxlength="800" placeholder="صف فكرتك الفنية"></textarea>
+                </label>
+                <label class="tg-plus-tile" for="toryakArtImages"><span class="tg-plus">+</span><span id="toryakArtImagesLabel">اختر صورًا لعرض فكرتك</span></label>
+                <input id="toryakArtImages" type="file" accept="image/*" multiple hidden>
+                <p class="toryak-game-note">الحد الأقصى 25 MB لكل صورة. يمكنك اختيار عدة صور.</p>
+                <div class="toryak-art-upload-preview" id="toryakArtUploadPreview"></div>
+                <button class="toryak-game-publish" id="toryakArtPublishSubmit" type="submit">نشر الفكرة</button>
+                <p class="toryak-art-status" id="toryakArtPublishStatus" role="status"></p>
+            </form>
+        </div>
+    </div>
+
+    <div class="toryak-art-detail-overlay" id="toryakArtDetailOverlay" aria-hidden="true">
+        <div class="toryak-art-detail" role="dialog" aria-modal="true" aria-label="عرض الصور">
+            <button class="toryak-art-close" id="toryakArtDetailClose" type="button" aria-label="إغلاق">✕</button>
+            <div class="toryak-art-detail-images" id="toryakArtDetailImages"></div>
+        </div>
+    </div>
+    <div class="toryak-art-comments" id="toryakArtComments" aria-hidden="true">
+        <section class="toryak-art-comments-panel" role="dialog" aria-modal="true" aria-labelledby="toryakArtCommentsTitle">
+            <header class="toryak-art-comments-head">
+                <h2 id="toryakArtCommentsTitle">التعليقات</h2>
+                <button class="toryak-art-close" id="toryakArtCommentsClose" type="button" aria-label="إغلاق التعليقات">✕</button>
+            </header>
+            <div class="toryak-art-comments-list" id="toryakArtCommentsList" role="log" aria-live="polite"></div>
+            <form class="toryak-art-comment-form" id="toryakArtCommentForm">
+                <textarea id="toryakArtCommentText" maxlength="500" required placeholder="اكتب تعليقك..." aria-label="اكتب تعليقك"></textarea>
+                <button class="toryak-art-open" type="submit">إرسال</button>
+            </form>
+        </section>
+    </div>
 
     <!-- استوديو نشر الألعاب -->
     <section class="toryak-game-studio" id="toryakGameStudio" aria-hidden="true">
@@ -2313,19 +2425,6 @@ a{color:#fff;cursor:pointer}
                 <div class="xo-cell" data-index="8"></div>
             </div>
             <button class="restart-btn" id="xoRestartBtn">إعادة اللعب</button>
-        </div>
-    </div>
-
-    <!-- نافذة منبثقة شفافة: حل الألغاز السريعة -->
-    <div class="modal-overlay" id="puzzleModalOverlay">
-        <div class="game-modal-card" style="max-width: 340px;">
-            <div class="modal-header">
-                <div class="modal-title">الألغاز السريعة</div>
-                <button class="close-modal-btn" id="closePuzzleModal">✕</button>
-            </div>
-            <div class="puzzle-question" id="puzzleQuestionText">جاري تحميل اللغز...</div>
-            <div class="puzzle-options" id="puzzleOptionsContainer"></div>
-            <button class="restart-btn" id="nextPuzzleBtn" style="display:none; margin-top: 15px;">السؤال التالي</button>
         </div>
     </div>
 
@@ -3034,7 +3133,7 @@ a{color:#fff;cursor:pointer}
             studioView.classList.remove('active');
         });
 
-        // ================= منصة ألعاب النوافذ الشفافة (إكس - أو، الألغاز، تفادي السيارات) =================
+        // ================= منصة ألعاب النوافذ الشفافة (إكس - أو، تفادي السيارات) =================
 
         // 1. لعبة إكس - أو (مع الذكاء الاصطناعي)
         const xoModalOverlay = document.getElementById('xoModalOverlay');
@@ -3155,70 +3254,7 @@ a{color:#fff;cursor:pointer}
         xoRestartBtn.addEventListener('click', resetXoGame);
 
 
-        // 2. لعبة حل الألغاز السريعة
-        const puzzleModalOverlay = document.getElementById('puzzleModalOverlay');
-        const openPuzzleModal = document.getElementById('openPuzzleModal');
-        const closePuzzleModal = document.getElementById('closePuzzleModal');
-        const puzzleQuestionText = document.getElementById('puzzleQuestionText');
-        const puzzleOptionsContainer = document.getElementById('puzzleOptionsContainer');
-        const nextPuzzleBtn = document.getElementById('nextPuzzleBtn');
-
-        const puzzlesDB = [
-            { q: "ما هو الشيء الذي كلما أخذت منه كبر وكلما وضعت فيه صغر؟", options: ["الحفرة", "البحر", "الجبل"], correct: 0 },
-            { q: "ما هو الشيء الذي يسير بلا أرجل ولا يدخل إلا بالأذنين؟", options: ["الريح", "الصوت", "الخيال"], correct: 1 },
-            { q: "ما هو الشيء الذي إذا أكلته كله نفعك، وإذا أكلت نصفه قاتلك؟", options: ["السمك", "السمسم", "الخبز"], correct: 1 },
-            { q: "له عيون ولا يرى، وله رأس ولا يفكر، فما هو؟", options: ["الإبرة", "القلم", "المفتاح"], correct: 0 }
-        ];
-        let currentPuzzleIdx = 0;
-
-        openPuzzleModal.addEventListener('click', () => {
-            sideBubbles.classList.remove('active');
-            puzzleModalOverlay.classList.add('active');
-            currentPuzzleIdx = Math.floor(Math.random() * puzzlesDB.length);
-            loadPuzzle();
-        });
-
-        closePuzzleModal.addEventListener('click', () => {
-            puzzleModalOverlay.classList.remove('active');
-        });
-
-        function loadPuzzle() {
-            nextPuzzleBtn.style.display = 'none';
-            let p = puzzlesDB[currentPuzzleIdx];
-            puzzleQuestionText.innerText = p.q;
-            puzzleOptionsContainer.innerHTML = '';
-            
-            p.options.forEach((opt, idx) => {
-                let btn = document.createElement('button');
-                btn.className = 'puzzle-option-btn';
-                btn.innerText = opt;
-                btn.onclick = () => checkPuzzleAnswer(idx, p.correct, btn);
-                puzzleOptionsContainer.appendChild(btn);
-            });
-        }
-
-        function checkPuzzleAnswer(selected, correct, btn) {
-            let allBtns = puzzleOptionsContainer.querySelectorAll('button');
-            allBtns.forEach(b => b.disabled = true);
-            if (selected === correct) {
-                btn.style.background = 'rgba(82, 196, 26, 0.4)';
-                btn.style.borderColor = '#52c41a';
-                puzzleQuestionText.innerText = 'إجابة صحيحة! أحسنت ';
-            } else {
-                btn.style.background = 'rgba(255, 77, 79, 0.4)';
-                btn.style.borderColor = '#ff4d4f';
-                puzzleQuestionText.innerText = 'إجابة خاطئة، حاول في السؤال القادم!';
-            }
-            nextPuzzleBtn.style.display = 'block';
-        }
-
-        nextPuzzleBtn.addEventListener('click', () => {
-            currentPuzzleIdx = (currentPuzzleIdx + 1) % puzzlesDB.length;
-            loadPuzzle();
-        });
-
-
-        // 3. لعبة تفادي السيارات المصغرة — حركة مستمرة، سيارات متعددة، تصادم وإعادة تشغيل
+        // 2. لعبة تفادي السيارات المصغرة — حركة مستمرة، سيارات متعددة، تصادم وإعادة تشغيل
         const carModalOverlay = document.getElementById('carModalOverlay');
         const openCarModal = document.getElementById('openCarModal');
         const closeCarModal = document.getElementById('closeCarModal');
@@ -6210,7 +6246,6 @@ a{color:#fff;cursor:pointer}
   body.lang-en .models-back { right:auto; left:25px; }
   body.lang-en .top-bar { direction:ltr; }
   body.lang-en .sidebar-title { text-align:left; }
-  body.lang-en .puzzle-option-btn { text-align:left; }
   body.lang-en .game-status-text { text-align:center; }
   body.lang-en .auth-card, body.lang-en .modal-title { text-align:left; }
   body.lang-en .modal-header { direction:ltr; }
@@ -6298,9 +6333,22 @@ a{color:#fff;cursor:pointer}
     'تسجيل الدخول':'Sign in',
     'الترجمة':'Language',
     'إنشاء مشروع (3D)':'Create 3D Project',
+    'مختبر الفن':'Art Lab',
+    'ابحث عن فكرة فنية...':'Search for an art idea...',
+    'اكتب اسم فكرة فنية واضغط بحث لعرض البطاقات':'Enter an art idea and press Search to view cards',
+    'خيارات مختبر الفن':'Art Lab options',
+    'اعرض فكرتك':'Show your idea',
+    'اسم الفكرة':'Idea title',
+    'اكتب اسم فكرتك':'Enter your idea title',
+    'وصف الفكرة (اختياري)':'Idea description (optional)',
+    'صف فكرتك الفنية':'Describe your art idea',
+    'اختر صورًا لعرض فكرتك':'Choose images for your idea',
+    'الحد الأقصى 25 MB لكل صورة. يمكنك اختيار عدة صور.':'Maximum 25 MB per image. You can select multiple images.',
+    'نشر الفكرة':'Publish idea',
+    'لا توجد أفكار فنية منشورة بهذا البحث بعد.':'No published art ideas match this search yet.',
+    'لم نعثر على فكرة فنية بهذا الاسم.':'No art idea found with that name.',
     'لعبة إكس - أو':'Tic-Tac-Toe',
     'تفادي السيارات':'Car Dodge',
-    'الألغاز السريعة':'Quick Puzzles',
     'اكتب اسم النموذج واضغط Enter للانتقال إلى صفحة النماذج ثلاثية الأبعاد':'Type a model name and press Enter to open the 3D models page',
     'ابحث عن نموذج ثلاثي الأبعاد...':'Search for a 3D model...',
     'نماذج ثلاثية الأبعاد':'3D Models',
@@ -6341,8 +6389,6 @@ a{color:#fff;cursor:pointer}
     'لعبة إكس - أو ( ضد الذكاء الاصطناعي )':'Tic-Tac-Toe (vs AI)',
     'دورك (X) - العب الآن':'Your turn (X) — play now',
     'إعادة اللعب':'Play again',
-    'جاري تحميل اللغز...':'Loading puzzle...',
-    'السؤال التالي':'Next question',
     'لعبة تفادي السيارات':'Car Dodge Game',
     'إعادة اللعبة':'Restart game',
     'النقاط: 0 • تحكم بالأسهم أو الزرين':'Score: 0 • Use arrow keys or the buttons',
@@ -6409,7 +6455,10 @@ a{color:#fff;cursor:pointer}
   // Chinese
   const zh = {
     'الصفحة الرئيسية':'首页','تسجيل الدخول':'登录','الترجمة':'语言','إنشاء مشروع (3D)':'创建 3D 项目',
-    'لعبة إكس - أو':'井字棋','تفادي السيارات':'躲避汽车','الألغاز السريعة':'快速谜题',
+    'لعبة إكس - أو':'井字棋','تفادي السيارات':'躲避汽车','مختبر الفن':'艺术实验室',
+    'ابحث عن فكرة فنية...':'搜索艺术创意...','خيارات مختبر الفن':'艺术实验室选项','اعرض فكرتك':'展示你的创意',
+    'اسم الفكرة':'创意名称','اكتب اسم فكرتك':'输入创意名称','وصف الفكرة (اختياري)':'创意描述（可选）',
+    'صف فكرتك الفنية':'描述你的艺术创意','اختر صورًا لعرض فكرتك':'选择创意图片','نشر الفكرة':'发布创意',
     'اكتب اسم النموذج واضغط Enter للانتقال إلى صفحة النماذج ثلاثية الأبعاد':'输入模型名称并按 Enter 打开 3D 模型页面',
     'ابحث عن نموذج ثلاثي الأبعاد...':'搜索 3D 模型...','نماذج ثلاثية الأبعاد':'3D 模型','رجوع':'返回',
     'مسدس خدمة':'服务手枪','نموذج ثلاثي الأبعاد مرفق بالموقع':'网站内置 3D 模型','استكشاف':'探索',
@@ -6439,7 +6488,10 @@ a{color:#fff;cursor:pointer}
   // Urdu (Pakistan)
   const ur = {
     'الصفحة الرئيسية':'ہوم','تسجيل الدخول':'سائن اِن','الترجمة':'زبان','إنشاء مشروع (3D)':'3D پروجیکٹ بنائیں','لعبة إكس - أو':'ٹک ٹیک ٹو',
-    'تفادي السيارات':'گاڑیوں سے بچیں','الألغاز السريعة':'فوری پہیلیاں','اكتب اسم النموذج واضغط Enter للانتقال إلى صفحة النماذج ثلاثية الأبعاد':'ماڈل کا نام لکھیں اور 3D ماڈلز کا صفحہ کھولنے کے لیے Enter دبائیں',
+    'تفادي السيارات':'گاڑیوں سے بچیں','مختبر الفن':'آرٹ لیب','ابحث عن فكرة فنية...':'آرٹ کا خیال تلاش کریں...','خيارات مختبر الفن':'آرٹ لیب کے اختیارات','اعرض فكرتك':'اپنا خیال دکھائیں',
+    'اسم الفكرة':'خیال کا عنوان','اكتب اسم فكرتك':'اپنے خیال کا عنوان لکھیں','وصف الفكرة (اختياري)':'خیال کی تفصیل (اختیاری)',
+    'صف فكرتك الفنية':'اپنے فن کے خیال کی وضاحت کریں','اختر صورًا لعرض فكرتك':'اپنے خیال کی تصاویر منتخب کریں','نشر الفكرة':'خیال شائع کریں',
+    'اكتب اسم النموذج واضغط Enter للانتقال إلى صفحة النماذج ثلاثية الأبعاد':'ماڈل کا نام لکھیں اور 3D ماڈلز کا صفحہ کھولنے کے لیے Enter دبائیں',
     'ابحث عن نموذج ثلاثي الأبعاد...':'3D ماڈل تلاش کریں...','نماذج ثلاثية الأبعاد':'3D ماڈلز','رجوع':'واپس','مسدس خدمة':'سروس پستول','نموذج ثلاثي الأبعاد مرفق بالموقع':'ویب سائٹ میں شامل 3D ماڈل','استكشاف':'دریافت',
     'روبوت':'روبوٹ','ساعة':'گھڑی','هاتف':'فون','خوذة':'ہیلمٹ','مكعب':'مکعب','نموذج ثلاثي الأبعاد':'3D ماڈل','شكل هندسي ثلاثي الأبعاد':'3D ہندسی شکل','عرض النموذج 3D':'3D ماڈل دیکھیں',
     'لا يوجد نموذج مطابق للبحث.':'کوئی مماثل ماڈل نہیں ملا۔','لا يوجد نموذج مطابق للبحث.':'کوئی مماثل ماڈل نہیں ملا۔','تسجيل الدخول عبر Google':'Google کے ذریعے سائن اِن','تسجيل الدخول عبر Microsoft':'Microsoft کے ذریعے سائن اِن','تغيير لغة الموقع':'ویب سائٹ کی زبان تبدیل کریں',
@@ -6455,7 +6507,10 @@ a{color:#fff;cursor:pointer}
 
   // French
   const fr = {
-    'الصفحة الرئيسية':'Accueil','تسجيل الدخول':'Se connecter','الترجمة':'Langue','إنشاء مشروع (3D)':'Créer un projet 3D','لعبة إكس - أو':'Morpion','تفادي السيارات':'Éviter les voitures','الألغاز السريعة':'Énigmes rapides',
+    'الصفحة الرئيسية':'Accueil','تسجيل الدخول':'Se connecter','الترجمة':'Langue','إنشاء مشروع (3D)':'Créer un projet 3D','مختبر الفن':'Laboratoire d’art','ابحث عن فكرة فنية...':'Rechercher une idée artistique...','خيارات مختبر الفن':'Options du laboratoire d’art','اعرض فكرتك':'Présentez votre idée',
+    'اسم الفكرة':'Titre de l’idée','اكتب اسم فكرتك':'Saisissez le titre de votre idée','وصف الفكرة (اختياري)':'Description de l’idée (facultatif)',
+    'صف فكرتك الفنية':'Décrivez votre idée artistique','اختر صورًا لعرض فكرتك':'Choisissez des images pour votre idée','نشر الفكرة':'Publier l’idée',
+    'لعبة إكس - أو':'Morpion','تفادي السيارات':'Éviter les voitures',
     'اكتب اسم النموذج واضغط Enter للانتقال إلى صفحة النماذج ثلاثية الأبعاد':'Saisissez un nom de modèle puis appuyez sur Entrée pour ouvrir les modèles 3D','ابحث عن نموذج ثلاثي الأبعاد...':'Rechercher un modèle 3D...','نماذج ثلاثية الأبعاد':'Modèles 3D','رجوع':'Retour',
     'مسدس خدمة':'Pistolet de service','نموذج ثلاثي الأبعاد مرفق بالموقع':'Modèle 3D inclus dans le site','استكشاف':'Explorer','روبوت':'Robot','ساعة':'Montre','هاتف':'Téléphone','خوذة':'Casque','مكعب':'Cube','نموذج ثلاثي الأبعاد':'Modèle 3D','شكل هندسي ثلاثي الأبعاد':'Forme géométrique 3D','عرض النموذج 3D':'Voir le modèle 3D','لا يوجد نموذج مطابق للبحث.':'Aucun modèle correspondant.',
     'تسجيل الدخول عبر Google':'Se connecter avec Google','دخول صاحب الموقع':'Connexion propriétaire du site','سجّل الدخول أولاً للنشر، أو ادخل بوضع صاحب الموقع.':'Connectez-vous pour publier, ou passez en mode propriétaire.','رمز صاحب الموقع غير صحيح.':'Code propriétaire incorrect.','تم تفعيل صلاحية صاحب الموقع. يمكنك النشر بدون تسجيل دخول.':'Mode propriétaire activé. Vous pouvez publier sans vous connecter.','تسجيل الدخول عبر Microsoft':'Se connecter avec Microsoft','تغيير لغة الموقع':'Changer la langue du site','ولاعة كلاسيكية':'Briquet vintage','نموذج ثلاثي الأبعاد جديد':'Nouveau modèle 3D','ولاعة':'Briquet','لوحة دوائر إلكترونية':'Carte électronique','جالون معدني':'Bidon métallique','جالون':'Bidon','عبوة معدنية':'Conteneur métallique','لوحة دوائر':'Circuit imprimé','دائرة إلكترونية':'Circuit électronique',
@@ -7204,16 +7259,36 @@ const TORYAK_ASSET_GLB_WATCH='';
     if(!name){reply({success:false,message:'اكتب اسم المجسم.'});return;}
     const id=Date.now()+Math.floor(Math.random()*1000),safeName=name.replace(/[\\/:*?"<>|]+/g,'_')||'3d-model';
     const fileName=safeName+'.glb',createdAt=new Date().toISOString();
-    const record={id,name,description:String(data.description||''),fileName,modelExt:'glb',modelBlob:data.modelBlob,animationFrames:[],isCharacter:!!data.isCharacter,createdAt};
+    const me=(window.__me&&window.__me())||{};
+    const record={id,name,description:String(data.description||''),fileName,modelExt:'glb',modelBlob:data.modelBlob,animationFrames:[],isCharacter:!!data.isCharacter,createdAt,owner:me.id||'',ownerName:me.name||'',ownerPhoto:me.photo||''};
     try{
+      if(typeof window.tgNameTaken==='function'&&await window.tgNameTaken(name,null)){
+        throw new Error('هذا الاسم مطابق لاسم لعبة أو مجسم موجود.');
+      }
       const saved=await saveProjectRecord(record);
       if(!saved)throw new Error('تعذر حفظ ملف المجسم في قاعدة بيانات المتصفح.');
       const projects=typeof getPublishedProjects==='function'?getPublishedProjects():[];
-      projects.unshift({id,name,description:record.description,fileName,createdAt,hasModel:true,isCharacter:record.isCharacter,animationFrames:[]});
+      projects.unshift({id,name,description:record.description,fileName,createdAt,hasModel:true,isCharacter:record.isCharacter,animationFrames:[],owner:record.owner,ownerName:record.ownerName,ownerPhoto:record.ownerPhoto});
       try{localStorage.setItem('toryakProjects',JSON.stringify(projects.slice(0,50)));}
       catch(storageErr){
         const compact=projects.slice(0,25);
         localStorage.setItem('toryakProjects',JSON.stringify(compact));
+      }
+      let cloudSynced=false;
+      if(window.tgCloud&&typeof window.tgCloud.ok==='function'){
+        try{
+          if(await window.tgCloud.ok()){
+            await window.tgCloud.putModel(record);
+            cloudSynced=true;
+            const ps=getPublishedProjects(),pi=ps.find(p=>Number(p.id)===Number(id));
+            if(pi){
+              pi.cloudSynced=true;
+              try{localStorage.setItem('toryakProjects',JSON.stringify(ps));}catch(_){}
+            }
+          }
+        }catch(cloudError){
+          console.warn('Scientist cloud publish failed',cloudError);
+        }
       }
       if(typeof notifyModelReleased==='function'){try{notifyModelReleased(name,id);}catch(_e){}}
       if(typeof renderPublishedProjects==='function')renderPublishedProjects();
@@ -7222,7 +7297,7 @@ const TORYAK_ASSET_GLB_WATCH='';
       if(gallerySearch){gallerySearch.value=name;if(typeof filterModels==='function')filterModels(name);}
       // The editor closes back into the model gallery after a successful publish.
       returnToModels=true;
-      if(typeof projectToast==='function')projectToast('تم نشر «'+name+'» وإضافته إلى بطاقات النماذج والبحث.');
+      if(typeof projectToast==='function')projectToast(cloudSynced?'تم نشر «'+name+'» للجميع وإضافته إلى بطاقات النماذج.':'تم حفظ «'+name+'» على هذا الجهاز فقط؛ تعذر النشر المشترك.');
       reply({success:true,name});
     }catch(err){
       console.error('Scientist studio publish failed',err);
@@ -7237,6 +7312,41 @@ const TORYAK_ASSET_GLB_WATCH='';
   const doc=new TextDecoder('utf-8').decode(bytes);
   frame.srcdoc=doc.replace('<head>','<head><base href="'+document.baseURI+'">');
   host.insertBefore(frame,host.firstChild);
+  frame.addEventListener('load',()=>{
+    try{
+      const win=frame.contentWindow;
+      const doc=win?.document;
+      if(!win||!doc)return;
+      const dropBox=doc.getElementById('fbxDrop');
+      const receiveFiles=(event)=>{
+        event.preventDefault();
+        event.stopPropagation();
+        if(event.dataTransfer)event.dataTransfer.dropEffect='copy';
+        const files=Array.from(event.dataTransfer?.files||[]);
+        if(!files.length){
+          const status=doc.getElementById('animSt');
+          if(status)status.textContent='اسحب ملفًا مجسمًا حقيقيًا من جهازك، مثل GLB أو FBX.';
+          return;
+        }
+        if(typeof win.pickFbx==='function')win.pickFbx(files);
+        else if(typeof win.loadFiles==='function')win.loadFiles(files);
+      };
+      ['dragenter','dragover'].forEach(type=>{
+        doc.addEventListener(type,event=>{
+          event.preventDefault();
+          if(event.dataTransfer)event.dataTransfer.dropEffect='copy';
+          if(dropBox)dropBox.style.borderColor='var(--fg)';
+        });
+      });
+      ['dragleave','drop'].forEach(type=>{
+        doc.addEventListener(type,event=>{
+          event.preventDefault();
+          if(dropBox)dropBox.style.borderColor='';
+          if(type==='drop')receiveFiles(event);
+        });
+      });
+    }catch(error){console.warn('Scientist drag-and-drop bridge failed:',error);}
+  });
   openButton.addEventListener('click',event=>{
     event.preventDefault();event.stopImmediatePropagation();
     document.getElementById('sideBubbles')?.classList.remove('active');
@@ -7263,13 +7373,28 @@ const TORYAK_ASSET_GLB_WATCH='';
   const home=$('mainHomePage'),searchInput=$('mainSearchBox'),searchButton=$('mainSearchBtn'),
     searchHint=document.querySelector('#mainHomePage .search-hint'),arc=$('mainSearchArc'),
     moon=$('toggleMoonBubbles'),moonWrapper=$('moonWrapper'),bubbles=$('sideBubbles'),
-    modeBubble=$('openCarModal'),studioBubble=$('openStudioBtn'),gamesPage=$('toryakGamesPage'),
+    modeBubble=$('openCarModal'),studioBubble=$('openStudioBtn'),artBubble=$('openArtLabBtn'),
+    gamesPage=$('toryakGamesPage'),gamesMain=$('toryakGamesPage').querySelector('.toryak-games-main'),artPage=$('toryakArtPage'),artMain=$('toryakArtPage').querySelector('.toryak-games-main'),artGrid=$('toryakArtGrid'),artEmpty=$('toryakArtEmpty'),modelsPage=$('modelsPage'),modelsMain=$('modelsPage').querySelector('.models-main'),
     gamesGrid=$('toryakGamesGrid'),gamesEmpty=$('toryakGamesEmpty'),gameStudio=$('toryakGameStudio'),gamePlayer=$('toryakGamePlayer');
   if(!home||!searchInput||!searchButton||!modeBubble||!studioBubble||!gamesPage||!gameStudio) return;
+  const bindWaveScroll=(container,page)=>{
+    let previous=container.scrollTop;
+    container.addEventListener('scroll',()=>{
+      const current=container.scrollTop,delta=current-previous;
+      if(delta>1)page.classList.add('scrolling-down');
+      else if(delta< -1||current<=2)page.classList.remove('scrolling-down');
+      previous=current;
+    },{passive:true});
+  };
+  bindWaveScroll(artMain,artPage);bindWaveScroll(gamesMain,gamesPage);bindWaveScroll(modelsMain,modelsPage);
 
   let editRec=null,searchMode='models',gameStudioReturnToGames=false,activePlayerObjectUrl=null,arcRaf=0;
-  const DB_NAME='TORYAK_WR_PUBLISHED_GAMES',DB_VERSION=2;
+  const DB_NAME='TORYAK_WR_PUBLISHED_GAMES',DB_VERSION=4;
+  const ART_IMAGE_LIMIT=25*1024*1024;
   const PH_MODELS='ما الشيء الذي تريد البحث عنه؟ مثل: نماذج ثلاثية الأبعاد أو ساعة أو بطة...';
+  const PH_ART='ابحث عن فكرة فنية...';
+  const searchWrapper=searchInput.parentElement,searchHomeParent=searchWrapper.parentElement,searchHomeNext=searchWrapper.nextSibling;
+  let artSearchTerm='',artOwnerFilter=null,artCardUrls=[],artDetailUrls=[],artPreviewUrls=[],selectedArtFiles=[],editingArtIdea=null,artEditorReturnToWorks=false,artIdeaCache=null,artIdeaLoadPromise=null,artSuggestionCache=null,artSuggestionLoadPromise=null,artSuggestionCloudPromise=null,artSuggestionCloudLoaded=false,artRenderSequence=0,visibleArtIdeas=[],artFeedObserver=null,activeArtFeedItem=null,activeArtCommentIdea=null,activeArtCommentTarget=null;
 
   /* ---------- الخط الأبيض: يدور حول الشريط بنفس دورة القمر (زاوية التدرج تدور، لا العنصر) ---------- */
   function playSearchArc(){
@@ -7287,19 +7412,17 @@ const TORYAK_ASSET_GLB_WATCH='';
 
   /* ---------- تغيير الأسماء بأنيميشن (تلاشي ثم ظهور) ---------- */
   function updateModeLabels(mode){
-    const g=mode==='games';
+    const g=mode==='games',a=mode==='art';
     const mt=modeBubble.querySelector('.bubble-text'),st=studioBubble.querySelector('.bubble-text');
-    if(mt) mt.textContent=g?'مجسمات ثلاثية الأبعاد':'الألعاب';
+    if(mt) mt.textContent=g||a?'مجسمات ثلاثية الأبعاد':'الألعاب';
     if(st) st.textContent=g?'استوديو جيم':'إنشاء مشروع (3D)';
-    searchInput.placeholder=g?'ابحث عن أي لعبة تريدها...':PH_MODELS;
-    searchInput.setAttribute('aria-label',g?'ابحث عن أي لعبة تريدها':'ما الشيء الذي تريد البحث عنه؟');
-    if(searchHint) searchHint.textContent=g?'اكتب اسم اللعبة واضغط بحث للانتقال إلى صفحة الألعاب':'اكتب اسم النموذج واضغط Enter للانتقال إلى صفحة النماذج ثلاثية الأبعاد';
+    searchInput.placeholder=g?'ابحث عن أي لعبة تريدها...':a?PH_ART:PH_MODELS;
+    searchInput.setAttribute('aria-label',g?'ابحث عن أي لعبة تريدها':a?PH_ART:'ما الشيء الذي تريد البحث عنه؟');
+    if(searchHint) searchHint.textContent=g?'اكتب اسم اللعبة واضغط بحث للانتقال إلى صفحة الألعاب':a?'اكتب اسم فكرة فنية لعرض البطاقات تلقائيًا أو اختر اقتراحًا':'اكتب اسم النموذج واضغط Enter للانتقال إلى صفحة النماذج ثلاثية الأبعاد';
     const sg=$('mainSearchSuggestions');
     if(sg){sg.classList.remove('active');searchInput.setAttribute('aria-expanded','false');}
   }
-  function switchSearchMode(){
-    const next=searchMode==='models'?'games':'models';
-    searchMode=next;
+  function animateSearchMode(next){
     if(bubbles) bubbles.classList.remove('active');
     playSearchArc();
     const els=[modeBubble.querySelector('.bubble-text'),studioBubble.querySelector('.bubble-text'),searchHint].filter(Boolean);
@@ -7311,7 +7434,30 @@ const TORYAK_ASSET_GLB_WATCH='';
       els.forEach(el=>el.classList.remove('out'));
     },450);
   }
+  function switchSearchMode(){
+    const next=searchMode==='models'?'games':'models';
+    searchMode=next;
+    animateSearchMode(next);
+  }
   if(moon) moon.addEventListener('click',()=>setTimeout(()=>moonWrapper&&moonWrapper.classList.remove('animate'),850));
+  if(artBubble&&artPage){
+    artBubble.addEventListener('click',e=>{
+      e.preventDefault();
+      e.stopPropagation();
+      if(searchMode==='art') return;
+      searchMode='art';
+      animateSearchMode('art');
+    });
+    $('tgArtBack')?.addEventListener('click',()=>{
+      artPage.classList.remove('active');
+      artPage.setAttribute('aria-hidden','true');
+      if(searchWrapper.parentElement!==searchHomeParent){
+        searchHomeParent.insertBefore(searchWrapper,searchHomeNext&&searchHomeNext.parentElement===searchHomeParent?searchHomeNext:null);
+      }
+      $('toryakArtMenu')?.classList.remove('active');
+      $('toryakArtDots')?.setAttribute('aria-expanded','false');
+    });
+  }
 
   /* التقاط النقرات على مستوى document حتى لا يفتح استوديو 3D في وضع الألعاب */
   document.addEventListener('click',function(e){
@@ -7336,13 +7482,98 @@ const TORYAK_ASSET_GLB_WATCH='';
   function showGamesPage(query){
     gamesPage.classList.add('active');gamesPage.setAttribute('aria-hidden','false');
     $('toryakGamesMenu')?.classList.remove('active');$('toryakGamesDots')?.setAttribute('aria-expanded','false');
-    filterGames(normalize(query));loadPublishedGames();try{window.tgSyncGames&&window.tgSyncGames();}catch(_){}
+    filterGames(normalize(query));
+    (async()=>{
+      try{
+        if(window.tgSyncGames) await window.tgSyncGames();
+        await loadPublishedGames();
+      }catch(_){}
+      filterGames(normalize(query));
+    })();
   }
+  function showArtPage(query,owner=null){
+    if(searchWrapper.parentElement!==artPage||artPage.firstElementChild!==searchWrapper){
+      artPage.insertBefore(searchWrapper,artPage.firstElementChild);
+    }
+    artSearchTerm=String(query||'').trim();
+    artOwnerFilter=owner;
+    $('toryakArtTitle').textContent=owner?'مختبر الفن الخاص بي':'مختبر الفن';
+    artPage.classList.add('active');artPage.setAttribute('aria-hidden','false');
+    $('toryakArtMenu')?.classList.remove('active');$('toryakArtDots')?.setAttribute('aria-expanded','false');
+    artPage.classList.remove('scrolling-down');
+    if(artMain.scrollTop>0) artMain.scrollTop=0;
+    renderArtIdeas(artSearchTerm);
+    if(!artSuggestionCloudLoaded) loadCloudArtIdeaSuggestions().catch(error=>console.warn('Art Lab feed listing failed:',error));
+  }
+  const artProfile=$('toryakArtProfile'),ART_PROFILE_POSITION='toryakArtProfilePosition';
+  function paintArtProfile(){
+    const profile=(window.__me&&window.__me())||{};
+    artProfile.replaceChildren();
+    if(profile.photo){
+      const image=document.createElement('img');image.src=profile.photo;image.alt='';
+      artProfile.appendChild(image);
+    }else artProfile.textContent=(profile.name||'ح').trim().charAt(0)||'ح';
+    artProfile.setAttribute('aria-label','عرض مشاريع '+(profile.name||'حسابي'));
+  }
+  function clampArtProfile(left,top){
+    return {
+      left:Math.max(8,Math.min(window.innerWidth-artProfile.offsetWidth-8,left)),
+      top:Math.max(8,Math.min(window.innerHeight-artProfile.offsetHeight-8,top))
+    };
+  }
+  function setArtProfilePosition(left,top,persist){
+    const point=clampArtProfile(left,top);
+    artProfile.style.left=point.left+'px';artProfile.style.top=point.top+'px';
+    artProfile.style.right='auto';artProfile.style.bottom='auto';
+    if(persist) try{localStorage.setItem(ART_PROFILE_POSITION,JSON.stringify(point));}catch(_){}
+  }
+  try{
+    const saved=JSON.parse(localStorage.getItem(ART_PROFILE_POSITION)||'null');
+    if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)) setArtProfilePosition(saved.left,saved.top,false);
+  }catch(_){}
+  paintArtProfile();
+  let profileDrag=null,profileWasDragged=false;
+  artProfile.addEventListener('pointerdown',event=>{
+    if(event.button!==0) return;
+    const rect=artProfile.getBoundingClientRect();
+    profileDrag={id:event.pointerId,x:event.clientX,y:event.clientY,left:rect.left,top:rect.top};
+    profileWasDragged=false;
+    artProfile.setPointerCapture(event.pointerId);
+  });
+  artProfile.addEventListener('pointermove',event=>{
+    if(!profileDrag||profileDrag.id!==event.pointerId) return;
+    const dx=event.clientX-profileDrag.x,dy=event.clientY-profileDrag.y;
+    if(Math.abs(dx)+Math.abs(dy)>5) profileWasDragged=true;
+    if(profileWasDragged) setArtProfilePosition(profileDrag.left+dx,profileDrag.top+dy,true);
+  });
+  const finishProfileDrag=event=>{
+    if(profileDrag&&profileDrag.id===event.pointerId){
+      profileDrag=null;
+      if(profileWasDragged) setTimeout(()=>{profileWasDragged=false;},0);
+    }
+  };
+  artProfile.addEventListener('pointerup',finishProfileDrag);
+  artProfile.addEventListener('pointercancel',finishProfileDrag);
+  artProfile.addEventListener('click',event=>{
+    if(profileWasDragged){event.preventDefault();profileWasDragged=false;return;}
+    paintArtProfile();
+    artOwnerFilter=artOwnerFilter===userKey()?null:userKey();
+    artSearchTerm='';searchInput.value='';
+    $('toryakArtTitle').textContent=artOwnerFilter?'مشاريعي':'مختبر الفن';
+    artProfile.setAttribute('aria-label',artOwnerFilter?'عرض جميع الأفكار الفنية':'عرض مشاريعي');
+    renderArtIdeas('');
+  });
+  window.tgOpenMyArt=()=>{
+    searchMode='art';animateSearchMode('art');showArtPage('',userKey());
+    searchInput.value='';
+    $('mainSearchSuggestions')?.classList.remove('active');searchInput.setAttribute('aria-expanded','false');
+  };
   async function renderGameSuggestions(){
     const panel=$('mainSearchSuggestions');if(!panel) return;
     const raw=searchInput.value.trim();panel.replaceChildren();
     if(!raw){panel.classList.remove('active');searchInput.setAttribute('aria-expanded','false');return;}
-    const q=normalize(raw);let games=[BUILTIN.xo,BUILTIN.puzzle];
+    try{if(window.tgSyncGames) await window.tgSyncGames();}catch(_){}
+    const q=normalize(raw);let games=[BUILTIN.xo];
     try{games=games.concat(await getAllGameRecords());}catch(_){}
     if(searchMode!=='games'||searchInput.value.trim()!==raw) return;
     panel.replaceChildren();
@@ -7365,15 +7596,26 @@ const TORYAK_ASSET_GLB_WATCH='';
   }
   searchInput.addEventListener('input',function(e){
     if(searchMode==='games'){e.stopImmediatePropagation();renderGameSuggestions();}
+    else if(searchMode==='art'){
+      e.stopImmediatePropagation();
+      renderArtSuggestions();
+      const query=searchInput.value.trim();
+      showArtPage(query);
+    }
   },true);
   function submitSelectedSearch(e){
+    if(searchMode==='art'){
+      if(e){e.preventDefault();e.stopImmediatePropagation();}
+      $('mainSearchSuggestions')?.classList.remove('active');searchInput.setAttribute('aria-expanded','false');
+      showArtPage(searchInput.value.trim());return;
+    }
     if(searchMode!=='games') return;
     if(e){e.preventDefault();e.stopImmediatePropagation();}
     $('mainSearchSuggestions')?.classList.remove('active');searchInput.setAttribute('aria-expanded','false');
     showGamesPage(searchInput.value.trim());
   }
   searchButton.addEventListener('click',submitSelectedSearch,true);
-  searchInput.addEventListener('keydown',e=>{if(searchMode==='games'&&e.key==='Enter') submitSelectedSearch(e);},true);
+  searchInput.addEventListener('keydown',e=>{if((searchMode==='games'||searchMode==='art')&&e.key==='Enter') submitSelectedSearch(e);},true);
 
   /* ---------- استوديو جيم ---------- */
   function openGameStudio(){
@@ -7383,6 +7625,11 @@ const TORYAK_ASSET_GLB_WATCH='';
     $('toryakGamesMenu')?.classList.remove('active');
     updateLivePreview();
   }
+  window.tgOpenGameStudio=openGameStudio;
+  window.tgOpen3DStudio=()=>{
+    const previous=searchMode;searchMode='models';
+    try{studioBubble.click();}finally{searchMode=previous;}
+  };
   function closeGameStudio(){
     gameStudio.classList.remove('active');gameStudio.setAttribute('aria-hidden','true');
     if(editRec){exitDev();$('toryakGameForm').reset();resetCover();resetVideo();updateLivePreview();}
@@ -7398,19 +7645,24 @@ const TORYAK_ASSET_GLB_WATCH='';
   });
   $('toryakGameStudioBack').addEventListener('click',closeGameStudio);
   $('toryakOpenXoGame').addEventListener('click',()=>$('openXoModal')?.click());
-  $('toryakOpenPuzzleGame').addEventListener('click',()=>$('openPuzzleModal')?.click());
 
   /* ---------- التخزين ---------- */
   function openDatabase(){
     return new Promise((res,rej)=>{
       if(!('indexedDB' in window)){rej(new Error('التخزين غير متاح'));return;}
+      let blocked=false;
       const r=indexedDB.open(DB_NAME,DB_VERSION);
       r.onupgradeneeded=()=>{
         const db=r.result;
         if(!db.objectStoreNames.contains('games')) db.createObjectStore('games',{keyPath:'id'});
-        if(!db.objectStoreNames.contains('comments')) db.createObjectStore('comments',{keyPath:'id'}).createIndex('gameId','gameId');
+        const comments=db.objectStoreNames.contains('comments')?r.transaction.objectStore('comments'):db.createObjectStore('comments',{keyPath:'id'});
+        if(!comments.indexNames.contains('gameId')) comments.createIndex('gameId','gameId');
+        if(!comments.indexNames.contains('artIdeaId')) comments.createIndex('artIdeaId','artIdeaId');
+        if(!db.objectStoreNames.contains('artIdeas')) db.createObjectStore('artIdeas',{keyPath:'id'});
       };
-      r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error||new Error('تعذر فتح التخزين'));
+      r.onsuccess=()=>{if(blocked){r.result.close();return;}res(r.result);};
+      r.onerror=()=>rej(r.error||new Error('تعذر فتح التخزين'));
+      r.onblocked=()=>{blocked=true;rej(new Error('أغلق علامة تبويب قديمة للموقع ثم أعد المحاولة.'));};
     });
   }
   async function dbTx(store,mode,fn){
@@ -7423,14 +7675,85 @@ const TORYAK_ASSET_GLB_WATCH='';
   }
   const saveGameRecord=r=>dbTx('games','readwrite',s=>s.put(r));
   const getAllGameRecords=()=>dbTx('games','readonly',s=>s.getAll()).then(r=>r||[]);
-  const saveComment=async c=>{await dbTx('comments','readwrite',s=>s.put(c));if(window.tgCloud){try{if(await tgCloud.ok()) await tgCloud.putComment(c);}catch(e){console.warn('cloud comment',e);}}};
-  const getComments=async id=>{
-    const loc=(await dbTx('comments','readonly',s=>s.index('gameId').getAll(id)))||[];
-    if(window.tgCloud){try{const rem=await tgCloud.getComments(id);if(rem){const m=new Map(loc.map(c=>[c.id,c]));rem.forEach(c=>m.set(c.id,c));return Array.from(m.values());}}catch(e){console.warn(e);}}
+  const saveArtIdea=r=>dbTx('artIdeas','readwrite',s=>s.put(r));
+  const getAllArtIdeas=()=>dbTx('artIdeas','readonly',s=>s.getAll()).then(r=>r||[]);
+  window.tgGetArtIdeas=getAllArtIdeas;
+  const saveComment=async c=>{
+    await dbTx('comments','readwrite',s=>s.put(c));
+    if(window.tgCloud) Promise.resolve().then(async()=>{if(await tgCloud.ok())await tgCloud.putComment(c);}).catch(e=>console.warn('cloud comment',e));
+  };
+  const getLocalComments=(id,kind='game')=>{
+    const index=kind==='art'?'artIdeaId':'gameId';
+    return dbTx('comments','readonly',s=>s.index(index).getAll(id)).then(comments=>comments||[]);
+  };
+  const getComments=async(id,kind='game')=>{
+    const loc=await getLocalComments(id,kind);
+    if(kind==='art'){
+      if(window.tgCloud) Promise.resolve().then(async()=>{
+        const remote=await tgCloud.getComments(id,'art');
+        if(!Array.isArray(remote))return;
+        await Promise.all(remote.map(comment=>dbTx('comments','readwrite',s=>s.put(comment))));
+        window.dispatchEvent(new CustomEvent('toryak-art-comments-updated',{detail:{id}}));
+      }).catch(error=>console.warn('Art Lab comments sync failed:',error));
+      return loc;
+    }
+    if(window.tgCloud){try{const rem=await tgCloud.getComments(id,kind);if(rem){const m=new Map(loc.map(c=>[c.id,c]));rem.forEach(c=>m.set(c.id,c));return Array.from(m.values());}}catch(e){console.warn(e);}}
     return loc;
   };
+  window.tgGetArtComments=id=>getComments(id,'art');
+  window.tgReadArtComments=id=>getLocalComments(id,'art');
+  window.tgSaveArtComment=c=>saveComment(c);
 
   $('tgGamesBack').addEventListener('click',()=>{gamesPage.classList.remove('active');gamesPage.setAttribute('aria-hidden','true');});
+  $('toryakArtDots').addEventListener('click',function(){
+    const open=$('toryakArtMenu').classList.toggle('active');this.setAttribute('aria-expanded',String(open));
+  });
+  $('toryakOpenArtPublish').addEventListener('click',()=>{
+    editingArtIdea=null;artEditorReturnToWorks=false;
+    $('toryakArtPublishTitle').textContent='اعرض فكرتك';
+    $('toryakArtPublishSubmit').textContent='نشر الفكرة';
+    $('toryakArtImagesLabel').textContent='اختر صورًا لعرض فكرتك';
+    $('toryakArtMenu').classList.remove('active');$('toryakArtDots').setAttribute('aria-expanded','false');
+    $('toryakArtPublishOverlay').classList.add('active');$('toryakArtPublishOverlay').setAttribute('aria-hidden','false');
+    $('toryakArtName').focus();
+  });
+  document.addEventListener('pointerdown',e=>{
+    const w=$('toryakArtDots')?.parentElement;
+    if(w&&!w.contains(e.target)){$('toryakArtMenu').classList.remove('active');$('toryakArtDots').setAttribute('aria-expanded','false');}
+  });
+  function resetArtPublishForm(){
+    artPreviewUrls.forEach(u=>URL.revokeObjectURL(u));artPreviewUrls=[];
+    selectedArtFiles=[];$('toryakArtPublishForm').reset();$('toryakArtUploadPreview').replaceChildren();
+    $('toryakArtPublishStatus').textContent='';
+    editingArtIdea=null;artEditorReturnToWorks=false;
+    $('toryakArtPublishTitle').textContent='اعرض فكرتك';
+    $('toryakArtPublishSubmit').textContent='نشر الفكرة';
+    $('toryakArtImagesLabel').textContent='اختر صورًا لعرض فكرتك';
+  }
+  function closeArtPublish(){
+    $('toryakArtPublishOverlay').classList.remove('active');$('toryakArtPublishOverlay').setAttribute('aria-hidden','true');
+    resetArtPublishForm();
+  }
+  $('toryakArtPublishClose').addEventListener('click',closeArtPublish);
+  $('toryakArtPublishOverlay').addEventListener('click',e=>{if(e.target===$('toryakArtPublishOverlay')) closeArtPublish();});
+  $('toryakArtDetailClose').addEventListener('click',closeArtDetail);
+  $('toryakArtDetailOverlay').addEventListener('click',e=>{if(e.target===$('toryakArtDetailOverlay')) closeArtDetail();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('toryakArtDetailOverlay').classList.contains('active')) closeArtDetail();});
+  $('toryakArtImages').addEventListener('change',function(){
+    artPreviewUrls.forEach(u=>URL.revokeObjectURL(u));artPreviewUrls=[];selectedArtFiles=Array.from(this.files||[]);
+    const status=$('toryakArtPublishStatus'),preview=$('toryakArtUploadPreview');
+    preview.replaceChildren();
+    const invalid=selectedArtFiles.find(f=>!f.type.startsWith('image/')||f.size>ART_IMAGE_LIMIT);
+    if(invalid){
+      status.textContent=!invalid.type.startsWith('image/')?'اختر ملفات صور فقط.':'حجم الصورة «'+invalid.name+'» يتجاوز 25 MB.';
+      selectedArtFiles=[];this.value='';return;
+    }
+    selectedArtFiles.forEach(file=>{
+      const url=URL.createObjectURL(file),img=document.createElement('img');artPreviewUrls.push(url);
+      img.src=url;img.alt=file.name;preview.appendChild(img);
+    });
+    status.textContent=selectedArtFiles.length?`تم اختيار ${selectedArtFiles.length} صورة.`:'';
+  });
   /* ---------- بطاقات الألعاب (صورة شفافة + فيديو عند التمرير) ---------- */
   function setCoverNode(host,blob,urls){
     host.replaceChildren();
@@ -7489,15 +7812,651 @@ const TORYAK_ASSET_GLB_WATCH='';
     catch(e){console.warn('TORYAK games storage:',e);}
   }
 
+  function addArtIdeaCard(rec,prepend=false){
+    const card=document.createElement('article');card.className='toryak-art-card';
+    card.dataset.artIdeaId=rec.id;
+    if(rec.sample) card.classList.add('toryak-art-sample');
+    const media=document.createElement('div');media.className='toryak-art-card-media';
+    (Array.isArray(rec.images)?rec.images:[]).forEach((blob,index)=>{
+      if(!(blob instanceof Blob)&&typeof blob!=='string') return;
+      const url=blob instanceof Blob?URL.createObjectURL(blob):blob,img=document.createElement('img');
+      if(blob instanceof Blob) artCardUrls.push(url);
+      img.src=url;img.alt=(rec.title||'فكرة فنية')+' - صورة '+(index+1);img.loading='lazy';img.decoding='async';media.appendChild(img);
+      img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','عرض صور '+(rec.title||'الفكرة'));
+      img.addEventListener('click',()=>openArtDetail(rec,index));
+      img.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openArtDetail(rec,index);}});
+    });
+    const info=document.createElement('div');info.className='toryak-art-card-info';
+    const author=document.createElement('div');author.className='toryak-art-card-author';
+    const ownerButton=document.createElement('button');ownerButton.type='button';
+    ownerButton.setAttribute('aria-label','عرض أعمال '+(rec.ownerName||'المستخدم'));
+    if(rec.ownerPhoto){
+      const avatar=document.createElement('img');avatar.src=rec.ownerPhoto;avatar.alt='';avatar.loading='lazy';ownerButton.appendChild(avatar);
+    }else ownerButton.textContent=(rec.ownerName||'؟').trim().charAt(0)||'؟';
+    const ownerName=document.createElement('span');ownerName.textContent=rec.ownerName||'مستخدم';
+    if(!rec.sample){
+      ownerButton.addEventListener('click',()=>showArtOwnerProfile(rec));
+      ownerName.addEventListener('click',()=>showArtOwnerProfile(rec));
+      ownerName.style.cursor='pointer';
+    }else ownerButton.disabled=true;
+    author.append(ownerButton,ownerName);
+    const title=document.createElement('h2');title.textContent=rec.title||'فكرة فنية';
+    const description=document.createElement('p');description.textContent=rec.description||'';
+    const actions=document.createElement('div');actions.className='toryak-art-card-actions';
+    const views=document.createElement('span');views.className='toryak-art-card-views';
+    views.textContent='المشاهدات: '+((Number(rec.views)||0)+(Number(rec.localViews)||0));
+    const open=document.createElement('button');open.type='button';open.className='toryak-art-open';open.textContent='عرض الصور';
+    open.addEventListener('click',()=>openArtDetail(rec));
+    const comments=document.createElement('button');comments.type='button';comments.className='toryak-art-card-comments';comments.textContent='تعليقات';
+    comments.addEventListener('click',()=>showArtComments(rec,card));
+    actions.append(views,comments,open);
+    media.appendChild(author);
+    info.append(title,description);
+    if(rec.sample){const badge=document.createElement('span');badge.className='toryak-art-sample-badge';badge.textContent='مثال تجريبي';info.appendChild(badge);}
+    info.appendChild(actions);
+    card.append(media,info);
+    if(prepend) artGrid.prepend(card);else artGrid.appendChild(card);
+    return card;
+  }
+  function showArtOwnerProfile(rec){
+    if(window.tgShowDev) window.tgShowDev({
+      owner:rec.owner||'',
+      ownerPhoto:rec.ownerPhoto||'',
+      ownerJoined:rec.ownerJoined||0,
+      createdAt:rec.createdAt||Date.now()
+    },rec.ownerName||'مستخدم');
+  }
+  function artImageName(rec,index,blob){
+    const type=blob instanceof Blob?blob.type:'image/svg+xml';
+    const extension=type==='image/jpeg'?'jpg':(type.split('/')[1]||'image').split('+')[0];
+    const raw=(rec.imageNames&&rec.imageNames[index])||((rec.title||'art')+'-'+(index+1)+'.'+extension);
+    return String(raw).replace(/[\\/:*?"<>|]+/g,'_').slice(0,120)||'art-image-'+(index+1)+'.'+extension;
+  }
+  function updateArtViewLabels(rec){
+    const count=(Number(rec.views)||0)+(Number(rec.localViews)||0);
+    artGrid.querySelectorAll('.toryak-art-card').forEach(card=>{
+      if(card.dataset.artIdeaId!==rec.id) return;
+      const label=card.querySelector('.toryak-art-card-views');
+      if(label) label.textContent='المشاهدات: '+count;
+    });
+  }
+  function closeArtDetail(){
+    $('toryakArtDetailOverlay').classList.remove('active');$('toryakArtDetailOverlay').setAttribute('aria-hidden','true');
+    closeArtComments();
+    if(artFeedObserver){artFeedObserver.disconnect();artFeedObserver=null;}
+    artDetailUrls.forEach(url=>URL.revokeObjectURL(url));artDetailUrls=[];
+    $('toryakArtDetailImages').replaceChildren();
+    activeArtFeedItem=null;activeArtCommentIdea=null;activeArtCommentTarget=null;
+  }
+  const ART_VIEWED_POSTS_KEY='toryakArtViewedPosts',artViewMemory=new Set();
+  function markArtPostViewedOnce(id){
+    const account=userKey(),memoryKey=String(account)+'/'+String(id);
+    if(artViewMemory.has(memoryKey))return false;
+    artViewMemory.add(memoryKey);
+    try{
+      const all=JSON.parse(localStorage.getItem(ART_VIEWED_POSTS_KEY)||'{}');
+      const viewed=Array.isArray(all[account])?all[account]:[];
+      if(viewed.includes(id))return false;
+      all[account]=viewed.concat(id).slice(-2000);
+      localStorage.setItem(ART_VIEWED_POSTS_KEY,JSON.stringify(all));
+    }catch(error){console.warn('Art Lab view history could not be persisted:',error);}
+    return true;
+  }
+  async function countArtFeedView(rec,seen){
+    if(rec.sample||seen.has(rec.id)) return;
+    seen.add(rec.id);
+    const isFirstLocalView=markArtPostViewedOnce(rec.id);
+    try{
+      if(window.tgCloud&&await window.tgCloud.ok()){
+        const count=await window.tgCloud.incrementArtView(rec.id,userKey());
+        if(count!==null){rec.views=count;rec.localViews=0;}
+        else if(isFirstLocalView)rec.localViews=(Number(rec.localViews)||0)+1;
+      }else if(isFirstLocalView)rec.localViews=(Number(rec.localViews)||0)+1;
+    }catch(error){
+      console.warn('Art Lab view counter failed:',error);
+      if(isFirstLocalView)rec.localViews=(Number(rec.localViews)||0)+1;
+    }
+    try{await saveArtIdea(rec);}
+    catch(error){console.error('Art Lab view count local save failed:',error);}
+    updateArtViewLabels(rec);
+  }
+  function openArtDetail(rec,imageIndex=0){
+    closeArtDetail();
+    const images=$('toryakArtDetailImages'),allIdeas=new Map();
+    images.scrollTop=0;
+    [...(artSuggestionCache||[]),...(artIdeaCache||[]),...visibleArtIdeas,rec].forEach(idea=>{
+      if(idea&&idea.id) allIdeas.set(idea.id,{...allIdeas.get(idea.id),...idea});
+    });
+    const ordered=Array.from(allIdeas.values()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    if(!ordered.some(item=>item.id===rec.id)) ordered.unshift(rec);
+    const start=ordered.findIndex(item=>item.id===rec.id);
+    const rotated=ordered.slice(start).concat(ordered.slice(0,start));
+    const feed=[];
+    const maxImages=Math.max(0,...rotated.map(item=>Array.isArray(item.images)?item.images.length:0));
+    for(let index=0;index<maxImages;index++){
+      for(const idea of rotated){
+        const blob=idea.images&&idea.images[index];
+        if(blob instanceof Blob||typeof blob==='string'||(blob&&typeof blob==='object')) feed.push({idea,blob,index});
+      }
+    }
+    if(!feed.length){
+      const empty=document.createElement('p');empty.className='toryak-art-feed-empty';empty.textContent='لا توجد صور متاحة لهذا المنشور.';
+      images.appendChild(empty);
+    }
+    const seen=new Set();
+    feed.forEach(({idea,blob,index})=>{
+      const item=document.createElement('section');item.className='toryak-art-feed-item';item.setAttribute('role','group');
+      item.setAttribute('aria-label',(idea.title||'فكرة فنية')+'، صورة '+(index+1));
+      const src=blob instanceof Blob?URL.createObjectURL(blob):(typeof blob==='string'?blob:'');
+      if(blob instanceof Blob) artDetailUrls.push(src);
+      const img=document.createElement('img');img.className='toryak-art-feed-image';if(src) img.src=src;
+      img.alt=(idea.title||'فكرة فنية')+' - صورة '+(index+1);img.decoding='async';img.loading='lazy';
+      const shade=document.createElement('div');shade.className='toryak-art-feed-shade';
+      const info=document.createElement('div');info.className='toryak-art-feed-info';
+      const title=document.createElement('h2');title.textContent=idea.title||'فكرة فنية';
+      const description=document.createElement('p');description.textContent=idea.description||'';
+      const views=document.createElement('span');views.className='toryak-art-feed-views';
+      views.textContent='المشاهدات: '+((Number(idea.views)||0)+(Number(idea.localViews)||0));
+      info.append(title,description,views);
+      const author=document.createElement('div');author.className='toryak-art-feed-author';
+      const avatar=document.createElement('button');avatar.type='button';avatar.className='toryak-art-feed-avatar';
+      avatar.setAttribute('aria-label','عرض أعمال '+(idea.ownerName||'المستخدم'));
+      if(idea.ownerPhoto){const photo=document.createElement('img');photo.src=idea.ownerPhoto;photo.alt='';avatar.appendChild(photo);}
+      else avatar.textContent=(idea.ownerName||'؟').trim().charAt(0)||'؟';
+      const name=document.createElement('span');name.textContent=idea.ownerName||'مستخدم';
+      author.append(avatar,name);
+      const download=document.createElement('a');download.className='toryak-art-download';download.href=src;
+      download.download=artImageName(idea,index,blob);download.textContent='↓';download.setAttribute('aria-label','تنزيل الصورة');
+      const commentsOpen=document.createElement('button');commentsOpen.type='button';commentsOpen.className='toryak-art-comments-open';
+      commentsOpen.textContent='تعليقات';commentsOpen.setAttribute('aria-label','عرض التعليقات وإضافة تعليق');
+      const bubbles=document.createElement('div');bubbles.className='toryak-art-feed-bubbles';bubbles.setAttribute('aria-live','polite');
+      const zoom=document.createElement('div');zoom.className='toryak-art-zoom-controls';
+      zoom.setAttribute('aria-label','تكبير الصورة وتحريكها باستخدام أزرار التكبير أو W A S D');
+      const zoomOut=document.createElement('button');zoomOut.type='button';zoomOut.textContent='−';zoomOut.setAttribute('aria-label','تصغير الصورة');
+      const zoomIn=document.createElement('button');zoomIn.type='button';zoomIn.textContent='+';zoomIn.setAttribute('aria-label','تكبير الصورة');
+      const zoomReset=document.createElement('button');zoomReset.type='button';zoomReset.textContent='إعادة';zoomReset.setAttribute('aria-label','إعادة ضبط الصورة');
+      zoom.append(zoomOut,zoomIn,zoomReset);
+      let scale=1,panX=0,panY=0,panPointer=null;
+      const paintZoom=()=>{img.style.transform=`translate(${panX}px,${panY}px) scale(${scale})`;img.style.cursor=scale>1?'grab':'default';img.style.touchAction=scale>1?'none':'pan-y';};
+      const changeZoom=delta=>{
+        const next=Math.max(1,Math.min(4,scale+delta));
+        if(next===1){panX=0;panY=0;}
+        scale=next;paintZoom();
+      };
+      zoomIn.addEventListener('click',()=>changeZoom(.5));
+      zoomOut.addEventListener('click',()=>changeZoom(-.5));
+      zoomReset.addEventListener('click',()=>{scale=1;panX=0;panY=0;paintZoom();});
+      [zoomIn,zoomOut,zoomReset].forEach(button=>button.addEventListener('pointerdown',event=>event.stopPropagation()));
+      img.addEventListener('pointerdown',event=>{
+        if(scale<=1||event.button!==0)return;
+        panPointer={id:event.pointerId,x:event.clientX,y:event.clientY,panX,panY};
+        img.setPointerCapture(event.pointerId);img.style.cursor='grabbing';
+      });
+      img.addEventListener('pointermove',event=>{
+        if(!panPointer||panPointer.id!==event.pointerId)return;
+        panX=panPointer.panX+event.clientX-panPointer.x;panY=panPointer.panY+event.clientY-panPointer.y;paintZoom();
+      });
+      const endPan=event=>{if(panPointer&&panPointer.id===event.pointerId){panPointer=null;paintZoom();}};
+      img.addEventListener('pointerup',endPan);img.addEventListener('pointercancel',endPan);
+      img._zoomControl={changeZoom,reset:()=>{scale=1;panX=0;panY=0;paintZoom();},pan:(dx,dy)=>{if(scale>1){panX+=dx;panY+=dy;paintZoom();}},get scale(){return scale;},get pan(){return {x:panX,y:panY};}};
+      avatar.addEventListener('click',()=>{if(!idea.sample)showArtOwnerProfile(idea);});
+      item.append(img,shade,info,author,download,commentsOpen,bubbles,zoom);images.appendChild(item);
+      item._feedEntry={idea,blob,index,img,download};
+      commentsOpen.addEventListener('click',()=>showArtComments(idea,item));
+      if(!src) download.removeAttribute('href');
+      download.addEventListener('click',event=>{
+        if(!download.hasAttribute('href')){
+          event.preventDefault();
+          loadArtFeedImage(item,item._feedEntry).then(()=>download.click()).catch(error=>console.warn('Art Lab download image load failed:',error));
+        }
+      });
+    });
+    $('toryakArtDetailOverlay').classList.add('active');$('toryakArtDetailOverlay').setAttribute('aria-hidden','false');
+    const startIndex=feed.findIndex(entry=>entry.idea.id===rec.id&&entry.index===imageIndex);
+    requestAnimationFrame(()=>{
+      images.scrollTop=Math.max(0,startIndex)*images.clientHeight;
+      images.querySelectorAll('.toryak-art-feed-image').forEach(image=>image._zoomControl?.reset());
+      if('IntersectionObserver' in window){
+        artFeedObserver=new IntersectionObserver(entries=>{
+          entries.forEach(entry=>{
+            if(entry.isIntersecting&&entry.intersectionRatio>=.65){
+              activeArtFeedItem=entry.target;
+              const feedEntry=entry.target._feedEntry;
+              if(feedEntry&&feedEntry.blob&&typeof feedEntry.blob==='object'&&!(feedEntry.blob instanceof Blob)){
+                loadArtFeedImage(entry.target,feedEntry).catch(error=>console.warn('Art Lab feed image failed:',error));
+              }
+              countArtFeedView(feedEntry.idea,seen);
+            }
+          });
+        },{root:images,threshold:[.65]});
+        images.querySelectorAll('.toryak-art-feed-item').forEach((item,index)=>{
+          item._feedEntry=feed[index];artFeedObserver.observe(item);
+        });
+      }
+    });
+  }
+  document.addEventListener('keydown',event=>{
+    if(!$('toryakArtDetailOverlay').classList.contains('active')||$('toryakArtComments').classList.contains('active'))return;
+    if(event.target instanceof HTMLElement&&(event.target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)))return;
+    const image=activeArtFeedItem&&activeArtFeedItem.querySelector('.toryak-art-feed-image'),zoom=image&&image._zoomControl;
+    if(!zoom)return;
+    const key=event.key.toLowerCase();
+    if(key==='+'||key==='='){zoom.changeZoom(.5);event.preventDefault();}
+    else if(key==='-'){zoom.changeZoom(-.5);event.preventDefault();}
+    else if(key==='0'){zoom.reset();event.preventDefault();}
+    else if(key==='w'||key==='a'||key==='s'||key==='d'){
+      const step=45,offset={w:[0,-step],a:[-step,0],s:[0,step],d:[step,0]}[key];
+      if(zoom.scale>1){zoom.pan(offset[0],offset[1]);event.preventDefault();}
+    }
+  });
+  function loadArtFeedImage(item,entry){
+    if(entry.blob instanceof Blob) return Promise.resolve();
+    if(entry.loadPromise) return entry.loadPromise;
+    entry.loadPromise=(async()=>{
+      try{
+        if(!window.tgCloud||!(await window.tgCloud.ok())) throw new Error('no-cloud');
+        const blob=await window.tgCloud.getBlob(entry.blob);
+        if(!item.isConnected) return;
+        const url=URL.createObjectURL(blob);artDetailUrls.push(url);
+        entry.img.src=url;entry.download.href=url;
+        entry.download.download=artImageName(entry.idea,entry.index,blob);
+        if(!Array.isArray(entry.idea.images)) entry.idea.images=[];
+        entry.idea.images[entry.index]=blob;entry.blob=blob;
+        entry.idea.cloudSynced=true;
+        await saveArtIdea(entry.idea);
+      }catch(error){
+        entry.img.alt='تعذر تحميل الصورة؛ تحقق من الاتصال وحاول مجددًا.';
+        throw error;
+      }finally{entry.loadPromise=null;}
+    })();
+    return entry.loadPromise;
+  }
+  function closeArtComments(){
+    const overlay=$('toryakArtComments');
+    if(!overlay)return;
+    overlay.classList.remove('active');overlay.setAttribute('aria-hidden','true');
+  }
+  function renderArtCommentRows(list,comments){
+    list.replaceChildren();
+    comments.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).forEach(comment=>{
+      const row=document.createElement('article');row.className='toryak-art-comment';
+      const name=document.createElement('b');name.textContent=comment.name||'مستخدم';
+      const text=document.createElement('p');text.textContent=comment.text||'';
+      const timestamp=Number(comment.createdAt)||Date.now();
+      const date=document.createElement('time');date.dateTime=new Date(timestamp).toISOString();
+      date.textContent=new Date(timestamp).toLocaleString(window.__tgLoc?window.__tgLoc():'ar');
+      row.append(name,text,date);list.appendChild(row);
+    });
+    if(!comments.length){const empty=document.createElement('p');empty.className='tg-empty';empty.textContent='لا توجد تعليقات بعد. اكتب أول تعليق.';list.appendChild(empty);}
+  }
+  async function showArtComments(idea,item){
+    activeArtCommentIdea=idea;activeArtCommentTarget=item;
+    const overlay=$('toryakArtComments'),list=$('toryakArtCommentsList');
+    $('toryakArtCommentsTitle').textContent='التعليقات · '+(idea.title||'فكرة فنية');
+    overlay.classList.add('active');overlay.setAttribute('aria-hidden','false');
+    $('toryakArtCommentText').focus({preventScroll:true});
+    list.replaceChildren();
+    const loading=document.createElement('p');loading.className='tg-empty';loading.textContent='جارٍ تحميل التعليقات...';list.appendChild(loading);
+    try{
+      const comments=await window.tgGetArtComments(idea.id);
+      if(activeArtCommentIdea!==idea)return;
+      renderArtCommentRows(list,comments);
+    }catch(error){
+      console.error('Art Lab comments load failed:',error);
+      list.replaceChildren();
+      const failed=document.createElement('p');failed.className='tg-empty';failed.textContent='تعذر تحميل التعليقات. تحقق من الاتصال وحاول مجددًا.';list.appendChild(failed);
+    }
+    if(item&&item.isConnected&&item.classList.contains('toryak-art-feed-item'))activeArtFeedItem=item;
+  }
+  window.addEventListener('toryak-art-comments-updated',async event=>{
+    const idea=activeArtCommentIdea;
+    if(!idea||idea.id!==event.detail?.id||!$('toryakArtComments').classList.contains('active'))return;
+    try{
+      const comments=await window.tgReadArtComments(idea.id);
+      if(activeArtCommentIdea===idea&&$('toryakArtComments').classList.contains('active'))renderArtCommentRows($('toryakArtCommentsList'),comments);
+    }catch(error){console.warn('Art Lab comments refresh failed:',error);}
+  });
+  function addArtCommentBubble(item,text){
+    if(!item||!item.isConnected)return;
+    let host=item.querySelector('.toryak-art-feed-bubbles');
+    if(!host&&item.classList.contains('toryak-art-card')){
+      host=document.createElement('div');host.className='toryak-art-card-bubbles';
+      item.querySelector('.toryak-art-card-media')?.appendChild(host);
+    }
+    if(!host)return;
+    const bubble=document.createElement('span');bubble.className='toryak-art-feed-bubble';bubble.textContent=text;
+    host.appendChild(bubble);
+    while(host.children.length>3)host.firstElementChild.remove();
+    setTimeout(()=>bubble.remove(),4300);
+  }
+  $('toryakArtCommentsClose').addEventListener('click',closeArtComments);
+  $('toryakArtComments').addEventListener('click',event=>{if(event.target===$('toryakArtComments'))closeArtComments();});
+  $('toryakArtCommentForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const idea=activeArtCommentIdea,text=$('toryakArtCommentText').value.trim();
+    if(!idea||!text)return;
+    const submit=$('toryakArtCommentForm').querySelector('[type="submit"]');
+    submit.disabled=true;
+    try{
+      const profile=(window.__me&&window.__me())||{};
+      const comment={id:'art-c-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),artIdeaId:idea.id,name:profile.name||'مستخدم',owner:profile.id||'',text,createdAt:Date.now()};
+      await window.tgSaveArtComment(comment);
+      $('toryakArtCommentText').value='';
+      addArtCommentBubble(activeArtCommentTarget,text);
+      await showArtComments(idea,activeArtCommentTarget);
+    }catch(error){
+      console.error('Art Lab comment save failed:',error);
+      const list=$('toryakArtCommentsList'),failed=document.createElement('p');
+      failed.className='tg-empty';failed.textContent='تعذر حفظ التعليق على هذا الجهاز. تحقق من مساحة التخزين وحاول مجددًا.';
+      list.prepend(failed);
+    }finally{submit.disabled=false;}
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&$('toryakArtComments').classList.contains('active')){closeArtComments();event.stopPropagation();}
+  },true);
+  window.tgOpenArtIdea=async id=>{
+    let rec=visibleArtIdeas.find(idea=>idea.id===id)||(artIdeaCache||[]).find(idea=>idea.id===id)||(artSuggestionCache||[]).find(idea=>idea.id===id);
+    if(!rec){try{rec=(await getAllArtIdeas()).find(idea=>idea.id===id);}catch(error){console.warn('Art Lab profile lookup failed:',error);}}
+    if(rec) openArtDetail(rec);
+  };
+  window.tgEditArtIdea=async(id,returnToWorks=false)=>{
+    try{
+      let rec=(await getAllArtIdeas()).find(idea=>idea.id===id)
+      ||visibleArtIdeas.find(idea=>idea.id===id)
+      ||(artSuggestionCache||[]).find(idea=>idea.id===id);
+      if(!rec||rec.owner!==userKey()){alert('يمكنك تعديل أفكارك الفنية فقط.');return;}
+      if(Array.isArray(rec.images)&&rec.images.some(image=>image&&typeof image==='object'&&!(image instanceof Blob))){
+        if(!window.tgCloud||!(await window.tgCloud.ok()))throw new Error('تعذر تحميل صور الفكرة لتعديلها.');
+        rec.images=await Promise.all(rec.images.map(image=>image instanceof Blob||typeof image==='string'?image:window.tgCloud.getBlob(image)));
+        await saveArtIdea(rec);
+      }
+      editingArtIdea=rec;artEditorReturnToWorks=returnToWorks;
+      $('toryakArtPublishForm').reset();selectedArtFiles=[];
+      $('toryakArtName').value=rec.title||'';$('toryakArtDescription').value=rec.description||'';
+      $('toryakArtPublishTitle').textContent='تعديل الفكرة الفنية';
+      $('toryakArtPublishSubmit').textContent='حفظ التعديلات';
+      $('toryakArtImagesLabel').textContent='استبدال الصور (اختياري)';
+      $('toryakArtUploadPreview').replaceChildren();$('toryakArtPublishStatus').textContent='';
+      artPreviewUrls.forEach(url=>URL.revokeObjectURL(url));artPreviewUrls=[];
+      (rec.images||[]).forEach((image,index)=>{
+        if(!(image instanceof Blob)&&typeof image!=='string')return;
+        const url=image instanceof Blob?URL.createObjectURL(image):image;
+        if(image instanceof Blob)artPreviewUrls.push(url);
+        const preview=document.createElement('img');preview.src=url;preview.alt=(rec.title||'فكرة فنية')+' - صورة '+(index+1);
+        $('toryakArtUploadPreview').appendChild(preview);
+      });
+      $('toryakArtPublishOverlay').classList.add('active');$('toryakArtPublishOverlay').setAttribute('aria-hidden','false');
+      $('toryakArtName').focus();
+    }catch(error){
+      console.error('Art idea edit failed:',error);
+      alert('تعذر فتح الفكرة للتعديل. تحقق من الاتصال وحاول مجددًا.');
+    }
+  };
+  window.tgDeleteArtIdea=async id=>{
+    const rec=(await getAllArtIdeas()).find(idea=>idea.id===id);
+    if(!rec||rec.owner!==userKey())throw new Error('لا تملك صلاحية حذف هذه الفكرة.');
+    if(rec.cloudSynced){
+      if(!window.tgCloud||!(await window.tgCloud.ok())||!window.tgCloud.canWrite())throw new Error('سجّل الدخول بحساب Firebase المالك واتصل بالإنترنت لحذف النسخة المشتركة.');
+      await window.tgCloud.deleteArtIdea(id);
+    }
+    await dbTx('artIdeas','readwrite',store=>store.delete(id));
+    artIdeaCache=null;artSuggestionCache=null;artSuggestionCloudLoaded=false;
+    if(artPage.classList.contains('active'))renderArtIdeas(artSearchTerm);
+  };
+  const sampleArtImage=svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  const SAMPLE_ART_IDEAS=[
+    {id:'sample-art-sunset',title:'طيف الغروب',description:'تجربة لونية مستوحاة من الغروب والجبال.',sample:true,images:[sampleArtImage('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#181c55"/><stop offset=".58" stop-color="#f06b83"/><stop offset="1" stop-color="#ffcf83"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#663f83"/><stop offset="1" stop-color="#182e56"/></linearGradient></defs><rect width="640" height="440" fill="url(#sky)"/><circle cx="430" cy="170" r="72" fill="#ffe5a0"/><path d="M0 300 150 140l110 130 105-170 185 210 90-100v230H0Z" fill="#413c78"/><path d="m0 330 145-120 115 110 112-130 168 160 100-90v180H0Z" fill="#282d63"/><path d="M0 330q160-35 320 0t320 0v110H0Z" fill="url(#sea)"/><path d="M350 370h220" stroke="#ffd99b" stroke-width="8" stroke-linecap="round" opacity=".8"/></svg>')]},
+    {id:'sample-art-petals',title:'زهرة هندسية',description:'أشكال بسيطة وألوان مرحة في تكوين واحد.',sample:true,images:[sampleArtImage('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#29205e"/><stop offset="1" stop-color="#a34982"/></linearGradient><linearGradient id="petal" x2="1" y2="1"><stop stop-color="#ffdc8a"/><stop offset="1" stop-color="#ff758d"/></linearGradient></defs><rect width="640" height="440" fill="url(#bg)"/><g transform="translate(320 215)" fill="url(#petal)"><ellipse cy="-84" rx="38" ry="76"/><ellipse cy="-84" rx="38" ry="76" transform="rotate(60)"/><ellipse cy="-84" rx="38" ry="76" transform="rotate(120)"/><ellipse cy="-84" rx="38" ry="76" transform="rotate(180)"/><ellipse cy="-84" rx="38" ry="76" transform="rotate(240)"/><ellipse cy="-84" rx="38" ry="76" transform="rotate(300)"/></g><circle cx="320" cy="215" r="47" fill="#ffe9a8"/><circle cx="305" cy="203" r="6" fill="#7c4c6a"/><circle cx="335" cy="203" r="6" fill="#7c4c6a"/><path d="M305 229q15 15 30 0" fill="none" stroke="#7c4c6a" stroke-width="6" stroke-linecap="round"/><path d="M320 260v92m0-45q-55-38-76 6m76-16q53-40 80 2" fill="none" stroke="#9fe0bb" stroke-width="13" stroke-linecap="round"/></svg>')]},
+    {id:'sample-art-city',title:'مدينة من الورق',description:'تصميم تجريبي لمبانٍ وأشكال مضيئة.',sample:true,images:[sampleArtImage('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440"><defs><linearGradient id="night" x2="0" y2="1"><stop stop-color="#101c47"/><stop offset="1" stop-color="#386e8c"/></linearGradient></defs><rect width="640" height="440" fill="url(#night)"/><circle cx="500" cy="82" r="36" fill="#ffe6a3"/><g fill="#f3a5a9"><path d="M62 205h112v235H62z"/><path d="M190 145h130v295H190z"/><path d="M340 220h105v220H340z"/><path d="M465 170h112v270H465z"/></g><g fill="#ffe6a3"><path d="M82 235h18v28H82zm48 0h18v28h-18zm-48 54h18v28H82zm48 0h18v28h-18zM215 180h22v30h-22zm57 0h22v30h-22zm-57 60h22v30h-22zm57 0h22v30h-22zM360 250h18v26h-18zm45 0h18v26h-18zm-45 54h18v26h-18zm145-105h18v28h-18zm48 0h18v28h-18zm-48 56h18v28h-18zm48 0h18v28h-18z"/></g><path d="M0 390q120-35 240 0t240 0 160 0v50H0Z" fill="#182c50"/></svg>')]}
+  ];
+  async function syncArtIdeas(){
+    let local=await getAllArtIdeas();
+    if(!window.tgCloud||!(await window.tgCloud.ok())) return local;
+    const remote=await window.tgCloud.listArtIdeas();
+    if(!Array.isArray(remote)) return local;
+    const syncErrors=[];
+    const remoteIds=new Set(remote.map(r=>r.id));
+    const localById=new Map(local.map(r=>[r.id,r]));
+    for(const data of remote){
+      const old=localById.get(data.id);
+      if(old&&old.cloudSynced&&(old.updatedAt||0)>=(data.updatedAt||0)){
+        const views=Number(data.views)||0,names=data.imageNames||old.imageNames||[];
+        const changed=old.views!==views||JSON.stringify(old.imageNames||[])!==JSON.stringify(names);
+        old.views=views;old.imageNames=names;
+        localById.set(old.id,old);
+        if(changed) try{await saveArtIdea(old);}catch(error){console.warn('Art Lab view cache update failed:',error);}
+        continue;
+      }
+      try{
+        const images=await Promise.all((data.images||[]).map(meta=>window.tgCloud.getBlob(meta)));
+        const rec={...data,images,cloudSynced:true};
+        await saveArtIdea(rec);localById.set(rec.id,rec);
+      }catch(error){console.warn('Art Lab image download failed:',error);syncErrors.push(error);}
+    }
+    for(const rec of local){
+      if(rec.cloudSynced||remoteIds.has(rec.id)||(rec.owner&&rec.owner!==userKey())||!window.tgCloud.canWrite()) continue;
+      try{
+        const result=await window.tgCloud.putArtIdea(rec);
+        rec.cloudImages=result.images;rec.updatedAt=result.updatedAt;rec.cloudSynced=true;
+        await saveArtIdea(rec);localById.set(rec.id,rec);
+      }catch(error){console.warn('Art Lab publish sync failed:',error);syncErrors.push(error);}
+    }
+    if(syncErrors.length){
+      const status=$('toryakArtStatus');
+      status.textContent='تعذر مزامنة بعض الأفكار أو صورها. تحقق من الاتصال وحاول مجددًا.';
+      status.classList.add('active');
+    }
+    return Array.from(localById.values());
+  }
+  function loadArtIdeaRecords(refresh=false){
+    if(artIdeaLoadPromise) return artIdeaLoadPromise;
+    if(!refresh&&artIdeaCache) return Promise.resolve(artIdeaCache);
+    artIdeaLoadPromise=syncArtIdeas().then(records=>{
+      artIdeaCache=records;return records;
+    }).finally(()=>{artIdeaLoadPromise=null;});
+    return artIdeaLoadPromise;
+  }
+  async function renderArtIdeas(query){
+    const renderSequence=++artRenderSequence;
+    artCardUrls.forEach(url=>URL.revokeObjectURL(url));artCardUrls=[];artGrid.replaceChildren();
+    const status=$('toryakArtStatus'),q=normalize(query);
+    const draw=records=>{
+      if(renderSequence!==artRenderSequence) return;
+      artCardUrls.forEach(url=>URL.revokeObjectURL(url));artCardUrls=[];artGrid.replaceChildren();
+      records=records.concat(SAMPLE_ART_IDEAS).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      if(artOwnerFilter) records=records.filter(rec=>!rec.sample&&rec.owner===artOwnerFilter);
+      const matches=records.filter(rec=>!q||normalize((rec.title||'')+' '+(rec.description||' ')+' '+((rec.imageNames||[]).join(' '))).includes(q));
+      visibleArtIdeas=matches;
+      matches.forEach(addArtIdeaCard);
+      artEmpty.classList.toggle('active',matches.length===0);
+      if(artOwnerFilter) artEmpty.textContent='لم تنشر أفكارًا فنية على هذا الحساب بعد.';
+      else if(matches.length===0&&q) artEmpty.textContent='لا يوجد منشور بهذا الاسم: «'+query+'»';
+      else artEmpty.textContent='لا توجد أفكار فنية منشورة بهذا البحث بعد.';
+    };
+    status.textContent='جارٍ تحميل المنشورات...';status.classList.add('active');
+    let records;
+    try{
+      records=await getAllArtIdeas();
+      if(renderSequence!==artRenderSequence) return;
+      draw(records);
+    }catch(error){
+      console.error('Art Lab local read failed:',error);
+      status.textContent='تعذر تحميل الأفكار المحفوظة على هذا الجهاز.';
+      artEmpty.classList.add('active');
+      return;
+    }
+    if(q){
+      try{
+        const remote=await loadCloudArtIdeaSuggestions();
+        if(renderSequence!==artRenderSequence) return;
+        const recordsById=new Map(remote.filter(rec=>rec&&rec.id).map(rec=>[rec.id,rec]));
+        records.forEach(rec=>recordsById.set(rec.id,{...recordsById.get(rec.id),...rec}));
+        const matches=Array.from(recordsById.values()).filter(rec=>
+          normalize((rec.title||'')+' '+(rec.description||'')+' '+((rec.imageNames||[]).join(' '))).includes(q)
+        );
+        for(const data of matches){
+          const current=recordsById.get(data.id);
+          if(Array.isArray(current.images)&&current.images.length&&current.images.every(image=>image instanceof Blob||typeof image==='string')) continue;
+          const images=await Promise.all((data.images||[]).map(meta=>window.tgCloud.getBlob(meta)));
+          const record={...data,images,cloudSynced:true};
+          await saveArtIdea(record);
+          recordsById.set(record.id,record);
+        }
+        if(renderSequence===artRenderSequence){
+          draw(Array.from(recordsById.values()));
+          if(status.textContent==='جارٍ تحميل المنشورات...'){status.textContent='';status.classList.remove('active');}
+        }
+        return;
+      }catch(error){
+        console.warn('Art Lab matching post load failed:',error);
+        if(renderSequence===artRenderSequence){
+          status.textContent='تعذر تحميل المنشور المطابق؛ تحقق من الاتصال وحاول مجددًا.';
+          draw(records);
+        }
+        return;
+      }
+    }
+    try{
+      records=await loadArtIdeaRecords(true);
+      if(renderSequence!==artRenderSequence) return;
+      draw(records);
+      if(status.textContent==='جارٍ تحميل المنشورات...'){status.textContent='';status.classList.remove('active');}
+    }catch(error){
+      console.warn('Art Lab sync failed:',error);
+      if(renderSequence===artRenderSequence&&status.textContent==='جارٍ تحميل المنشورات...'){
+        status.textContent='تعذر تحميل المنشورات المشتركة؛ تظهر المنشورات المحفوظة على هذا الجهاز.';
+      }
+    }
+  }
+  function loadLocalArtIdeaSuggestions(){
+    if(artSuggestionCache) return Promise.resolve(artSuggestionCache);
+    if(artSuggestionLoadPromise) return artSuggestionLoadPromise;
+    artSuggestionLoadPromise=getAllArtIdeas().then(records=>{
+      artSuggestionCache=records;return records;
+    }).finally(()=>{artSuggestionLoadPromise=null;});
+    return artSuggestionLoadPromise;
+  }
+  function loadCloudArtIdeaSuggestions(){
+    if(artSuggestionCloudPromise) return artSuggestionCloudPromise;
+    artSuggestionCloudPromise=(async()=>{
+      if(!window.tgCloud||!(await window.tgCloud.ok())){artSuggestionCloudLoaded=true;return artSuggestionCache||[];}
+      const remote=await window.tgCloud.listArtIdeas();
+      if(!Array.isArray(remote)){artSuggestionCloudLoaded=true;return artSuggestionCache||[];}
+      const merged=new Map(remote.filter(rec=>rec&&rec.id).map(rec=>[rec.id,rec]));
+      (artSuggestionCache||[]).forEach(rec=>merged.set(rec.id,{...merged.get(rec.id),...rec}));
+      artSuggestionCache=Array.from(merged.values());artSuggestionCloudLoaded=true;
+      return artSuggestionCache;
+    })().finally(()=>{artSuggestionCloudPromise=null;});
+    return artSuggestionCloudPromise;
+  }
+  window.tgGetArtIdeaSuggestions=loadCloudArtIdeaSuggestions;
+  function renderArtSuggestions(){
+    const panel=$('mainSearchSuggestions');if(!panel) return;
+    const raw=searchInput.value.trim();panel.replaceChildren();
+    if(!raw){panel.classList.remove('active');searchInput.setAttribute('aria-expanded','false');return;}
+    const paint=ideas=>{
+      if(searchMode!=='art'||searchInput.value.trim()!==raw) return;
+      const q=normalize(raw),allIdeas=ideas;
+      panel.replaceChildren();
+      const matches=allIdeas.map(idea=>{
+        const title=normalize(idea.title);
+        const score=title.startsWith(q)?0:title.includes(q)?1:q.split(' ').some(w=>w.length>1&&title.includes(w))?2:null;
+        return {idea,score};
+      }).filter(item=>item.score!==null).sort((a,b)=>a.score-b.score);
+      const add=title=>{
+        const button=document.createElement('button');button.type='button';
+        button.className='main-search-suggestion';button.setAttribute('role','option');
+        const label=document.createElement('span');label.className='main-search-suggestion-title';label.textContent=title;button.appendChild(label);
+        button.addEventListener('click',()=>{
+          searchInput.value=title;panel.classList.remove('active');
+          searchInput.setAttribute('aria-expanded','false');showArtPage(title);
+        });
+        panel.appendChild(button);
+      };
+      if(matches.length) matches.slice(0,8).forEach(({idea})=>add(idea.title));
+      else{
+        const empty=document.createElement('div');empty.className='main-search-suggestion-empty';
+        empty.textContent='غير موجود في مختبر الفن: «'+raw+'»';panel.appendChild(empty);
+      }
+      panel.classList.add('active');searchInput.setAttribute('aria-expanded','true');
+    };
+    paint(artSuggestionCache||artIdeaCache||[]);
+    if(!artSuggestionCache){
+      loadLocalArtIdeaSuggestions().then(local=>{
+        paint(local);
+        return loadCloudArtIdeaSuggestions();
+      }).then(paint).catch(error=>console.warn('Art Lab suggestions failed:',error));
+    }else if(!artSuggestionCloudLoaded) loadCloudArtIdeaSuggestions().then(paint).catch(error=>console.warn('Art Lab suggestions failed:',error));
+  }
+  $('toryakArtPublishForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const status=$('toryakArtPublishStatus'),title=$('toryakArtName').value.trim(),
+      description=$('toryakArtDescription').value.trim(),images=selectedArtFiles.slice(),editing=editingArtIdea;
+    if(!title){status.textContent='اكتب اسم الفكرة أولًا.';return;}
+    if(!images.length&&!editing){status.textContent='اختر صورة واحدة على الأقل.';return;}
+    const invalid=images.find(file=>!file.type.startsWith('image/')||file.size>ART_IMAGE_LIMIT);
+    if(invalid){status.textContent=!invalid.type.startsWith('image/')?'اختر ملفات صور فقط.':'حجم الصورة «'+invalid.name+'» يتجاوز 25 MB.';return;}
+    const profile=(window.__me()||{}),rec={
+      ...(editing||{}),
+      id:editing?editing.id:'art-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),
+      title,description,images:images.length?images:(editing.images||[]),
+      imageNames:images.length?images.map(file=>file.name):(editing.imageNames||[]),
+      owner:userKey(),ownerName:profile.name||editing&&editing.ownerName||'',
+      ownerPhoto:profile.photo||editing&&editing.ownerPhoto||'',ownerJoined:editing&&editing.ownerJoined||window.__joined(userKey()),
+      createdAt:editing&&editing.createdAt||Date.now(),updatedAt:Date.now()
+    };
+    const returnToWorks=!!(editing&&artEditorReturnToWorks);
+    status.textContent='جارٍ حفظ فكرتك...';
+    try{
+      await saveArtIdea(rec);
+      artIdeaCache=null;
+      artSuggestionCache=null;
+      artSuggestionCloudLoaded=false;
+      if(editing){
+        renderArtIdeas(artSearchTerm);
+      }else{
+        artSearchTerm='';searchInput.value='';
+        addArtIdeaCard(rec,true);artEmpty.classList.remove('active');
+      }
+      closeArtPublish();
+      const pageStatus=$('toryakArtStatus');
+      pageStatus.textContent=editing?'تم حفظ التعديلات على جهازك؛ جارٍ مزامنتها...':'تم حفظ الفكرة على جهازك؛ جارٍ رفع الصور...';
+      pageStatus.classList.add('active');
+      try{
+        if(window.tgCloud&&await window.tgCloud.ok()&&window.tgCloud.canWrite()){
+          if(editing&&!images.length&&editing.cloudSynced){
+            const result=await window.tgCloud.updateArtIdea(rec);
+            rec.updatedAt=result.updatedAt;
+          }else{
+            const result=await window.tgCloud.putArtIdea(rec,(uploaded,total)=>{
+              const percent=total?Math.floor(uploaded/total*100):100;
+              pageStatus.textContent='تم حفظ الفكرة على جهازك؛ جارٍ رفع الصور ('+percent+'%).';
+            });
+            rec.cloudImages=result.images;rec.updatedAt=result.updatedAt;
+          }
+          rec.cloudSynced=true;
+          await saveArtIdea(rec);
+          pageStatus.textContent=editing?'تم حفظ تعديلات الفكرة ومزامنتها.':'تم نشر فكرتك للجميع.';
+        }else{
+          pageStatus.textContent=editing?(editing.cloudSynced?'حُفظت التعديلات على هذا الجهاز؛ سجّل الدخول بحساب Firebase لمزامنة النسخة المشتركة.':'حُفظت التعديلات على هذا الجهاز؛ تعذرت المزامنة حاليًا.'):'ظهرت فكرتك على هذا الجهاز؛ النشر المشترك يتطلب تسجيل الدخول بحساب Firebase.';
+        }
+      }catch(error){
+        console.warn('Art Lab publish failed:',error);
+        pageStatus.textContent=(editing?'حُفظت التعديلات على هذا الجهاز، لكن تعذرت مزامنتها (':'ظهرت فكرتك على هذا الجهاز، لكن تعذر نشرها للجميع (')+(error.code||error.message)+').';
+      }
+      if(returnToWorks&&typeof window.tgRefreshArtWorks==='function')window.tgRefreshArtWorks();
+    }catch(error){
+      console.error('Art Lab local save failed:',error);
+      status.textContent='تعذر حفظ الفكرة في هذا المتصفح. تأكد من توفر مساحة التخزين وحاول مجددًا.';
+    }
+  });
+
   /* ---------- نافذة تفاصيل اللعبة ---------- */
   const BUILTIN={
     xo:{id:'builtin-xo',builtin:true,cardId:'toryakXoGameCard',name:'لعبة إكس - أو',description:'تحدَّ الذكاء الاصطناعي في لعبة إكس - أو الكلاسيكية.',
-      specs:[['النوع','لعبة ذكاء'],['اللاعبون','لاعب واحد ضد الذكاء الاصطناعي'],['التحكم','النقر على المربعات'],['التشغيل','مباشرة داخل المتصفح']],play:()=>$('openXoModal')?.click()},
-    puzzle:{id:'builtin-puzzle',builtin:true,cardId:'toryakPuzzleGameCard',name:'الألغاز السريعة',description:'أجب عن الأسئلة وانتقل إلى اللغز التالي.',
-      specs:[['النوع','ألغاز وأسئلة'],['اللاعبون','لاعب واحد'],['التحكم','اختيار الإجابة'],['التشغيل','مباشرة داخل المتصفح']],play:()=>$('openPuzzleModal')?.click()}
+      specs:[['النوع','لعبة ذكاء'],['اللاعبون','لاعب واحد ضد الذكاء الاصطناعي'],['التحكم','النقر على المربعات'],['التشغيل','مباشرة داخل المتصفح']],play:()=>$('openXoModal')?.click()}
   };
   $('toryakXoGameCard').addEventListener('click',e=>{if(!e.target.closest('button')) openDetail(BUILTIN.xo);});
-  $('toryakPuzzleGameCard').addEventListener('click',e=>{if(!e.target.closest('button')) openDetail(BUILTIN.puzzle);});
 
   const detail=$('tgDetail');let detailUrls=[],currentRec=null;
   const mkUrl=b=>{const u=URL.createObjectURL(b);detailUrls.push(u);return u;};
@@ -7738,7 +8697,7 @@ const TORYAK_ASSET_GLB_WATCH='';
   window.tgNameKey=n=>String(n||'').toLowerCase().normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\p{L}\p{N}]+/gu,'');
   async function tgNameTaken(name,exceptId){
     const k=window.tgNameKey(name);if(!k) return false;
-    if([BUILTIN.xo.name,BUILTIN.puzzle.name].some(n=>window.tgNameKey(n)===k)) return true;
+    if(window.tgNameKey(BUILTIN.xo.name)===k) return true;
     try{if((await getAllGameRecords()).some(g=>g.id!==exceptId&&window.tgNameKey(g.name)===k)) return true;}catch(_){}
     try{if(JSON.parse(localStorage.getItem('toryakProjects')||'[]').some(p=>String(p.id)!==String(exceptId)&&window.tgNameKey(p.name)===k)) return true;}catch(_){}
     try{if(window.tgCloud&&await tgCloud.nameTaken(name,exceptId)) return true;}catch(_){}
@@ -7767,8 +8726,12 @@ const TORYAK_ASSET_GLB_WATCH='';
         }
         await saveGameRecord(rec);changed=true;
       }
-      for(const l of local){if(l.cloudSynced&&!rm.has(l.id)){await dbTx('games','readwrite',s=>s.delete(l.id));changed=true;}}
-      const me=window.__me()||{};
+      const me=window.__me()||{},mine=me.id||'';
+      for(const l of local){
+        if(l.cloudSynced&&!rm.has(l.id)&&(l.owner===mine||(!l.owner&&mine))){
+          await dbTx('games','readwrite',s=>s.delete(l.id));changed=true;
+        }
+      }
       if(userKey()!=='guest') for(const l of local){
         if(l.cloudSynced||rm.has(l.id)) continue;
         if(l.owner&&l.owner!==userKey()) continue;
@@ -7903,7 +8866,7 @@ const TORYAK_ASSET_GLB_WATCH='';
   const av=document.createElement('button');av.id='tgAvatar';av.type='button';av.hidden=true;av.title='حسابي';
   loginBtn.parentNode.insertBefore(av,loginBtn);
   const menu=document.createElement('div');menu.id='tgAcctMenu';menu.hidden=true;
-  menu.innerHTML='<div class="tg-acct-name" id="tgAcctName"></div><button data-a="acct">الحساب</button><button data-a="game">استوديو جيم</button><button data-a="3d">مشروع 3D</button><button data-a="out">تسجيل خروج</button>';
+  menu.innerHTML='<div class="tg-acct-name" id="tgAcctName"></div><button data-a="art">مختبر الفن الخاص بي</button><button data-a="3d">إنشاء مشروع (3D)</button><button data-a="game">استوديو جيم</button><button data-a="works-3d">مشاريعي ثلاثية الأبعاد</button><button data-a="works-game">أعمالي في استوديو جيم</button><button data-a="acct">إعدادات الحساب</button><button data-a="out">تسجيل خروج</button>';
   document.body.appendChild(menu);
   const panel=document.createElement('div');panel.id='tgWorks';
   panel.innerHTML='<div class="tg-works-card"><button class="tg-detail-close" id="tgWorksClose" type="button" style="left:12px;top:12px">✕</button><h2 id="tgWorksTitle" style="margin:0 0 16px"></h2><div id="tgWorksList"></div></div>';
@@ -7970,7 +8933,11 @@ const TORYAK_ASSET_GLB_WATCH='';
   }
   av.addEventListener('click',e=>{
     e.stopPropagation();const r=av.getBoundingClientRect();
-    menu.style.top=(r.bottom+6)+'px';menu.style.left=Math.max(8,Math.min(innerWidth-196,r.left))+'px';menu.hidden=!menu.hidden;
+    if(!menu.hidden){menu.hidden=true;return;}
+    menu.hidden=false;
+    const height=menu.offsetHeight,width=menu.offsetWidth;
+    menu.style.top=Math.max(8,Math.min(innerHeight-height-8,r.bottom+6))+'px';
+    menu.style.left=Math.max(8,Math.min(innerWidth-width-8,r.left))+'px';
   });
   document.addEventListener('click',e=>{if(!menu.contains(e.target)&&e.target!==av) menu.hidden=true;});
 
@@ -8002,6 +8969,31 @@ const TORYAK_ASSET_GLB_WATCH='';
     await new Promise(res=>{try{const q=indexedDB.open('toryakProjectDB',1);q.onsuccess=()=>{const db=q.result,t=db.transaction('projects','readwrite');t.objectStore('projects').delete(id);t.oncomplete=t.onerror=t.onabort=()=>{db.close();res();};};q.onerror=()=>res();}catch(_){res();}});
     document.querySelectorAll('.published-model-card[data-published-id="'+id+'"]').forEach(c=>c.remove());
   }
+  async function get3DProjectsForAccount(profile){
+    let projects=[];try{projects=JSON.parse(localStorage.getItem('toryakProjects')||'[]');}catch(_){}
+    try{
+      const database=await new Promise((resolve,reject)=>{
+        const request=indexedDB.open('toryakProjectDB',1);
+        request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('projects'))request.result.createObjectStore('projects',{keyPath:'id'});};
+        request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('تعذر فتح مشاريع 3D'));
+      });
+      if(database.objectStoreNames.contains('projects')){
+        const stored=await new Promise((resolve,reject)=>{
+          const transaction=database.transaction('projects','readonly'),request=transaction.objectStore('projects').getAll();
+          request.onsuccess=()=>resolve(request.result||[]);request.onerror=()=>reject(request.error||new Error('تعذر قراءة مشاريع 3D'));
+        });
+        const merged=new Map(projects.map(project=>[String(project.id),project]));
+        stored.forEach(project=>merged.set(String(project.id),{...merged.get(String(project.id)),...project}));
+        projects=Array.from(merged.values());
+      }
+      database.close();
+    }catch(error){console.warn('Account 3D project lookup failed:',error);}
+    const owner=String(profile.id||'').replace(/^email:/,'');
+    return projects.filter(project=>{
+      const projectOwner=String(project.owner||project.ownerUid||'').replace(/^email:/,'');
+      return !projectOwner||projectOwner===owner;
+    }).sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+  }
   window.tgShowDev=async function(rec,nm){
     let ov=document.getElementById('tgDevOv');if(ov) ov.remove();
     const urls=[];const closeOv=()=>{if(!ov||ov.dataset.closing) return;ov.dataset.closing='1';ov.classList.remove('active');const o=ov;setTimeout(()=>{o.remove();urls.forEach(u=>URL.revokeObjectURL(u));},320);};
@@ -8017,6 +9009,7 @@ const TORYAK_ASSET_GLB_WATCH='';
     if(ph){const i=document.createElement('img');i.src=ph;i.alt='';big.appendChild(i);}else big.textContent=(nm||'?').trim().charAt(0).toUpperCase();
     let items=[];try{items=(await window.tgApi.list()).filter(r=>r.owner===rec.owner);}catch(_){}
     let p3=[];try{p3=JSON.parse(localStorage.getItem('toryakProjects')||'[]').filter(x=>mine?(!x.owner||x.owner===rec.owner):x.owner===rec.owner);}catch(_){}
+    let art=[];try{art=(await window.tgGetArtIdeas()).filter(x=>x.owner===rec.owner);}catch(_){}
     const cards=[];
     let joined=mine?window.__joined(rec.owner):(rec.ownerJoined||0);
     if(!joined){const ds=items.map(g=>+g.createdAt||0).filter(Boolean);joined=ds.length?Math.min(...ds):(rec.createdAt||Date.now());}
@@ -8024,6 +9017,7 @@ const TORYAK_ASSET_GLB_WATCH='';
     big.addEventListener('mouseenter',()=>tip.classList.add('on'));big.addEventListener('mouseleave',()=>tip.classList.remove('on'));
     items.forEach(g=>cards.push({name:g.name,blob:g.coverBlob,id:g.id,tag:'game',date:g.createdAt,open:()=>{closeOv();window.tgApi.open(g);}}));
     p3.forEach(x=>cards.push({name:x.name,blob:null,id:x.id,tag:'3D',date:x.createdAt,open:()=>{closeOv();try{window.tgApi.closeDetail();window.tgApi.hideGames();}catch(_){}try{window.openPublishedProjectDetail&&window.openPublishedProjectDetail(x.id);}catch(_){}}}));
+    art.forEach(x=>cards.push({name:x.title,blob:Array.isArray(x.images)&&x.images[0] instanceof Blob?x.images[0]:null,id:x.id,tag:'art',date:x.createdAt,open:()=>{closeOv();window.tgOpenArtIdea&&window.tgOpenArtIdea(x.id);}}));
     const cols=ov.querySelectorAll('.tg-dev-col');
     if(!cards.length){const e=document.createElement('p');e.className='tg-empty';e.textContent='لا يوجد حاليا';cols[1].appendChild(e);}
     cards.forEach((c,i)=>{
@@ -8033,7 +9027,7 @@ const TORYAK_ASSET_GLB_WATCH='';
       const n=document.createElement('b');n.textContent=c.name;
       const dt=document.createElement('small');dt.className='tg-dev-card-date';dt.textContent=c.date?LBL[1]+': '+fmt(c.date):'';
       d.append(im,n,dt);if(c.open){d.style.cursor='pointer';d.addEventListener('click',c.open);}
-      if(mine){const x=document.createElement('button');x.type='button';x.className='tg-works-btn tg-dev-del';x.textContent='حذف';
+      if(mine&&c.tag!=='art'){const x=document.createElement('button');x.type='button';x.className='tg-works-btn tg-dev-del';x.textContent='حذف';
         x.addEventListener('click',async e=>{e.stopPropagation();if(!(await window.__askConfirm('حذف «'+c.name+'» نهائيًا؟'))) return;
           if(c.tag==='3D') await remove3d(c.id); else await window.tgApi.remove(c.id);
           d.remove();});
@@ -8046,11 +9040,48 @@ const TORYAK_ASSET_GLB_WATCH='';
   };
   async function openWorks(kind){
     const p=getP();if(!p) return;
-    $('tgWorksTitle').textContent=kind==='game'?'أعمالي في استوديو جيم':'مشاريعي ثلاثية الأبعاد';
+    $('tgWorksTitle').textContent=kind==='game'?'أعمالي في استوديو جيم':kind==='3d'?'مشاريعي ثلاثية الأبعاد':'مختبر الفن الخاص بي';
     const list=$('tgWorksList');list.replaceChildren();panel.classList.add('active');
     let items=[];
     if(kind==='game'&&window.tgApi){try{items=(await window.tgApi.list()).filter(r=>!r.owner||r.owner===p.id);}catch(_){}}
-    if(kind==='3d'){try{items=JSON.parse(localStorage.getItem('toryakProjects')||'[]').filter(x=>!x.owner||x.owner===p.id);}catch(_){}}
+    if(kind==='3d')items=await get3DProjectsForAccount(p);
+    if(kind==='art'){
+      const renderArtWorks=ideas=>{
+        if(!panel.classList.contains('active')||getP()?.id!==p.id)return;
+        list.replaceChildren();
+        const openLab=document.createElement('button');openLab.type='button';openLab.className='tg-works-btn';openLab.textContent='فتح مختبر الفن';
+        openLab.addEventListener('click',()=>{panel.classList.remove('active');window.tgOpenMyArt&&window.tgOpenMyArt();});
+        list.appendChild(openLab);
+        if(!ideas.length){const empty=document.createElement('p');empty.className='tg-empty';empty.textContent='لا يوجد حاليا';list.appendChild(empty);return;}
+        ideas.forEach((idea,i)=>{
+          const row=document.createElement('div');row.className='tg-work-row';row.style.animationDelay=(i*90)+'ms';
+          const name=document.createElement('span');name.textContent=idea.title||'فكرة فنية';
+          const view=document.createElement('button');view.type='button';view.className='tg-works-btn';view.textContent='عرض';
+          view.addEventListener('click',()=>{panel.classList.remove('active');window.tgOpenArtIdea&&window.tgOpenArtIdea(idea.id);});
+          const edit=document.createElement('button');edit.type='button';edit.className='tg-works-btn';edit.textContent='تعديل';
+          edit.addEventListener('click',()=>{panel.classList.remove('active');window.tgEditArtIdea&&window.tgEditArtIdea(idea.id,true);});
+          const remove=document.createElement('button');remove.type='button';remove.className='tg-works-btn';remove.textContent='حذف';
+          remove.addEventListener('click',async()=>{
+            if(!(await window.__askConfirm('حذف «'+(idea.title||'الفكرة الفنية')+'» نهائيًا؟')))return;
+            try{await window.tgDeleteArtIdea(idea.id);await openWorks('art');}
+            catch(error){console.error('Art idea delete failed:',error);alert('تعذر حذف الفكرة. تحقق من الاتصال وحاول مجددًا.');}
+          });
+          row.append(name,view,edit,remove);list.appendChild(row);
+        });
+      };
+      try{
+        const local=(await window.tgGetArtIdeas()).filter(idea=>!idea.sample&&idea.owner===p.id);
+        renderArtWorks(local.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)));
+        if(typeof window.tgGetArtIdeaSuggestions==='function'){
+          window.tgGetArtIdeaSuggestions().then(remote=>{
+            const merged=new Map(remote.filter(idea=>idea&&idea.id&&idea.owner===p.id&&!idea.sample).map(idea=>[idea.id,idea]));
+            local.forEach(idea=>merged.set(idea.id,{...merged.get(idea.id),...idea}));
+            renderArtWorks(Array.from(merged.values()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)));
+          }).catch(error=>console.warn('Account cloud art lookup failed:',error));
+        }
+      }catch(error){console.error('Account art project lookup failed:',error);renderArtWorks([]);}
+      return;
+    }
     if(!items.length){const e=document.createElement('p');e.className='tg-empty';e.textContent='لا يوجد حاليا';list.appendChild(e);return;}
     items.forEach((r,i)=>{
       const row=document.createElement('div');row.className='tg-work-row';row.style.animationDelay=(i*90)+'ms';
@@ -8075,11 +9106,16 @@ const TORYAK_ASSET_GLB_WATCH='';
       list.appendChild(row);
     });
   }
+  window.tgRefreshArtWorks=()=>openWorks('art');
   menu.addEventListener('click',e=>{
     const a=e.target.dataset&&e.target.dataset.a;if(!a) return;menu.hidden=true;
     if(a==='out'){try{localStorage.removeItem(PK);localStorage.setItem('toryakAuth',JSON.stringify({loggedIn:false,role:'guest'}));}catch(_){}render();window.dispatchEvent(new Event('toryak-logout'));}
     else if(a==='acct') openAcct();
-    else openWorks(a);
+    else if(a==='art') openWorks('art');
+    else if(a==='3d') window.tgOpen3DStudio&&window.tgOpen3DStudio();
+    else if(a==='game') window.tgOpenGameStudio&&window.tgOpenGameStudio();
+    else if(a==='works-game') openWorks('game');
+    else if(a==='works-3d') openWorks('3d');
   });
   $('tgWorksClose').addEventListener('click',()=>panel.classList.remove('active'));
   panel.addEventListener('click',e=>{if(e.target===panel) panel.classList.remove('active');});
@@ -8114,7 +9150,7 @@ if (configured) {
     fb = authMod;
     const _app = appMod.initializeApp(firebaseConfig);
     auth = authMod.getAuth(_app);
-    window.__tgFB = { app: _app };
+    window.__tgFB = { app: _app, auth, fb: authMod };
   } catch (e) { console.warn('Firebase failed to load', e); }
 }
 if (!window.__tgFB) window.__tgFB = false;
@@ -8206,6 +9242,7 @@ async function enter(email, uid, displayName, photoURL) {
   hideGate();
   $('password').value = ''; $('confirm').value = '';
   window.__tgEntered = true; window.dispatchEvent(new Event('tg-entered'));
+  setTimeout(()=>{try{window.tgSyncAll&&window.tgSyncAll();}catch(e){console.warn('account sync',e);}},250);
 }
 
 /* ----- واجهة النموذج ----- */
@@ -8310,7 +9347,11 @@ if (useFirebase) {
   let sp = null, sa = null;
   try { sp = JSON.parse(localStorage.getItem('toryakProfile') || 'null'); sa = JSON.parse(localStorage.getItem('toryakAuth') || 'null'); } catch (_) {}
   if (s && lUsers()[s]) enter(s, s, '', '');
-  else if (sp && sp.id && sa && sa.loggedIn) { try { window.tgRenderAccount && window.tgRenderAccount(); } catch (_) {} hideGate(); }
+  else if (sp && sp.id && sa && sa.loggedIn) {
+    try { window.tgRenderAccount && window.tgRenderAccount(); } catch (_) {}
+    hideGate();
+    setTimeout(()=>{try{window.tgSyncAll&&window.tgSyncAll();}catch(e){console.warn('account sync',e);}},250);
+  }
   else showGate();
 }
 </script>
@@ -8324,16 +9365,33 @@ async function init(){
   if(window.__tgFB===undefined) await new Promise(r=>window.addEventListener('tg-fb-ready',r,{once:true}));
   tried=true;
   if(!window.__tgFB||!window.__tgFB.app) return false;
-  try{F=await import(FS_URL);db=F.getFirestore(window.__tgFB.app);return true;}catch(e){console.warn('Firestore',e);return false;}
+  try{
+    F=await import(FS_URL);
+    db=F.getFirestore(window.__tgFB.app);
+    if(window.__tgFB.auth&&typeof window.__tgFB.auth.authStateReady==='function') await window.__tgFB.auth.authStateReady();
+    if(window.__tgFB.auth&&window.__tgFB.fb&&!window.__tgFB.auth.currentUser){
+      await window.__tgFB.fb.signInAnonymously(window.__tgFB.auth);
+    }
+    return true;
+  }catch(e){console.warn('Firestore',e);return false;}
 }
 const C=600000,LIM=25*1024*1024;
+const authUid=()=>window.__tgFB&&window.__tgFB.auth&&window.__tgFB.auth.currentUser?window.__tgFB.auth.currentUser.uid:'';
+function requireOwnerAuth(){
+  const user=window.__tgFB&&window.__tgFB.auth&&window.__tgFB.auth.currentUser;
+  if(!user||user.isAnonymous)throw new Error('requires-firebase-account');
+  return user.uid;
+}
 const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.readAsDataURL(blob);});
 const sig=b=>b?(b.size+':'+(b.type||'')+':'+(b.lastModified||0)):'';
-async function putBlob(key,blob){
+async function putBlob(key,blob,onProgress){
   if(blob.size>LIM) throw new Error('too-large');
   const n=Math.max(1,Math.ceil(blob.size/C));
+  let uploaded=0;
   for(let i=0;i<n;i+=3){
-    await Promise.all(Array.from({length:Math.min(3,n-i)},(_,j)=>{const k=i+j;return b64(blob.slice(k*C,(k+1)*C)).then(d=>F.setDoc(F.doc(db,'chunks',key+'_'+k),{d}));}));
+    await Promise.all(Array.from({length:Math.min(3,n-i)},(_,j)=>{const k=i+j;return b64(blob.slice(k*C,(k+1)*C)).then(d=>F.setDoc(F.doc(db,'chunks',key+'_'+k),{d,ownerUid:authUid()}));}));
+    for(let k=i;k<Math.min(n,i+3);k++) uploaded+=Math.max(0,Math.min(C,blob.size-k*C));
+    if(onProgress) onProgress(uploaded,blob.size);
   }
   return {key,n,size:blob.size,type:blob.type||'application/octet-stream',sig:sig(blob)};
 }
@@ -8359,6 +9417,7 @@ async function releaseName(name,id){
 
 window.tgCloud={
   ok:()=>init(),
+  canWrite:()=>!!(window.__tgFB&&window.__tgFB.auth&&window.__tgFB.auth.currentUser&&!window.__tgFB.auth.currentUser.isAnonymous),
   async nameTaken(name,exceptId){
     if(!await init()) return false;
     const s=await F.getDoc(F.doc(db,'names',window.tgNameKey(name)));
@@ -8374,6 +9433,78 @@ window.tgCloud={
   async listGames(){
     if(!await init()) return null;
     const q=await F.getDocs(F.collection(db,'games'));return q.docs.map(d=>({id:d.id,data:d.data()}));
+  },
+  async listArtIdeas(){
+    if(!await init()) return null;
+    const q=await F.getDocs(F.collection(db,'artIdeas'));return q.docs.map(d=>d.data());
+  },
+  async putArtIdea(rec,onProgress){
+    if(!await init()) throw new Error('no-cloud');
+    const ownerUid=requireOwnerAuth(),docRef=F.doc(db,'artIdeas',rec.id);
+    const oldSnap=await F.getDoc(docRef),old=oldSnap.exists()?oldSnap.data():null;
+    if(old&&old.ownerUid!==ownerUid)throw new Error('not-art-owner');
+    const images=[],total=rec.images.reduce((sum,image)=>sum+image.size,0);
+    let completed=0;
+    try{
+      for(let i=0;i<rec.images.length;i++){
+        const image=rec.images[i];
+        images.push(await putBlob(rec.id+'_image_'+i+'_'+Date.now(),image,uploaded=>{
+          if(onProgress) onProgress(completed+uploaded,total);
+        }));
+        completed+=image.size;
+      }
+      const updatedAt=Date.now();
+      await F.setDoc(docRef,{
+        id:rec.id,title:rec.title,description:rec.description||'',owner:rec.owner||'',
+        ownerUid,ownerName:rec.ownerName||'',ownerPhoto:rec.ownerPhoto||'',
+        ownerJoined:Number(rec.ownerJoined)||0,createdAt:rec.createdAt||updatedAt,
+        updatedAt,images,imageNames:rec.imageNames||[],views:old?Number(old.views)||0:0
+      });
+      if(old&&Array.isArray(old.images))await Promise.all(old.images.map(meta=>delBlob(meta)));
+      return {updatedAt,images};
+    }catch(error){
+      await Promise.all(images.map(meta=>delBlob(meta)));
+      throw error;
+    }
+  },
+  async updateArtIdea(rec){
+    if(!await init())throw new Error('no-cloud');
+    const ownerUid=requireOwnerAuth(),ref=F.doc(db,'artIdeas',rec.id),snap=await F.getDoc(ref);
+    if(!snap.exists()||snap.data().ownerUid!==ownerUid)throw new Error('not-art-owner');
+    const updatedAt=Date.now();
+    await F.updateDoc(ref,{
+      title:rec.title,description:rec.description||'',owner:rec.owner||'',
+      ownerName:rec.ownerName||'',ownerPhoto:rec.ownerPhoto||'',updatedAt
+    });
+    return {updatedAt};
+  },
+  async deleteArtIdea(id){
+    if(!await init())throw new Error('no-cloud');
+    const ownerUid=requireOwnerAuth(),ref=F.doc(db,'artIdeas',id),snap=await F.getDoc(ref);
+    if(!snap.exists())return;
+    const data=snap.data();
+    if(data.ownerUid!==ownerUid)throw new Error('not-art-owner');
+    const comments=await F.getDocs(F.collection(db,'artIdeas',id,'comments'));
+    const views=await F.getDocs(F.collection(db,'artIdeas',id,'views'));
+    await Promise.all([...comments.docs,...views.docs].map(item=>F.deleteDoc(item.ref)));
+    await F.deleteDoc(ref);
+    if(Array.isArray(data.images))await Promise.all(data.images.map(meta=>delBlob(meta)));
+  },
+  async incrementArtView(id){
+    if(!await init()) return null;
+    const uid=authUid();
+    if(!uid)return null;
+    const ref=F.doc(db,'artIdeas',id),viewRef=F.doc(db,'artIdeas',id,'views',uid);
+    return F.runTransaction(db,async transaction=>{
+      const snap=await transaction.get(ref),view=await transaction.get(viewRef);
+      if(!snap.exists()) return null;
+      const current=Number(snap.data().views)||0;
+      if(view.exists())return current;
+      const views=current+1;
+      transaction.update(ref,{views});
+      transaction.set(viewRef,{uid,viewedAt:Date.now()});
+      return views;
+    });
   },
   async putGame(rec){
     if(!await init()) throw new Error('no-cloud');
@@ -8413,15 +9544,21 @@ window.tgCloud={
   /* ---- التعليقات والعدادات ---- */
   async putComment(c){
     if(!await init()) return;
+    const ownerUid=requireOwnerAuth();
     let image='';if(c.imageBlob) image=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result));f.readAsDataURL(c.imageBlob);});
     if(image.length>900000) image='';
-    await F.setDoc(F.doc(db,'games',c.gameId,'comments',c.id),{id:c.id,gameId:c.gameId,name:c.name||'',text:c.text||'',image,createdAt:c.createdAt});
+    const art=!!c.artIdeaId,parentId=art?c.artIdeaId:c.gameId,group=art?'artIdeas':'games';
+    await F.setDoc(F.doc(db,group,parentId,'comments',c.id),{
+      id:c.id,...(art?{artIdeaId:parentId}:{gameId:parentId}),
+      name:c.name||'',owner:c.owner||'',ownerUid,text:c.text||'',image,createdAt:c.createdAt
+    });
   },
-  async getComments(gameId){
+  async getComments(parentId,kind='game'){
     if(!await init()) return null;
-    const q=await F.getDocs(F.collection(db,'games',gameId,'comments'));
+    const art=kind==='art',group=art?'artIdeas':'games';
+    const q=await F.getDocs(F.collection(db,group,parentId,'comments'));
     return Promise.all(q.docs.map(async d=>{const x=d.data();let imageBlob=null;if(x.image){try{imageBlob=await (await fetch(x.image)).blob();}catch(_){}}
-      return {id:x.id,gameId:x.gameId,name:x.name,text:x.text,imageBlob,createdAt:x.createdAt};}));
+      return {id:x.id,...(art?{artIdeaId:parentId}:{gameId:parentId}),name:x.name,owner:x.owner,text:x.text,imageBlob,createdAt:x.createdAt};}));
   },
   async putStat(id,key,p){
     if(!await init()) return;
@@ -8476,16 +9613,16 @@ async function syncModels(){
       }catch(e){console.warn('model sync',e);}
     }
     local=lsProjects();
+    const me=(window.__me&&window.__me())||{};
     for(const p of local.slice()){
-      if(p.cloudSynced&&!rids.has(Number(p.id))){ /* حذفه صاحبه */
+      if(p.cloudSynced&&!rids.has(Number(p.id))&&(!p.owner||p.owner===me.id)){ /* حذفه صاحبه */
         local=local.filter(x=>Number(x.id)!==Number(p.id));try{await idb('readwrite',s=>s.delete(Number(p.id)));}catch(_){}changed=true;
       }
     }
     localStorage.setItem('toryakProjects',JSON.stringify(local));
     /* رفع مجسماتي القديمة التي لم تُنشر بعد */
-    const me=(window.__me&&window.__me())||{};
     for(const p of local){
-      if(p.cloudSynced||rids.has(Number(p.id))||!p.hasModel) continue;
+      if(p.cloudSynced||rids.has(Number(p.id))||!p.hasModel||!window.tgCloud.canWrite()) continue;
       if(p.owner&&p.owner!==me.id) continue;
       try{
         const r=await idb('readonly',s=>s.get(Number(p.id)));if(!r||!r.modelBlob) continue;
@@ -8496,7 +9633,7 @@ async function syncModels(){
       }catch(e){console.warn('model upload',e);}
     }
     localStorage.setItem('toryakProjects',JSON.stringify(local));
-    if(changed&&window.tgRenderModels) window.tgRenderModels();
+    if(window.tgRenderModels) window.tgRenderModels();
   }finally{syncingM=false;}
 }
 window.tgSyncModels=syncModels;
@@ -8550,62 +9687,6 @@ async function health(){
 }
 function start(){health();syncAll();setInterval(syncAll,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden) syncAll();});}
 if(window.__tgEntered) start();else window.addEventListener('tg-entered',start,{once:true});
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-// 1. ضع بيانات مشروعك الصحيحة هنا
-const firebaseConfig = {
-  apiKey: "ضع_مفتاح_API_الخاص_بك_هنا",
-  authDomain: "اسم-مشروعك.firebaseapp.com",
-  projectId: "اسم-مشروعك",
-  storageBucket: "اسم-مشروعك.appspot.com",
-  messagingSenderId: "رقم_المرسل",
-  appId: "معرف_التطبيق"
-};
-
-// تهيئة الاتصال بقاعدة البيانات
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-
-// 2. دالة حفظ ونشر أي مجسم أو بيانات لكي يراها الجميع
-window.publishModel = async function(modelName, modelData) {
-  if (!modelName.trim()) {
-    alert("الرجاء إدخال اسم المجسم");
-    return;
-  }
-  
-  try {
-    await addDoc(collection(db, "public_models"), {
-      name: modelName.trim(),
-      data: modelData,
-      createdAt: Date.now()
-    });
-    alert("تم نشر المجسم بنجاح وأصبح متاحاً للجميع!");
-  } catch (error) {
-    console.error("خطأ في النشر:", error);
-    alert("فشل النشر، تأكد من اتصال الإنترنت وقواعد Firebase.");
-  }
-};
-
-// 3. دالة البحث لكي يجد أي شخص ما تبحث عنه
-window.searchModels = async function(keyword) {
-  try {
-    const querySnapshot = await getDocs(collection(db, "public_models"));
-    const results = [];
-    
-    querySnapshot.forEach((doc) => {
-      const item = doc.data();
-      if (item.name && item.name.toLowerCase().includes(keyword.toLowerCase())) {
-        results.push({ id: doc.id, ...item });
-      }
-    });
-    
-    return results; // هذه هي النتائج التي تطابق بحث المستخدم
-  } catch (error) {
-    console.error("خطأ في البحث:", error);
-    return [];
-  }
-};
 </script>
 
 </body>
