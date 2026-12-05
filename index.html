@@ -433,7 +433,7 @@
         .restart-btn:hover {
             background: rgba(255, 255, 255, 0.25);
         }
-
+لأ
         /* تنسيق لعبة تفادي السيارات المصغرة */
         .car-game-canvas-wrap {
             position: relative;
@@ -1237,18 +1237,23 @@
     .published-model-card {
         min-height:270px; height:270px; width:100%; padding:0; overflow:hidden; display:grid; grid-template-columns:58% 42%; direction:ltr;
         border-radius:22px; background:rgba(255,255,255,.065); border:1px solid rgba(255,255,255,.18); box-shadow:0 12px 34px rgba(0,0,0,.20);
+        transition:transform .18s ease,box-shadow .18s ease;
     }
+    .published-model-card:hover,.published-model-card:active { transform:scale(1.015); z-index:3; }
     .published-model-preview { position:relative; min-width:0; min-height:270px; overflow:hidden; background:radial-gradient(circle at 48% 42%,rgba(120,160,220,.16),rgba(255,255,255,.035) 50%,transparent 80%); }
     .published-model-preview::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg,transparent 45%,rgba(11,15,25,.93) 100%); z-index:2; }
     .published-model-preview canvas { position:absolute; inset:0; width:100%; height:100%; display:block; z-index:1; }
     .published-model-info { padding:22px 20px; display:flex; flex-direction:column; justify-content:center; gap:8px; min-width:0; }
     .published-model-info .model-name { font-size:1.28rem; line-height:1.25; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .published-model-info .model-desc { font-size:.84rem; line-height:1.4; color:rgba(255,255,255,.68); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; overflow:hidden; }
+    .published-card-actions { display:grid; grid-template-columns:1fr; gap:7px; margin-top:auto; min-width:0; }
+    .published-card-actions button { min-width:0; width:100%; margin-top:0!important; padding:9px 6px; font-size:.78rem; }
     .published-model-badge { font-size:.68rem; color:#a9d6ff; letter-spacing:.04em; }
     @media (max-width:760px) {
         .published-model-card { grid-template-columns:56% 44%; min-height:250px; height:250px; }
         .published-model-preview { min-height:250px; }
         .light-control-row { grid-template-columns:52px 34px 1fr; }
+        .published-card-actions { gap:5px; }
     }
 </style>
 
@@ -4470,12 +4475,15 @@ a{color:#fff;cursor:pointer}
                 card.dataset.model = `${project.name || ''} ${project.description || ''} published project`;
                 card.dataset.keywords = `${project.name || ''} ${project.description || ''} ${project.fileName || ''}`;
                 card.dataset.publishedId = String(project.id);
-                const projectIsCharacter = !!project.isCharacter || /(human|person|people|character|\bman\b|\bwoman\b|\bboy\b|\bgirl\b|avatar|mixamo|شخص|إنسان|انسان|بشري|شخصية|رجل|امرأة|امراة|ولد|بنت)/i.test(`${project.name || ''} ${project.description || ''}`);
+                const projectIsCharacter = !!project.isCharacter || /(human|person|people|character|\bman\b|\bwoman\b|\bboy\b|\bgirl\b|avatar|mixamo|شخص|إنسان|انسان|بشري|شخصية|رجل|رجال|امرأة|امراة|ولد|بنت)/i.test(`${project.name || ''} ${project.description || ''}`);
+                card.dataset.isCharacter = String(projectIsCharacter);
                 card.innerHTML = `
                     <div class="asset-model-preview published-model-preview"><canvas></canvas></div>
                     <div class="model-name"></div>
                     <div class="model-desc"></div>
-                    <button class="model-open-btn" type="button">استكشاف</button>`;
+                    <div class="published-card-actions">
+                        <button class="model-open-btn" type="button">استكشاف</button>
+                    </div>`;
                 card.querySelector('.model-name').textContent = project.name || 'مشروع 3D';
                 card.querySelector('.model-desc').textContent = project.description || 'نموذج ثلاثي الأبعاد منشور';
                 card.draggable = true;
@@ -4570,7 +4578,7 @@ a{color:#fff;cursor:pointer}
             const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * record.camera.aspect);
             const limitingHalfFov = Math.max(0.08, Math.min(verticalFov, horizontalFov) / 2);
             const radius = Math.max(0.05, record.fitRadius || 1.15);
-            const distance = radius / Math.sin(limitingHalfFov) * 1.18;
+            const distance = radius / Math.sin(limitingHalfFov) * (record.card?.dataset.isCharacter === 'true' ? 0.95 : 1.18);
             record.camera.position.set(0, radius * 0.035, distance);
             record.camera.lookAt(0, 0, 0);
             record.camera.near = Math.max(0.001, distance - radius * 2.2);
@@ -4594,6 +4602,8 @@ a{color:#fff;cursor:pointer}
 
         function toryakDisposePublishedPreviewRecord(record) {
             if (!record) return;
+            record.actions?.forEach(action=>action.stop());
+            record.mixer?.stopAllAction?.();
             if (record.objectUrl) { try { URL.revokeObjectURL(record.objectUrl); } catch (_) {} }
             record.scene?.traverse?.(node => {
                 if (!node.isMesh) return;
@@ -4605,6 +4615,22 @@ a{color:#fff;cursor:pointer}
                     material.dispose?.();
                 });
             });
+        }
+
+        function toryakIsRestPoseClip(clip) {
+            const name=String(clip?.name||'').replace(/^.*\|/,'').trim();
+            return /^(?:take[\s_-]*0*1|idle|rest|t[\s_-]*pose|bind(?:[\s_-]*pose)?|default)$/i.test(name);
+        }
+
+        function toryakStartPublishedPreviewAnimation(record) {
+            if(!record?.mixer||!record.actions?.length)return false;
+            const candidates=record.actions.filter(action=>!toryakIsRestPoseClip(action.getClip()));
+            if(!candidates.length)return false;
+            const action=candidates[Math.floor(Math.random()*candidates.length)];
+            record.actions.forEach(item=>item.stop());
+            action.reset();action.enabled=true;action.setLoop(THREE.LoopRepeat,Infinity);action.clampWhenFinished=false;action.play();
+            record.lastActionIndex=record.actions.indexOf(action);
+            return true;
         }
 
         function toryakStopPublishedPreviewLoopIfIdle() {
@@ -4637,8 +4663,8 @@ a{color:#fff;cursor:pointer}
                 }
                 if (!record.visible) continue;
                 anyVisible = true;
-                // 1.65 rad/s gives a noticeably faster full turn (~3.8 seconds).
-                record.root.rotation.y += 0.4 * dt;
+                if(!record.actions?.length)record.root.rotation.y += 0.4 * dt;
+                if(record.playing&&record.mixer)record.mixer.update(dt);
                 toryakDrawPublishedPreview(record);
             }
             if (anyVisible && !document.hidden) state.frameId = requestAnimationFrame(toryakRunPublishedPreviewFrame);
@@ -4788,11 +4814,14 @@ a{color:#fff;cursor:pointer}
                         root.rotation.y = -0.28;
                         scene.add(root);
                         wrapper.traverse(node => { if (node.isMesh) { node.castShadow = false; node.receiveShadow = false; } });
+                        const mixer=gltf.animations?.length?new THREE.AnimationMixer(model):null;
+                        const actions=mixer?gltf.animations.map(clip=>mixer.clipAction(clip)):[];
                         const record = {
                             id: idKey, card, host, canvas, ctx, scene, camera, root, fitRadius,
                             visible: !('IntersectionObserver' in window) && host.getBoundingClientRect().width > 0,
-                            objectUrl: null
+                            objectUrl: null,mixer,actions,playing:false,lastActionIndex:-1
                         };
+                        record.playing=toryakStartPublishedPreviewAnimation(record);
                         const old = toryakPublishedPreviewState.records.get(idKey);
                         if (old) toryakDisposePublishedPreviewRecord(old);
                         toryakPublishedPreviewState.records.set(idKey, record);
@@ -5632,7 +5661,7 @@ a{color:#fff;cursor:pointer}
     ,watch:{name:'الساعة الرقمية',nameEn:'Digital Wrist Watch',description:'مجسم ثلاثي الأبعاد بخامات عالية الجودة',fileName:'digital_wrist_watch_4k.gltf',source:()=>TORYAK_ASSET_GLB_WATCH,fallbackSource:'models/digital_wrist_watch_4k/digital_wrist_watch_4k.gltf'}
   };
 
-  let scene=null,camera=null,renderer=null,model=null,mixer=null,actionsList=[];
+  let scene=null,camera=null,renderer=null,model=null,mixer=null,actionsList=[],lastPlayedActionIndex=-1;
   let currentRecord=null,currentId=null,currentBuiltInKey=null;
   let originalMaterials=[],meshStates=[],retiredMeshes=[];
   let selectedMesh=null;
@@ -5658,10 +5687,35 @@ a{color:#fff;cursor:pointer}
   }
   function startViewerMotion(){
     if(!model)return;
-    displayPlaying=true;
-    if(mixer&&actionsList.length){
-      actionsList.forEach(action=>{action.reset();action.enabled=true;action.setLoop(THREE.LoopRepeat,Infinity);action.clampWhenFinished=false;action.play();});
+    if(isCurrentCharacter()&&(!mixer||!actionsList.length)){
+      displayPlaying=false;
+      if(playBtn){playBtn.textContent='▶ تشغيل';playBtn.disabled=true;}
+      statusText('لا توجد حركة قابلة للتشغيل؛ أضف حركة للشخصية في الاستوديو ثم أعد نشرها.');
+      return;
     }
+    if(mixer&&actionsList.length){
+      const candidates=actionsList.map((action,index)=>({action,index})).filter(({action})=>{
+        const name=String(action.getClip()?.name||'').replace(/^.*\|/,'').trim();
+        return !/^(?:take[\s_-]*0*1|idle|rest|t[\s_-]*pose|bind(?:[\s_-]*pose)?|default)$/i.test(name);
+      });
+      if(!candidates.length&&isCurrentCharacter()){
+        displayPlaying=false;
+        if(playBtn){playBtn.textContent='▶ تشغيل';playBtn.disabled=true;}
+        statusText('لا توجد حركة قابلة للتشغيل؛ أضف حركة للشخصية في الاستوديو ثم أعد نشرها.');
+        return;
+      }
+      actionsList.forEach(action=>action.stop());
+      const choices=candidates.length?candidates:actionsList.map((action,index)=>({action,index}));
+      const count=choices.length;
+      let choiceIndex=Math.floor(Math.random()*count);
+      if(count>1&&choices[choiceIndex].index===lastPlayedActionIndex){
+        choiceIndex=(choiceIndex+1+Math.floor(Math.random()*(count-1)))%count;
+      }
+      const {action,index}=choices[choiceIndex];
+      lastPlayedActionIndex=index;
+      action.reset();action.enabled=true;action.setLoop(THREE.LoopRepeat,Infinity);action.clampWhenFinished=false;action.play();
+    }
+    displayPlaying=true;
     if(playBtn){playBtn.textContent='⏸ إيقاف';playBtn.disabled=false;playBtn.style.opacity='1';}
     render();
   }
@@ -5775,7 +5829,9 @@ a{color:#fff;cursor:pointer}
     const sphere=new THREE.Sphere();(fittedBounds||new THREE.Box3().setFromObject(model)).getBoundingSphere(sphere);
     const radius=Math.max(.01,sphere.radius);
     const verticalFov=THREE.MathUtils.degToRad(camera.fov);
-    distance=Math.max(radius*2.1,radius/Math.sin(verticalFov/2)*1.12);
+    const horizontalFov=2*Math.atan(Math.tan(verticalFov/2)*camera.aspect);
+    const limitingHalfFov=Math.max(.08,Math.min(verticalFov,horizontalFov)/2);
+    distance=Math.max(radius*2.1,radius/Math.sin(limitingHalfFov)*1.12);
     yaw=-0.58;pitch=0.07;panX=0;panY=0;
     return true;
   }
@@ -5917,7 +5973,7 @@ a{color:#fff;cursor:pointer}
   function disposeModel(){
     if(model&&scene){scene.remove(model);model.traverse(o=>{if(o.isMesh){o.geometry?.dispose?.();const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m?.dispose?.());}});}
     retiredMeshes.forEach(o=>{o.geometry?.dispose?.();const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m?.dispose?.());});
-    retiredMeshes=[];model=null;selectedMesh=null;originalMaterials=[];meshStates=[];mixer=null;actionsList=[];
+    retiredMeshes=[];model=null;selectedMesh=null;originalMaterials=[];meshStates=[];mixer=null;actionsList=[];lastPlayedActionIndex=-1;
   }
   async function sourceToBuffer(source){
     if(source?.arrayBuffer)return await source.arrayBuffer();
@@ -5933,7 +5989,7 @@ a{color:#fff;cursor:pointer}
   function setAnimation(gltf){
     mixer=null;actionsList=[];
     if(gltf?.animations?.length&&model){
-      mixer=new THREE.AnimationMixer(model);
+      mixer=new THREE.AnimationMixer(gltf.scene||gltf.scenes?.[0]||model);
       actionsList=gltf.animations.map(c=>{const a=mixer.clipAction(c);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;return a;});
       mixer.addEventListener('finished',()=>{displayPlaying=false;if(playBtn)playBtn.textContent='▶ تشغيل';render();});
       // Bonnie's supplied GLB includes a rigged PoseLib clip. Sample it once and hold the pose by default.
@@ -6006,10 +6062,7 @@ a{color:#fff;cursor:pointer}
     titleInput.value=currentName(currentRecord);
     modal.classList.add('active');modal.setAttribute('aria-hidden','false');
     resize();resetViewerState();await loadRecord(currentRecord);updateViewerExplodeControls();
-    if(model){
-      if(options&&options.explode&&!isCurrentCharacter())setExplode(true);
-      startViewerMotion();
-    }
+    if(model&&options&&options.explode&&!isCurrentCharacter())setExplode(true);
     renderReviews();
   }
   function resetViewerState(){yaw=-.58;pitch=.07;panX=0;panY=0;exploded=false;displayPlaying=false;selectedMesh=null;updateColorTargetLabel();if(mixer)actionsList.forEach(a=>a.stop());if(playBtn){playBtn.textContent='▶ تشغيل';}setExplode(false);}
@@ -7318,6 +7371,124 @@ const TORYAK_ASSET_GLB_WATCH='';
       const win=frame.contentWindow;
       const doc=win?.document;
       if(!win||!doc)return;
+      const packCard=doc.getElementById('fmts')?.closest('.card');
+      const downloadRow=doc.getElementById('dl')?.closest('.row');
+      if(packCard&&downloadRow&&!doc.getElementById('tgZipPack')){
+        const options=doc.createElement('div');
+        options.id='tgDevicePack';
+        options.innerHTML='<div class="st" style="margin:8px 0 5px">حزمة ملفات المجسم والحركات</div><div class="row" style="flex-wrap:wrap"><button type="button" class="big" id="tgZipPack">.zip · تنزيل الحزمة</button><button type="button" data-unsupported-format="7z" title="يتطلب برنامج ضغط يدعم إنشاء 7z">.7z</button><button type="button" data-unsupported-format="rar" title="لا يدعم المتصفح إنشاء ملفات RAR">.rar</button><button type="button" data-unsupported-format="esp" title="Skyrim للكمبيوتر؛ يحتاج ملفات NIF وأدوات Creation Kit">.esp</button><button type="button" data-unsupported-format="esm" title="Skyrim للكمبيوتر؛ يحتاج ملفات NIF وأدوات Creation Kit">.esm</button><button type="button" data-unsupported-format="esl" title="Skyrim للكمبيوتر؛ يحتاج ملفات NIF وأدوات Creation Kit">.esl</button><button type="button" data-unsupported-format="vpk" title="يتطلب لعبة Source للكمبيوتر وأدواتها">.vpk</button><button type="button" data-unsupported-format="pak" title="يتطلب لعبة للكمبيوتر وأداة PAK الخاصة بها">.pak</button><button type="button" data-unsupported-format="jar" title="خاص بمودات Java للكمبيوتر ويتطلب تحديد اللعبة">.jar</button><button type="button" data-unsupported-format="mcpack" title="يتطلب إعداد حزمة Minecraft Bedrock">.mcpack</button><button type="button" data-unsupported-format="mcworld" title="يتطلب إعداد عالم Minecraft Bedrock">.mcworld</button></div><div class="st" style="margin:0">ZIP يضم GLB والحركات المستوردة. ليس ملف Plugin جاهزًا لـSkyrim؛ صيغ ESP/ESM/ESL تحتاج NIF وCreation Kit.</div>';
+        downloadRow.parentNode.insertBefore(options,downloadRow);
+        const script=doc.createElement('script');
+        script.textContent=`window.__toryakCreateZip=async function(){
+          const status=document.getElementById('pkSt');
+          const target=custom||root;
+          let hasMesh=false;
+          target.traverse(node=>{if(node.isMesh)hasMesh=true;});
+          if(!hasMesh){status.textContent='حمّل مجسماً ثلاثي الأبعاد أولاً.';return;}
+          if(typeof JSZip==='undefined'){status.textContent='تعذر تحميل أداة إنشاء ZIP. تحقق من الاتصال ثم أعد المحاولة.';return;}
+          try{
+            status.textContent='جارٍ تجهيز المجسم والحركات…';
+            const model=await new Promise((resolve,reject)=>{
+              new T.GLTFExporter().parse(target,result=>resolve(new Blob([result],{type:'model/gltf-binary'})),reject,
+                {binary:true,embedImages:true,animations:LIB.length?LIB:[]});
+            });
+            if(!model.size)throw new Error('ملف المجسم الناتج فارغ.');
+            const zip=new JSZip();
+            zip.file('model.glb',model);
+            zip.file('animations.json',JSON.stringify(LIB.map(clip=>({name:clip.name||'Animation',duration:clip.duration||0})),null,2));
+            zip.file('README.txt','TORYAK 3D Project\\nModel: GLB\\nImported animation clips are embedded in model.glb.\\nThis ZIP is an asset bundle, not an installable Skyrim plugin.\\n');
+            const archive=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});
+            const rawName=(document.getElementById('publishName')?.value||'toryak-project').trim();
+            const safeName=rawName.replace(/[\\\\/:*?"<>|]+/g,'_')||'toryak-project';
+            save(archive,safeName+'.zip');
+            status.textContent='تم تنزيل حزمة ZIP ('+(archive.size/1024/1024).toFixed(1)+' MB).';
+          }catch(error){
+            console.error('Device ZIP export failed',error);
+            status.textContent='تعذر إنشاء الحزمة: '+(error?.message||error);
+          }
+        };`;
+        doc.body.appendChild(script);
+        const poseScript=doc.createElement('script');
+        poseScript.textContent=`window.__toryakHasCharacter=()=>!!custom&&!!mixer;
+          window.__toryakResetCharacterPose=function(){
+            if(!custom||!mixer){
+              const status=document.getElementById('animSt');
+              if(status)status.textContent='حمّل شخصية ثلاثية الأبعاد أولاً.';
+              return;
+            }
+            mixer.stopAllAction();act=null;libSel=-1;
+            custom.traverse(node=>{if(node.isSkinnedMesh&&node.skeleton)node.skeleton.pose();});
+            custom.position.y=custom.userData.y0??custom.position.y;
+            custom.rotation.set(0,0,0);spin.rotation.set(0,0,0);custom.updateMatrixWorld(true);
+            drawLib();
+            const status=document.getElementById('animSt');
+            if(status)status.textContent='عادت الشخصية إلى وضعها الأصلي.';
+          };`;
+        doc.body.appendChild(poseScript);
+        const animationLibrary=doc.getElementById('lib');
+        if(animationLibrary&&win.MutationObserver){
+          const renderAnimationCardPreviews=()=>{
+            if(!win.__toryakHasCharacter?.())return;
+            const source=doc.getElementById('c');
+            if(!source||source.width<2||source.height<2)return;
+            const thumb=doc.createElement('canvas');
+            thumb.width=180;thumb.height=180;
+            const context=thumb.getContext('2d');
+            if(!context)return;
+            try{
+              const crop=Math.min(source.width,source.height)*.82;
+              context.fillStyle='#18202a';context.fillRect(0,0,thumb.width,thumb.height);
+              context.drawImage(source,(source.width-crop)/2,(source.height-crop)/2,crop,crop,0,0,thumb.width,thumb.height);
+              const imageUrl=thumb.toDataURL('image/png');
+              animationLibrary.querySelectorAll('.ac').forEach((card,index)=>{
+                const preview=card.querySelector('.pv');
+                if(!preview)return;
+                if(index===0&&card.dataset.toryakPoseReset!=='true'){
+                  card.dataset.toryakPoseReset='true';
+                  card.classList.remove('on');
+                  card.title='إعادة الشخصية إلى وضعها الأصلي';
+                  const name=card.querySelector('.nm');
+                  if(name)name.textContent='الوضع الأصلي';
+                  card.onclick=()=>win.__toryakResetCharacterPose?.();
+                }
+                if(preview.querySelector('img[data-character-preview]'))return;
+                const image=doc.createElement('img');
+                image.dataset.characterPreview='true';image.alt='معاينة الشخصية';image.src=imageUrl;
+                image.style.cssText='display:block;width:100%;height:100%;object-fit:contain;padding:4px;box-sizing:border-box';
+                preview.style.cssText+=';align-items:center;justify-content:center;padding:0';
+                preview.replaceChildren(image);
+              });
+            }catch(error){console.warn('Could not render animation-card character previews',error);}
+          };
+          const animationCardObserver=new win.MutationObserver(()=>win.requestAnimationFrame(renderAnimationCardPreviews));
+          animationCardObserver.observe(animationLibrary,{childList:true});
+          win.__toryakAnimationCardObserver=animationCardObserver;
+          renderAnimationCardPreviews();
+        }
+        const zipButton=options.querySelector('#tgZipPack');
+        zipButton.addEventListener('click',async()=>{
+          if(zipButton.disabled)return;
+          zipButton.disabled=true;
+          try{await win.__toryakCreateZip();}
+          finally{zipButton.disabled=false;}
+        });
+        const formatMessages={
+          '7z':'لا يمكن إنشاء ملف 7z من هذه الصفحة حاليًا؛ تنزيل ZIP متاح على الهاتف والتابلت والكمبيوتر.',
+          'rar':'إنشاء RAR غير مدعوم هنا. استخدم ZIP أو برنامج أرشفة مناسبًا على جهازك.',
+          esp:'ESP خاص بـSkyrim على الكمبيوتر ويحتاج NIF وCreation Kit. هذه الصفحة لا تنشئ Plugin جاهزًا.',
+          esm:'ESM خاص بـSkyrim على الكمبيوتر ويحتاج NIF وCreation Kit. هذه الصفحة لا تنشئ Plugin جاهزًا.',
+          esl:'ESL خاص بـSkyrim على الكمبيوتر ويحتاج NIF وCreation Kit. هذه الصفحة لا تنشئ Plugin جاهزًا.',
+          vpk:'VPK يحتاج لعبة Source وأدواتها على الكمبيوتر؛ هذا التصدير غير متاح هنا.',
+          pak:'PAK يختلف حسب اللعبة ويحتاج أداة الحزم الخاصة بها؛ هذا التصدير غير متاح هنا.',
+          jar:'JAR مخصص للعبة Java محددة، وليس Minecraft Bedrock؛ لم يتم إنشاء مود Java.',
+          mcpack:'MCPACK يعمل مع Minecraft Bedrock على الأجهزة الداعمة، لكنه يحتاج Manifest وملفات موارد خاصة باللعبة.',
+          mcworld:'MCWORLD خاص بعوالم Minecraft Bedrock ويحتاج بيانات عالم، وليس مجسمًا منفردًا.'
+        };
+        options.querySelectorAll('[data-unsupported-format]').forEach(button=>button.addEventListener('click',()=>{
+          const status=doc.getElementById('pkSt');
+          if(status)status.textContent=formatMessages[button.dataset.unsupportedFormat]||'هذه الصيغة غير مدعومة حاليًا.';
+        }));
+      }
       const dropBox=doc.getElementById('fbxDrop');
       const receiveFiles=(event)=>{
         event.preventDefault();
