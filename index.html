@@ -666,9 +666,10 @@
 
 
         /* نافذة استكشاف النموذج ثلاثي الأبعاد */
-        .explore-modal { position: fixed; inset: 0; z-index: 500; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(4,7,13,.72); backdrop-filter: blur(8px); }
-        .explore-modal.active { display: flex; }
-        .explore-box { width: min(760px, 94vw); height: min(620px, 86vh); background: #151922; border: 1px solid rgba(255,255,255,.18); border-radius: 24px; box-shadow: 0 25px 80px rgba(0,0,0,.55); overflow: hidden; position: relative; display:flex; flex-direction:column; }
+        .explore-modal { position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(4,7,13,.72); backdrop-filter: blur(8px); opacity:0; visibility:hidden; pointer-events:none; transition:opacity .24s ease,visibility .24s ease; }
+        .explore-modal.active { opacity:1; visibility:visible; pointer-events:auto; }
+        .explore-box { width: min(760px, 94vw); height: min(620px, 86vh); background: #151922; border: 1px solid rgba(255,255,255,.18); border-radius: 24px; box-shadow: 0 25px 80px rgba(0,0,0,.55); overflow: hidden; position: relative; display:flex; flex-direction:column; opacity:0; transform:translateY(12px) scale(.975); transition:opacity .24s ease,transform .28s cubic-bezier(.2,.8,.2,1); }
+        .explore-modal.active .explore-box { opacity:1; transform:translateY(0) scale(1); }
         .explore-head { height: 62px; display:flex; align-items:center; justify-content:space-between; padding: 0 18px; border-bottom:1px solid rgba(255,255,255,.1); direction:rtl; }
         .explore-title-input { width:min(46vw,420px); background:transparent; border:1px solid transparent; color:#fff; font-size:1.1rem; font-weight:700; text-align:right; outline:none; padding:6px 8px; border-radius:10px; }
         .explore-title-input:focus { border-color:rgba(255,255,255,.16); background:rgba(255,255,255,.04); }
@@ -1020,6 +1021,33 @@
             color:#fff; padding:12px 18px; border-radius:14px; box-shadow:0 15px 40px rgba(0,0,0,.45); transition:.25s ease; font-size:.86rem;
         }
         .project-toast.active { opacity:1; transform:translate(-50%,0); }
+        .toryak-publish-success-overlay {
+            position:fixed; inset:0; z-index:12000; display:flex; align-items:center; justify-content:center;
+            padding:20px; background:rgba(3,7,14,.68); backdrop-filter:blur(7px);
+            opacity:0; visibility:hidden; pointer-events:none; transition:opacity .24s ease,visibility .24s ease;
+        }
+        .toryak-publish-success-overlay.active { opacity:1; visibility:visible; pointer-events:auto; }
+        .toryak-publish-success-dialog {
+            width:min(440px,100%); padding:25px; border:1px solid rgba(130,200,255,.3); border-radius:20px;
+            background:rgba(17,24,35,.98); color:#fff; text-align:center; box-shadow:0 24px 70px rgba(0,0,0,.55);
+            opacity:0; transform:translateY(16px) scale(.96); transition:opacity .24s ease,transform .28s cubic-bezier(.2,.8,.2,1);
+        }
+        .toryak-publish-success-overlay.active .toryak-publish-success-dialog { opacity:1; transform:translateY(0) scale(1); }
+        .toryak-publish-success-icon {
+            display:grid; place-items:center; width:54px; height:54px; margin:0 auto 12px; border-radius:50%;
+            background:rgba(82,196,26,.16); border:1px solid rgba(82,196,26,.45); color:#9fe3b4; font-size:1.6rem;
+        }
+        .toryak-publish-success-dialog h2 { margin:0 0 8px; font-size:1.2rem; }
+        .toryak-publish-success-dialog p { margin:0; color:rgba(255,255,255,.72); line-height:1.6; overflow-wrap:anywhere; }
+        .toryak-publish-success-actions { display:flex; gap:9px; margin-top:20px; }
+        .toryak-publish-success-actions button {
+            flex:1; min-height:42px; border:1px solid rgba(255,255,255,.2); border-radius:12px;
+            background:rgba(255,255,255,.08); color:#fff; font:inherit; cursor:pointer;
+        }
+        .toryak-publish-success-actions .primary { background:#fff; color:#111827; font-weight:700; }
+        @media(prefers-reduced-motion:reduce) {
+            .toryak-publish-success-overlay,.toryak-publish-success-dialog { transition:none; }
+        }
         .published-projects { margin-top:8px; color:rgba(255,255,255,.55); font-size:.72rem; line-height:1.55; }
         .published-projects b { color:#fff; }
         .project-animation-panel { margin-top:9px; padding:9px; border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.035); border-radius:10px; }
@@ -1037,8 +1065,15 @@
         .studio-project-title:focus { border-color:rgba(130,200,255,.75); box-shadow:0 0 0 3px rgba(130,200,255,.08); }
         @media (max-width:760px){ .studio-project-title{width:150px;min-width:120px;font-size:.78rem;} }
         .explore-loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(8,12,19,.30); pointer-events:none; z-index:4; }
-        .explore-loading-card { padding:10px 16px; border-radius:999px; background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.13); color:rgba(255,255,255,.85); font-size:.8rem; backdrop-filter:blur(8px); }
+        .explore-loading-card { display:inline-flex; align-items:center; gap:9px; padding:11px 17px; border-radius:999px; background:rgba(9,14,23,.66); border:1px solid rgba(255,255,255,.2); color:rgba(255,255,255,.94); font-size:.84rem; backdrop-filter:blur(12px); box-shadow:0 12px 36px rgba(0,0,0,.28); animation:exploreLoadingIn .22s ease both; }
+        .explore-loading-card::before { content:""; width:14px; height:14px; flex:0 0 14px; border:2px solid rgba(255,255,255,.25); border-top-color:#fff; border-radius:50%; animation:exploreLoadingSpin .8s linear infinite; }
+        .explore-loading.has-error .explore-loading-card::before { display:none; }
         .explore-loading.hidden { display:none; }
+        .explore-viewer-status { position:absolute; top:14px; left:50%; z-index:5; max-width:calc(100% - 28px); padding:9px 15px; border:1px solid rgba(255,255,255,.2); border-radius:999px; background:rgba(9,14,23,.62); color:rgba(255,255,255,.94); box-shadow:0 10px 30px rgba(0,0,0,.25); backdrop-filter:blur(12px); font-size:.82rem; text-align:center; direction:rtl; opacity:0; visibility:hidden; transform:translate(-50%,-8px); transition:opacity .22s ease,transform .22s ease,visibility .22s ease; pointer-events:none; }
+        .explore-viewer-status.visible { opacity:1; visibility:visible; transform:translate(-50%,0); }
+        @keyframes exploreLoadingSpin { to { transform:rotate(360deg); } }
+        @keyframes exploreLoadingIn { from { opacity:0; transform:translateY(6px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+        @media(prefers-reduced-motion:reduce) { .explore-modal,.explore-box,.explore-viewer-status { transition:none; } .explore-loading-card,.explore-loading-card::before { animation:none; } }
         .car-restart-btn { margin-top:9px; width:100%; }
         @media (max-width:600px){
             .project-actions { flex-direction:column; }
@@ -2472,7 +2507,8 @@ a{color:#fff;cursor:pointer}
             <div class="explore-stage-wrap">
                 <div class="explore-stage" id="exploreStage">
                     <canvas id="exploreCanvas"></canvas>
-                    <div class="explore-loading" id="exploreLoading"><div class="explore-loading-card" id="exploreLoadingText">جارٍ تجهيز المجسم...</div></div>
+                    <div class="explore-viewer-status" role="status" aria-live="polite"></div>
+                    <div class="explore-loading" id="exploreLoading" aria-hidden="true" aria-busy="false"><div class="explore-loading-card" id="exploreLoadingText">جارٍ تجهيز المجسم...</div></div>
                     <div class="explore-help">اسحب للتدوير • عجلة الماوس للتكبير • انقر على جزء ثم اختر لونه</div>
                 </div>
                 <div class="explore-materials" id="exploreMaterials"><span class="explore-materials-label">ألوان</span><button class="explore-play-btn" id="explorePlay" type="button" title="تشغيل الأنيميشن المضمّن داخل المجسم">▶ تشغيل</button><button class="explore-color-swatch" type="button" title="لون #ffffff" style="background:#ffffff" data-color="#ffffff"></button><button class="explore-color-swatch" type="button" title="لون #252525" style="background:#252525" data-color="#252525"></button><button class="explore-color-swatch" type="button" title="لون #5a5a5a" style="background:#5a5a5a" data-color="#5a5a5a"></button><button class="explore-color-swatch" type="button" title="لون #8a6b45" style="background:#8a6b45" data-color="#8a6b45"></button><button class="explore-color-swatch" type="button" title="لون #24384f" style="background:#24384f" data-color="#24384f"></button><button class="explore-color-swatch" type="button" title="لون #7b2f2f" style="background:#7b2f2f" data-color="#7b2f2f"></button></div>
@@ -5631,7 +5667,25 @@ a{color:#fff;cursor:pointer}
   const materialsBar = document.getElementById('exploreMaterials');
   const materialsLabel = modal?.querySelector('.explore-materials-label');
   const playBtn = document.getElementById('explorePlay');
-  if(!modal || !box || !stage || !canvas || typeof THREE==='undefined' || typeof THREE.GLTFLoader==='undefined') return;
+  if(!modal || !box || !stage || !canvas) return;
+  if(typeof THREE==='undefined' || typeof THREE.GLTFLoader==='undefined'){
+    const showViewerUnavailable=()=>{
+      if(loadingText)loadingText.textContent='تعذر تحميل أدوات العرض ثلاثي الأبعاد. تحقق من اتصال الإنترنت ثم حدّث الصفحة.';
+      if(loading){loading.classList.remove('hidden');loading.classList.add('has-error');loading.setAttribute('aria-hidden','false');loading.setAttribute('aria-busy','false');}
+      modal.classList.add('active');modal.setAttribute('aria-hidden','false');
+    };
+    window.openExploreModal=showViewerUnavailable;
+    window.openUnifiedProjectViewer=showViewerUnavailable;
+    window.openPublishedProjectDetail=showViewerUnavailable;
+    window.openBuiltInProjectDetail=showViewerUnavailable;
+    closeBtn?.addEventListener('click',()=>{modal.classList.remove('active');modal.setAttribute('aria-hidden','true');});
+    window.addEventListener('keydown',event=>{if(event.key==='Escape'&&modal.classList.contains('active'))closeBtn?.click();});
+    document.getElementById('modelsGrid')?.addEventListener('click',event=>{
+      if(event.target.closest?.('button'))return;
+      if(event.target.closest?.('.model-card:not(.published-model-card)'))showViewerUnavailable();
+    });
+    return;
+  }
 
   const LANG={
     ar:{reviews:'تقييم وتعليقات',rating:'تقييم المشروع',noRating:'لا يوجد تقييم بعد',comments:'التعليقات',placeholder:'اكتب تعليقك...',post:'نشر التعليق',close:'إغلاق',fullscreen:'⛶ ملء الشاشة',exitFullscreen:'⛶ خروج من ملء الشاشة',explode:'تفكيك',assemble:'تجميع',reset:'↺ إعادة ضبط',day:'نهار',night:'ليل',light:'الإضاءة',names:'أسماء القطع',hideNames:'إخفاء أسماء القطع',none:'لا توجد تعليقات بعد',view:'عرض ثلاثي الأبعاد',loading:'جارٍ تحميل النموذج ثلاثي الأبعاد...',ready:'عرض ثلاثي الأبعاد',downloaded:'تم تحميل المجسم',error:'تعذر تحميل المجسم'},
@@ -5640,6 +5694,21 @@ a{color:#fff;cursor:pointer}
     ur:{reviews:'ریٹنگ اور تبصرے',rating:'پروجیکٹ ریٹنگ',noRating:'ابھی کوئی ریٹنگ نہیں',comments:'تبصرے',placeholder:'تبصرہ لکھیں...',post:'تبصرہ شائع کریں',close:'بند کریں',fullscreen:'⛶ پوری اسکرین',exitFullscreen:'⛶ پوری اسکرین سے باہر',explode:'جدا کریں',assemble:'جوڑیں',reset:'↺ ری سیٹ',day:'دن',night:'رات',light:'روشنی',names:'حصوں کے نام',hideNames:'حصوں کے نام چھپائیں',none:'ابھی کوئی تبصرہ نہیں',view:'3D منظر',loading:'3D ماڈل لوڈ ہو رہا ہے...',ready:'3D منظر',downloaded:'ماڈل ڈاؤن لوڈ ہو گیا',error:'ماڈل لوڈ نہیں ہو سکا'},
     fr:{reviews:'Avis et commentaires',rating:'Note du projet',noRating:'Aucune note',comments:'Commentaires',placeholder:'Écrivez un commentaire...',post:'Publier',close:'Fermer',fullscreen:'⛶ Plein écran',exitFullscreen:'⛶ Quitter le plein écran',explode:'Démonter',assemble:'Assembler',reset:'↺ Réinitialiser',day:'Jour',night:'Nuit',light:'Lumière',names:'Noms des pièces',hideNames:'Masquer les noms',none:'Aucun commentaire',view:'Vue 3D',loading:'Chargement du modèle 3D...',ready:'Vue 3D',downloaded:'Modèle téléchargé',error:'Impossible de charger le modèle'}
   };
+  LANG.ar.loaded='تم تحميل المجسم الذي تبحث عنه';
+  LANG.en.loaded='The model you searched for has loaded';
+  LANG.zh.loaded='已加载您搜索的模型';
+  LANG.ur.loaded='آپ کا تلاش کردہ ماڈل لوڈ ہو گیا';
+  LANG.fr.loaded='Le modèle recherché est chargé';
+  LANG.ar.missing='تعذر العثور على ملف المجسم محلياً أو في النسخة المشتركة.';
+  LANG.en.missing='The model file could not be found locally or in the shared cloud copy.';
+  LANG.zh.missing='本地或共享云端均找不到模型文件。';
+  LANG.ur.missing='ماڈل فائل مقامی طور پر یا مشترکہ کلاؤڈ میں نہیں ملی۔';
+  LANG.fr.missing='Le fichier du modèle est introuvable localement ou dans la copie partagée.';
+  LANG.ar.readError='تعذر قراءة بيانات المجسم. أغلق النافذة وحاول مرة أخرى.';
+  LANG.en.readError='Could not read the model data. Close the viewer and try again.';
+  LANG.zh.readError='无法读取模型数据。请关闭查看器后重试。';
+  LANG.ur.readError='ماڈل کا ڈیٹا نہیں پڑھا جا سکا۔ ویوئر بند کر کے دوبارہ کوشش کریں۔';
+  LANG.fr.readError='Impossible de lire les données du modèle. Fermez la fenêtre et réessayez.';
   const getLang=()=>{try{return localStorage.getItem('toryak-language')||'ar';}catch(_){return 'ar';}};
   const tt=k=>(LANG[getLang()]||LANG.ar)[k]||LANG.ar[k]||k;
 
@@ -5662,7 +5731,7 @@ a{color:#fff;cursor:pointer}
   };
 
   let scene=null,camera=null,renderer=null,model=null,mixer=null,actionsList=[],lastPlayedActionIndex=-1;
-  let currentRecord=null,currentId=null,currentBuiltInKey=null;
+  let currentRecord=null,currentId=null,currentBuiltInKey=null,modelEntrance=null,viewerOpenRequestId=0,statusTimer=null;
   let originalMaterials=[],meshStates=[],retiredMeshes=[];
   let selectedMesh=null;
   let yaw=-0.58,pitch=0.07,distance=4.4,panX=0,panY=0;
@@ -5744,7 +5813,14 @@ a{color:#fff;cursor:pointer}
     canvas.style.visibility='visible';
   }
   function lights(){return {key:scene?.getObjectByName('key'),fill:scene?.getObjectByName('fill'),rim:scene?.getObjectByName('rim'),hemi:scene?.getObjectByName('hemi')};}
-  function setLoading(msg,show=true){if(!loading||!loadingText)return;loadingText.textContent=msg||'';loading.classList.toggle('hidden',!show);}
+  function setLoading(msg,show=true){
+    if(!loading||!loadingText)return;
+    loadingText.textContent=msg||'';
+    loading.classList.toggle('hidden',!show);
+    loading.classList.toggle('has-error',show&&/(تعذر|لا يمكن|could not|cannot|unable|error)/i.test(String(msg||'')));
+    loading.setAttribute('aria-hidden',String(!show));
+    loading.setAttribute('aria-busy',String(show&&!loading.classList.contains('has-error')));
+  }
   function normalizeColors(){
     originalMaterials=[]; selectedMesh=null; if(!model)return;
     // Give each mesh its own material instances. This makes per-part colour edits
@@ -5812,6 +5888,7 @@ a{color:#fff;cursor:pointer}
   }
   function fitModel(){
     if(!model)return false;
+    modelEntrance=null;
     const bounds=getVisibleModelBounds(model);
     if(!bounds)return false;
     const size=bounds.getSize(new THREE.Vector3());
@@ -5973,7 +6050,7 @@ a{color:#fff;cursor:pointer}
   function disposeModel(){
     if(model&&scene){scene.remove(model);model.traverse(o=>{if(o.isMesh){o.geometry?.dispose?.();const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m?.dispose?.());}});}
     retiredMeshes.forEach(o=>{o.geometry?.dispose?.();const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m?.dispose?.());});
-    retiredMeshes=[];model=null;selectedMesh=null;originalMaterials=[];meshStates=[];mixer=null;actionsList=[];lastPlayedActionIndex=-1;
+    retiredMeshes=[];model=null;modelEntrance=null;selectedMesh=null;originalMaterials=[];meshStates=[];mixer=null;actionsList=[];lastPlayedActionIndex=-1;
   }
   async function sourceToBuffer(source){
     if(source?.arrayBuffer)return await source.arrayBuffer();
@@ -6017,51 +6094,99 @@ a{color:#fff;cursor:pointer}
     model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m&&'flatShading'in m){m.flatShading=false;m.needsUpdate=true;}});try{o.geometry?.computeVertexNormals?.();}catch(_){} }});
     scene.add(model);
     if(!fitModel())throw new Error('Invalid model bounds');
+    const finalScale=model.scale.clone();
+    if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)modelEntrance=null;
+    else{
+      model.scale.copy(finalScale).multiplyScalar(.9);
+      modelEntrance={from:model.scale.clone(),to:finalScale,started:performance.now(),duration:420};
+    }
     captureMeshStates();normalizeColors();setAnimation(gltf);updateViewerExplodeControls();if(namesEnabled)buildPartLabels();render();setLoading('',false);
   }
-  async function loadRecord(record){
-    setLoading(tt('loading'),true);disposeModel();makeScene();resize();
-    const loader=new THREE.GLTFLoader();
-    const applySource=async source=>{
-      let gltf;
-      if(typeof source==='string' && /^(?:\.\/)?models\//i.test(source)){
-        gltf=await new Promise((resolve,reject)=>loader.load(source,resolve,undefined,reject));
-      }else{
-        const buffer=await sourceToBuffer(source);
-        gltf=await new Promise((resolve,reject)=>loader.parse(buffer,'',resolve,reject));
-      }
-      install(gltf);
-    };
+  async function loadRecord(record,requestId){
+    setLoading(tt('loading'),true);disposeModel();
+    const isCurrent=()=>requestId===viewerOpenRequestId&&modal.classList.contains('active');
     try{
+      makeScene();resize();
+      const loader=new THREE.GLTFLoader();
+      const applySource=async source=>{
+        let gltf;
+        if(typeof source==='string' && /^(?:\.\/)?models\//i.test(source)){
+          gltf=await new Promise((resolve,reject)=>loader.load(source,resolve,undefined,reject));
+        }else{
+          const buffer=await sourceToBuffer(source);
+          gltf=await new Promise((resolve,reject)=>loader.parse(buffer,'',resolve,reject));
+        }
+        if(!isCurrent())return;
+        install(gltf);
+      };
       const source=record?.modelBlob || record?.source;
       try{
         await applySource(source);
       }catch(primaryError){
+        if(!isCurrent())return;
         const fallback=currentBuiltInKey && MODEL_DATA[currentBuiltInKey]?.fallbackSource;
         if(!fallback || source===fallback) throw primaryError;
         console.warn('Embedded model load failed; retrying original GLTF files.',currentBuiltInKey,primaryError);
         disposeModel();
         await applySource(fallback);
       }
-      statusText(tt('ready'));setLoading('',false);
+      if(!isCurrent())return;
+      statusText(tt('loaded'));setLoading('',false);
     }catch(err){
+      if(!isCurrent())return;
       console.error('Unified viewer load failed',currentBuiltInKey||record?.id,err);
       const msg=(err && (err.message||err.name)) ? String(err.message||err.name) : 'Unknown loading error';
       setLoading(tt('error')+' — '+msg,true);statusText(tt('error'));
     }
   }
-  function statusText(v){const s=modal.querySelector('.explore-viewer-status');if(s)s.textContent=v||'';}
+  function statusText(v){
+    const s=modal.querySelector('.explore-viewer-status');
+    if(!s)return;
+    s.textContent=v||'';
+    s.classList.toggle('visible',!!v);
+    if(statusTimer)clearTimeout(statusTimer);
+    statusTimer=v?setTimeout(()=>s.classList.remove('visible'),3200):null;
+  }
   function currentName(record){const l=getLang();return l==='en'?(record.nameEn||record.name||'3D Project'):(record.name||record.nameEn||'مشروع 3D');}
   async function openViewer(input, options={}){
+    const requestId=++viewerOpenRequestId;
+    statusText('');
     currentRecord=null;currentId=null;currentBuiltInKey=null;
     if(typeof input==='string'&&MODEL_DATA[input]){currentBuiltInKey=input;const d=MODEL_DATA[input];currentRecord={id:'builtin:'+input,name:d.name,nameEn:d.nameEn,description:d.description,fileName:d.fileName,source:d.source()};}
     else if(input&&input.modelBlob){currentRecord=input;currentId=input.id;}
-    else if(typeof input==='number'||(typeof input==='string'&&/^\d+$/.test(input))){const rec=await window.__toryakGetPublishedProjectRecord?.(Number(input));if(!rec||!rec.modelBlob){setLoading(tt('error'),true);return;}currentRecord=rec;currentId=rec.id;}
+    else if(typeof input==='number'||(typeof input==='string'&&/^\d+$/.test(input))){
+      buildExtraUI();
+      titleInput.value=tt('loading');
+      modal.classList.add('active');modal.setAttribute('aria-hidden','false');
+      setLoading(tt('loading'),true);
+      try{disposeModel();makeScene();resetViewerState();resize();}
+      catch(error){
+        console.error('Could not initialize the published model viewer:',error);
+        const message=tt('error')+' — '+String(error?.message||error);
+        setLoading(message,true);statusText(message);return;
+      }
+      try{
+        const rec=await window.__toryakGetPublishedProjectRecord?.(Number(input));
+        if(requestId!==viewerOpenRequestId||!modal.classList.contains('active'))return;
+        if(!rec?.modelBlob?.size){
+          const message=tt('missing');
+          setLoading(message,true);statusText(message);return;
+        }
+        currentRecord=rec;currentId=rec.id;
+      }catch(error){
+        if(requestId!==viewerOpenRequestId)return;
+        console.error('Could not read the published model record:',error);
+        const message=tt('readError');
+        setLoading(message,true);statusText(message);return;
+      }
+    }
     else return;
     buildExtraUI();
     titleInput.value=currentName(currentRecord);
     modal.classList.add('active');modal.setAttribute('aria-hidden','false');
-    resize();resetViewerState();await loadRecord(currentRecord);updateViewerExplodeControls();
+    resize();resetViewerState();await loadRecord(currentRecord,requestId);
+    if(requestId!==viewerOpenRequestId||!modal.classList.contains('active'))return;
+    updateViewerExplodeControls();
     if(model&&options&&options.explode&&!isCurrentCharacter())setExplode(true);
     renderReviews();
   }
@@ -6168,10 +6293,40 @@ a{color:#fff;cursor:pointer}
   window.openUnifiedProjectViewer=openViewer;
   window.openPublishedProjectDetail=(id,explode)=>openViewer(Number(id),{explode:!!explode});
   window.openBuiltInProjectDetail=(key)=>openViewer(key);
-  window.__toryakGetPublishedProjectRecord=window.__toryakGetPublishedProjectRecord||window.getPublishedProjectRecord;
-  // Patch the published-record getter explicitly when the original is scoped.
-  if(typeof window.__toryakGetPublishedProjectRecord!=='function') window.__toryakGetPublishedProjectRecord=async id=>{
-    try{const db=await new Promise((resolve,reject)=>{const req=indexedDB.open('toryakProjectDB',1);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});const rec=await new Promise((resolve,reject)=>{const tx=db.transaction('projects','readonly');const req=tx.objectStore('projects').get(Number(id));req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();return rec;}catch(e){console.warn(e);return null;}
+  // Recover cloud-synced model files when this device only has the card metadata.
+  window.__toryakGetPublishedProjectRecord=async id=>{
+    let db=null;
+    let rec=null;
+    try{
+      db=await new Promise((resolve,reject)=>{const req=indexedDB.open('toryakProjectDB',1);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+      rec=await new Promise((resolve,reject)=>{const tx=db.transaction('projects','readonly');const req=tx.objectStore('projects').get(Number(id));req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});
+    }catch(error){console.warn('Could not read the local published model cache:',error);}
+    finally{db?.close();}
+    if(rec?.modelBlob?.size)return rec;
+    let cloud=window.tgCloud;
+    if(!cloud)cloud=await new Promise(resolve=>{
+      let timer;
+      const ready=()=>{window.removeEventListener('toryak-cloud-ready',ready);clearTimeout(timer);resolve(window.tgCloud||null);};
+      window.addEventListener('toryak-cloud-ready',ready,{once:true});
+      timer=window.setTimeout(ready,3000);
+    });
+    if(!cloud?.listModels||!cloud?.getBlob)return rec;
+    try{
+      const remote=(await cloud.listModels())?.find(item=>Number(item.id)===Number(id));
+      if(!remote?.cloud?.model)return rec;
+      const modelBlob=await cloud.getBlob(remote.cloud.model);
+      if(!modelBlob?.size)return rec;
+      let animationFrames=[];
+      try{animationFrames=JSON.parse(remote.frames||'[]');if(!Array.isArray(animationFrames))animationFrames=[];}catch(_){}
+      rec={id:Number(remote.id),name:remote.name||'',description:remote.description||'',fileName:remote.fileName||'',modelExt:remote.modelExt||'glb',modelBlob,animationFrames,createdAt:remote.createdAt,owner:remote.owner||'',ownerName:remote.ownerName||'',ownerPhoto:remote.ownerPhoto||'',cloudSynced:true};
+      let cacheDb=null;
+      try{
+        cacheDb=await new Promise((resolve,reject)=>{const req=indexedDB.open('toryakProjectDB',1);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+        await new Promise((resolve,reject)=>{const tx=cacheDb.transaction('projects','readwrite');tx.objectStore('projects').put(rec);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Project cache write aborted'));});
+      }catch(cacheError){console.warn('Could not cache the downloaded published model:',cacheError);}
+      finally{cacheDb?.close();}
+      return rec;
+    }catch(error){console.warn('Could not retrieve the published model:',error);throw error;}
   };
 
   // Existing model cards all open the same viewer page.
@@ -6217,7 +6372,7 @@ a{color:#fff;cursor:pointer}
   fullscreenBtn?.addEventListener('click',toggleViewerFullscreen);
   document.addEventListener('fullscreenchange',()=>{ if(document.fullscreenElement===box) showFullscreenViewerUI(); else resetFullscreenViewerUI(); updateFullscreenButton(); setTimeout(()=>{ensureRenderer();render();},60); });
 
-  closeBtn?.addEventListener('click',async()=>{resetFullscreenViewerUI();if(document.fullscreenElement===box){try{await document.exitFullscreen();}catch(_){}} modal.classList.remove('active');modal.setAttribute('aria-hidden','true');dragging=rotating=panning=false;setNamesEnabled(false);disposeModel();if(reviewPanel)reviewPanel.remove(),reviewPanel=null;if(lightPanel)lightPanel.remove(),lightPanel=null;});
+  closeBtn?.addEventListener('click',async()=>{viewerOpenRequestId++;resetFullscreenViewerUI();if(document.fullscreenElement===box){try{await document.exitFullscreen();}catch(_){}} modal.classList.remove('active');modal.setAttribute('aria-hidden','true');dragging=rotating=panning=false;setNamesEnabled(false);disposeModel();if(reviewPanel)reviewPanel.remove(),reviewPanel=null;if(lightPanel)lightPanel.remove(),lightPanel=null;});
   resetBtn?.addEventListener('click',()=>{if(model){setExplode(false);fitModel();restoreColors();setDay();render();}});
   colorInput?.addEventListener('input',e=>applyColor(e.target.value));
   document.querySelectorAll('.explore-color-swatch[data-color]').forEach(btn=>{
@@ -6265,7 +6420,7 @@ a{color:#fff;cursor:pointer}
   stage.addEventListener('pointercancel',()=>{dragging=false;rotating=false;panning=false;stage.classList.remove('dragging');});
   window.addEventListener('resize',resize);
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('active'))closeBtn?.click();});
-  function tick(now){frameId=requestAnimationFrame(tick);if(!modal.classList.contains('active'))return;const dt=Math.min(.05,(now-lastTime)/1000);lastTime=now;if(mixer&&actionsList.some(a=>a.isRunning?.()))mixer.update(dt);
+  function tick(now){frameId=requestAnimationFrame(tick);if(!modal.classList.contains('active'))return;const dt=Math.min(.05,(now-lastTime)/1000);lastTime=now;if(modelEntrance&&model){const t=Math.min(1,(now-modelEntrance.started)/modelEntrance.duration),e=1-Math.pow(1-t,3);model.scale.copy(modelEntrance.from).lerp(modelEntrance.to,e);if(t>=1){model.scale.copy(modelEntrance.to);modelEntrance=null;}}if(mixer&&actionsList.some(a=>a.isRunning?.()))mixer.update(dt);
     if(displayPlaying && (!mixer || !actionsList.length) && model){model.rotation.y += dt*0.75;}
     render();}
   tick(performance.now());
@@ -7282,6 +7437,76 @@ const TORYAK_ASSET_GLB_WATCH='';
     if(frameReady&&frame.contentWindow)frame.contentWindow.postMessage(payload,'*');
     else pendingCommand=payload;
   }
+  function showPublishedModelSuccess(name,id,cloudSynced){
+    document.getElementById('toryakPublishSuccess')?.remove();
+    const overlay=document.createElement('div');
+    overlay.id='toryakPublishSuccess';
+    overlay.className='toryak-publish-success-overlay';
+    overlay.setAttribute('role','presentation');
+    overlay.setAttribute('aria-hidden','true');
+    const dialog=document.createElement('section');
+    dialog.className='toryak-publish-success-dialog';
+    dialog.setAttribute('role','dialog');
+    dialog.setAttribute('aria-modal','true');
+    dialog.setAttribute('aria-labelledby','toryakPublishSuccessTitle');
+    const icon=document.createElement('div');
+    icon.className='toryak-publish-success-icon';
+    icon.setAttribute('aria-hidden','true');
+    icon.textContent='✓';
+    const title=document.createElement('h2');
+    title.id='toryakPublishSuccessTitle';
+    title.textContent=cloudSynced?'تم نشر مشروعك بنجاح':'تم حفظ مشروعك على هذا الجهاز';
+    const message=document.createElement('p');
+    message.textContent=cloudSynced
+      ?'تمت إضافة «'+name+'» إلى النماذج المنشورة.'
+      :'تعذر النشر المشترك؛ يمكنك عرض النسخة المحفوظة على هذا الجهاز.';
+    const actions=document.createElement('div');
+    actions.className='toryak-publish-success-actions';
+    const viewButton=document.createElement('button');
+    viewButton.type='button';
+    viewButton.className='primary';
+    viewButton.textContent='عرض المجسم';
+    const closeButton=document.createElement('button');
+    closeButton.type='button';
+    closeButton.textContent='إغلاق';
+    actions.append(viewButton,closeButton);
+    dialog.append(icon,title,message,actions);
+    overlay.appendChild(dialog);
+    document.body.appendChild(overlay);
+    let closing=false;
+    const dismiss=after=>{
+      if(closing)return;
+      closing=true;
+      overlay.classList.remove('active');
+      overlay.setAttribute('aria-hidden','true');
+      window.removeEventListener('keydown',onKeyDown);
+      const delay=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:280;
+      window.setTimeout(()=>{overlay.remove();after?.();},delay);
+    };
+    const onKeyDown=event=>{if(event.key==='Escape')dismiss();};
+    closeButton.addEventListener('click',()=>dismiss());
+    viewButton.addEventListener('click',()=>dismiss(()=>{
+      host.classList.remove('active');
+      modelsPage?.classList.add('active');
+      returnToModels=false;
+      requestAnimationFrame(()=>{
+        window.__toryakRefreshPublishedPreviews?.();
+        if(typeof window.openPublishedProjectDetail==='function'){
+          Promise.resolve(window.openPublishedProjectDetail(id,false)).catch(error=>{
+            console.error('Could not open the published model:',error);
+            projectToast('تعذر فتح المجسم المنشور. افتحه من بطاقة النماذج.');
+          });
+        }else projectToast('عارض المجسم لم يجهز بعد. افتحه من بطاقة النماذج.');
+      });
+    }));
+    overlay.addEventListener('click',event=>{if(event.target===overlay)dismiss();});
+    window.addEventListener('keydown',onKeyDown);
+    requestAnimationFrame(()=>{
+      overlay.classList.add('active');
+      overlay.setAttribute('aria-hidden','false');
+      viewButton.focus({preventScroll:true});
+    });
+  }
   window.addEventListener('message',async event=>{
     if(event.source!==frame.contentWindow)return;
     const data=event.data||{};
@@ -7351,7 +7576,7 @@ const TORYAK_ASSET_GLB_WATCH='';
       if(gallerySearch){gallerySearch.value=name;if(typeof filterModels==='function')filterModels(name);}
       // The editor closes back into the model gallery after a successful publish.
       returnToModels=true;
-      if(typeof projectToast==='function')projectToast(cloudSynced?'تم نشر «'+name+'» للجميع وإضافته إلى بطاقات النماذج.':'تم حفظ «'+name+'» على هذا الجهاز فقط؛ تعذر النشر المشترك.');
+      showPublishedModelSuccess(name,id,cloudSynced);
       reply({success:true,name});
     }catch(err){
       console.error('Scientist studio publish failed',err);
@@ -7423,8 +7648,129 @@ const TORYAK_ASSET_GLB_WATCH='';
             drawLib();
             const status=document.getElementById('animSt');
             if(status)status.textContent='عادت الشخصية إلى وضعها الأصلي.';
+          };
+          window.__toryakCheckCompatibility=function(){
+            const status=document.getElementById('animSt');
+            if(!status)return;
+            if(!custom){status.textContent='حمّل مجسمًا أولًا لفحص توافقه.';return;}
+            const warnings=[];
+            const skins=[];
+            custom.updateMatrixWorld(true);
+            custom.traverse(node=>{if(node.isSkinnedMesh)skins.push(node);});
+            if(!skins.length)warnings.push('لا يوجد هيكل عظمي SkinnedMesh؛ الشخصية لن تشغّل حركات عظمية.');
+            let sampledVertices=0,invalidWeights=0,invalidJoints=0,unnormalizedVertices=0;
+            const readComponent=(attribute,vertex,index)=>{
+              if(index===0)return attribute.getX(vertex);
+              if(index===1)return attribute.getY(vertex);
+              if(index===2)return attribute.getZ(vertex);
+              return attribute.getW(vertex);
+            };
+            const duplicateBoneNames=new Set();
+            const seenBoneNames=new Set();
+            const seenBones=new Set();
+            skins.forEach(mesh=>{
+              const bones=mesh.skeleton?.bones||[];
+              if(!bones.length)warnings.push('شبكة «'+(mesh.name||'بدون اسم')+'» لا تحتوي عظامًا.');
+              if(mesh.skeleton?.boneInverses?.length&&mesh.skeleton.boneInverses.length!==bones.length){
+                warnings.push('عدد مصفوفات العظام لا يطابق عدد العظام في «'+(mesh.name||'بدون اسم')+'».');
+              }
+              bones.forEach(bone=>{
+                if(seenBones.has(bone))return;
+                seenBones.add(bone);
+                if(!bone.name)return;
+                if(seenBoneNames.has(bone.name))duplicateBoneNames.add(bone.name);
+                seenBoneNames.add(bone.name);
+              });
+              const weights=mesh.geometry?.getAttribute('skinWeight');
+              const indices=mesh.geometry?.getAttribute('skinIndex');
+              if(!weights||!indices){
+                warnings.push('أوزان ربط العظام ناقصة في «'+(mesh.name||'بدون اسم')+'».');
+                return;
+              }
+              const step=Math.max(1,Math.ceil(weights.count/4096));
+              for(let vertex=0;vertex<weights.count;vertex+=step){
+                let sum=0,invalid=false;
+                for(let component=0;component<Math.min(4,weights.itemSize);component++){
+                  const weight=readComponent(weights,vertex,component);
+                  if(!Number.isFinite(weight)||weight<0){invalid=true;continue;}
+                  sum+=weight;
+                  if(weight>0){
+                    const joint=readComponent(indices,vertex,component);
+                    if(!Number.isInteger(joint)||joint<0||joint>=bones.length)invalidJoints++;
+                  }
+                }
+                sampledVertices++;
+                if(invalid)invalidWeights++;
+                if(sum>0&&Math.abs(sum-1)>.05)unnormalizedVertices++;
+              }
+            });
+            if(duplicateBoneNames.size)warnings.push('أسماء عظام مكررة قد تسبب ربط الحركة بعظم غير مقصود: '+[...duplicateBoneNames].slice(0,4).join('، ')+'.');
+            if(invalidWeights)warnings.push('أوزان عظام غير صالحة في '+invalidWeights+' من '+sampledVertices+' نقاط العينة.');
+            if(invalidJoints)warnings.push('مؤشرات عظام خارج الهيكل في '+invalidJoints+' نقطة عينة.');
+            if(unnormalizedVertices)warnings.push('أوزان غير مطبّعة إلى 1 في '+unnormalizedVertices+' من '+sampledVertices+' نقاط العينة.');
+            if(!LIB.length)warnings.push('لا توجد مقاطع حركة مستوردة؛ لن تتحرك الشخصية عند التصدير.');
+            let validClips=0,rootMotionClips=0;
+            LIB.forEach(clip=>{
+              if(!Number.isFinite(clip.duration)||clip.duration<=0||!clip.tracks?.length){
+                warnings.push('المقطع «'+(clip.name||'بدون اسم')+'» فارغ أو مدته غير صالحة.');
+                return;
+              }
+              let valid=true,hasRootMotion=false;
+              clip.tracks.forEach(track=>{
+                const times=track.times||[],values=track.values||[];
+                if(!times.length||!values.length||values.length%times.length!==0)valid=false;
+                let previous=-Infinity;
+                for(const time of times){
+                  if(!Number.isFinite(time)||time<previous){valid=false;break;}
+                  previous=time;
+                }
+                for(const value of values){if(!Number.isFinite(value)){valid=false;break;}}
+                if(/(?:hips|pelvis).*\\.position$/i.test(track.name||'')&&track.getValueSize?.()===3){
+                  let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
+                  for(let i=0;i+2<values.length;i+=3){
+                    minX=Math.min(minX,values[i]);maxX=Math.max(maxX,values[i]);
+                    minZ=Math.min(minZ,values[i+2]);maxZ=Math.max(maxZ,values[i+2]);
+                  }
+                  if(maxX-minX>.15||maxZ-minZ>.15)hasRootMotion=true;
+                }
+              });
+              if(valid)validClips++;else{
+                warnings.push('المقطع «'+(clip.name||'بدون اسم')+'» يحتوي أوقاتًا أو قيمًا غير صالحة.');
+              }
+              if(hasRootMotion)rootMotionClips++;
+            });
+            if(rootMotionClips)warnings.push(rootMotionClips+' مقطع/مقاطع تحتوي حركة جذر أفقية؛ قد تحتاج إعدادًا خاصًا للمحرك لتجنب الانزلاق.');
+            const summary=[
+              'نتيجة الفحص المحلي: '+skins.length+' هيكل، '+seenBones.size+' عظمة، '+validClips+' مقطع حركة صالح مبدئيًا.',
+              warnings.length?warnings.join('\\n'):'لم تظهر مشكلات بنيوية واضحة في العينة.',
+              'الفحص لا يصلح الملفات ولا يضمن التشغيل داخل الألعاب. Minecraft وSkyrim وUnity وUnreal تحتاج إعدادات وهياكل وتصديرًا خاصًا بكل منصة.'
+            ];
+            status.style.whiteSpace='pre-line';
+            status.textContent=summary.join('\\n');
           };`;
         doc.body.appendChild(poseScript);
+        const animationStatus=doc.getElementById('animSt');
+        if(animationStatus&&!doc.getElementById('tgCompatCheck')){
+          const checkButton=doc.createElement('button');
+          checkButton.id='tgCompatCheck';
+          checkButton.type='button';
+          checkButton.className='big';
+          checkButton.textContent='فحص توافق الهيكل والحركات';
+          checkButton.style.marginTop='8px';
+          const checkNote=doc.createElement('div');
+          checkNote.className='st';
+          checkNote.textContent='فحص محلي للأوزان والعظام ومقاطع الحركة؛ لا يغيّر ملفاتك.';
+          animationStatus.parentNode.insertBefore(checkButton,animationStatus);
+          animationStatus.parentNode.insertBefore(checkNote,animationStatus);
+          checkButton.addEventListener('click',()=>{
+            checkButton.disabled=true;
+            try{win.__toryakCheckCompatibility?.();}
+            catch(error){
+              console.error('Character compatibility check failed:',error);
+              animationStatus.textContent='تعذر فحص التوافق: '+(error?.message||error);
+            }finally{checkButton.disabled=false;}
+          });
+        }
         const animationLibrary=doc.getElementById('lib');
         if(animationLibrary&&win.MutationObserver){
           const renderAnimationCardPreviews=()=>{
@@ -7484,10 +7830,40 @@ const TORYAK_ASSET_GLB_WATCH='';
           mcpack:'MCPACK يعمل مع Minecraft Bedrock على الأجهزة الداعمة، لكنه يحتاج Manifest وملفات موارد خاصة باللعبة.',
           mcworld:'MCWORLD خاص بعوالم Minecraft Bedrock ويحتاج بيانات عالم، وليس مجسمًا منفردًا.'
         };
-        options.querySelectorAll('[data-unsupported-format]').forEach(button=>button.addEventListener('click',()=>{
+        const supportedExportFormats=new Set(['glb','obj','stl']);
+        let selectedExportFormat=doc.querySelector('#fmts [data-f].on')?.dataset.f||'glb';
+        const formatButtons=()=>[
+          ...doc.querySelectorAll('#fmts [data-f]'),
+          ...options.querySelectorAll('[data-unsupported-format]')
+        ];
+        const selectExportFormat=(button,format)=>{
+          selectedExportFormat=format;
+          formatButtons().forEach(item=>{
+            const active=item===button;
+            item.classList.toggle('on',active);
+            item.setAttribute('aria-pressed',String(active));
+          });
           const status=doc.getElementById('pkSt');
-          if(status)status.textContent=formatMessages[button.dataset.unsupportedFormat]||'هذه الصيغة غير مدعومة حاليًا.';
-        }));
+          if(status){
+            status.textContent=supportedExportFormats.has(format)
+              ?'تم اختيار صيغة .'+format+'. اضغط «تحميل المجسم» للتصدير.'
+              :(formatMessages[format]||'لا يمكن تحويل المجسم إلى هذه الصيغة من المتصفح.');
+          }
+        };
+        doc.getElementById('fmts')?.addEventListener('click',event=>{
+          const button=event.target.closest('button[data-f]');
+          if(button)selectExportFormat(button,button.dataset.f);
+        },true);
+        options.addEventListener('click',event=>{
+          const button=event.target.closest('button[data-unsupported-format]');
+          if(button)selectExportFormat(button,button.dataset.unsupportedFormat);
+        },true);
+        doc.getElementById('dl')?.addEventListener('click',event=>{
+          if(supportedExportFormats.has(selectedExportFormat))return;
+          event.preventDefault();event.stopImmediatePropagation();
+          const status=doc.getElementById('pkSt');
+          if(status)status.textContent=formatMessages[selectedExportFormat]||'لا يمكن تحويل المجسم إلى هذه الصيغة من المتصفح.';
+        },true);
       }
       const dropBox=doc.getElementById('fbxDrop');
       const receiveFiles=(event)=>{
@@ -9778,6 +10154,7 @@ window.tgCloud={
   }
 };
 window.tgCloudDeleteModel=id=>{try{window.tgCloud.deleteModel(id).catch(e=>console.warn('cloud delete',e));}catch(_){}};
+window.dispatchEvent(new Event('toryak-cloud-ready'));
 
 /* مزامنة المجسمات: ما ينشره أي شخص يظهر عند الجميع */
 const IDBN='toryakProjectDB';
@@ -9791,12 +10168,18 @@ async function syncModels(){
     const rem=await window.tgCloud.listModels();if(!rem) return;
     let local=lsProjects(),changed=false;const rids=new Set(rem.map(d=>Number(d.id)));
     for(const d of rem){
-      const id=Number(d.id);if(local.some(p=>Number(p.id)===id)) continue;
+      const id=Number(d.id);
       try{
+        const cached=await idb('readonly',s=>s.get(id));
+        if(cached?.modelBlob?.size)continue;
         const blob=await getBlob(d.cloud.model);
         const frames=(()=>{try{return JSON.parse(d.frames||'[]');}catch(_){return [];}})();
         await idb('readwrite',s=>s.put({id,name:d.name,description:d.description,fileName:d.fileName,modelExt:d.modelExt||'glb',modelBlob:blob,animationFrames:frames,createdAt:d.createdAt,owner:d.owner,ownerName:d.ownerName,ownerPhoto:d.ownerPhoto}));
-        local=lsProjects();local.unshift({id,name:d.name,description:d.description,fileName:d.fileName,createdAt:d.createdAt,hasModel:true,animationFrames:frames,owner:d.owner,ownerName:d.ownerName,ownerPhoto:d.ownerPhoto,cloudSynced:true});
+        local=lsProjects();
+        const localIndex=local.findIndex(p=>Number(p.id)===id);
+        const metadata={id,name:d.name,description:d.description,fileName:d.fileName,createdAt:d.createdAt,hasModel:true,animationFrames:frames,owner:d.owner,ownerName:d.ownerName,ownerPhoto:d.ownerPhoto,cloudSynced:true};
+        if(localIndex>=0)local[localIndex]={...local[localIndex],...metadata};
+        else local.unshift(metadata);
         localStorage.setItem('toryakProjects',JSON.stringify(local.slice(0,200)));changed=true;
       }catch(e){console.warn('model sync',e);}
     }
