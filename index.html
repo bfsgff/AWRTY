@@ -1998,6 +1998,7 @@ a{color:#fff;cursor:pointer}
       <div class="input-box anim" style="--d:.4s"><input type="password" id="password" placeholder="كلمة المرور" autocomplete="current-password"></div>
       <div class="input-box hidden anim" id="confirmBox" style="--d:.1s"><input type="password" id="confirm" placeholder="تأكيد كلمة المرور" autocomplete="new-password"></div>
       <button class="anim" id="submitBtn" style="--d:.55s">دخول</button>
+      <button class="anim hidden" id="resendVerificationBtn" type="button" style="--d:.62s">إعادة إرسال رسالة التحقق</button>
       <p class="switch anim" id="switchText" style="--d:.7s">ما عندك حساب؟ <a id="switchLink">إنشاء حساب</a></p>
     </div>
   </div>
@@ -9955,6 +9956,7 @@ let mode = 'login';
 function setMode(m) {
   mode = m;
   const signup = m === 'signup';
+  $('resendVerificationBtn').classList.add('hidden');
   $('title').textContent = signup ? 'إنشاء حساب' : 'تسجيل دخول';
   $('submitBtn').textContent = signup ? 'إنشاء الحساب' : 'دخول';
   $('confirmBox').classList.toggle('hidden', !signup);
@@ -9969,6 +9971,9 @@ function errText(e) {
     'invalid-email': 'البريد الإلكتروني غير صحيح',
     'weak-password': 'كلمة المرور يجب أن تكون من 10 أحرف على الأقل',
     'invalid-credentials': 'البريد أو كلمة المرور غير صحيحة',
+    'email-not-verified': 'أكد بريدك الإلكتروني من الرابط المرسل إليك قبل تسجيل الدخول.',
+    'email-service-not-configured': 'خدمة إرسال البريد غير مهيأة بعد. أبلغ مدير الموقع.',
+    'email-delivery-failed': 'تعذر إرسال الرسالة. انتقل لتسجيل الدخول واختر إعادة الإرسال بعد دقيقة.',
     'record-conflict': 'هذا البريد مسجّل مسبقًا',
     'authentication-required': 'انتهت صلاحية الجلسة. سجّل الدخول مجددًا.',
     'server-url-required': 'افتح الموقع من رابط الخادم على الجهاز المضيف، وليس من ملف HTML محلي.',
@@ -9994,15 +9999,45 @@ async function submit() {
       mode === 'signup' ? '/auth/register' : '/auth/login',
       { method: 'POST', body: { email, password: pass } }
     );
+    if (mode === 'signup' && result.verification_required) {
+      $('password').value = ''; $('confirm').value = '';
+      setMode('login');
+      $('email').value = email;
+      say('حُفظت بيانات حسابك. افتح بريدك واضغط رابط التحقق، ثم سجّل الدخول.', true);
+      return;
+    }
     window.__tgSessionUser = result;
     await enter(result.email, String(result.id), result.username, result.photo || '');
   } catch (e) {
     say(errText(e));
+    if (mode === 'login' && e.code === 'email-not-verified') {
+      $('resendVerificationBtn').classList.remove('hidden');
+    }
   } finally {
     busy = false; $('submitBtn').style.opacity = 1;
   }
 }
 $('submitBtn').onclick = submit;
+let verificationResendBusy = false;
+$('resendVerificationBtn').onclick = async () => {
+  if (verificationResendBusy) return;
+  const email = $('email').value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(email)) return say('أدخل بريدك الإلكتروني الصحيح أولاً');
+  verificationResendBusy = true;
+  $('resendVerificationBtn').disabled = true;
+  try {
+    await window.tgApiRequest('/auth/resend-verification', {
+      method: 'POST',
+      body: { email }
+    });
+    say('إذا كان الحساب بحاجة إلى التحقق، أرسلنا رسالة. افحص البريد والرسائل غير المرغوب فيها.', true);
+  } catch (e) {
+    say(errText(e));
+  } finally {
+    verificationResendBusy = false;
+    $('resendVerificationBtn').disabled = false;
+  }
+};
 ['email', 'password', 'confirm'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') submit(); }));
 
 /* تسجيل الخروج من قائمة الحساب في الموقع */

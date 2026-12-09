@@ -1,4 +1,5 @@
 import json
+import hashlib
 import sqlite3
 import tempfile
 import unittest
@@ -43,6 +44,77 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual(projects[0]["title"], "Saved project")
         self.assertEqual(projects[0]["category"], "games")
         self.assertEqual(projects[0]["status"], "draft")
+
+    def test_email_verification_is_one_time_and_expired_tokens_can_be_resent(self) -> None:
+        token_hash = hashlib.sha256(b"first-token").hexdigest()
+        user_id = self.database.create_pending_user(
+            "pending", "pending@example.com", "password-hash",
+            token_hash, expires_at=1100, now=1000,
+        )
+        self.assertEqual(self.database.get_user(user_id)["is_active"], 0)
+        self.assertFalse(self.database.verify_email(token_hash, now=1100))
+        self.assertEqual(self.database.get_user(user_id)["is_active"], 0)
+
+        replacement_hash = hashlib.sha256(b"replacement-token").hexdigest()
+        pending = self.database.refresh_pending_verification(
+            "PENDING@example.com", replacement_hash, expires_at=2000, now=1100
+        )
+        self.assertEqual(pending["id"], user_id)
+        self.assertFalse(self.database.verify_email(token_hash, now=1101))
+        self.assertTrue(self.database.verify_email(replacement_hash, now=1200))
+        self.assertEqual(self.database.get_user(user_id)["is_active"], 1)
+        self.assertFalse(self.database.verify_email(replacement_hash, now=1201))
+        self.assertIsNone(
+            self.database.refresh_pending_verification(
+                "pending@example.com",
+                hashlib.sha256(b"unused-token").hexdigest(),
+                expires_at=3000,
+                now=1300,
+            )
+        )
+
+    def test_verification_resend_is_rate_limited(self) -> None:
+        self.database.create_pending_user(
+            "pending", "pending@example.com", "password-hash",
+            hashlib.sha256(b"first-token").hexdigest(),
+            expires_at=2000, now=1000,
+        )
+
+        result = self.database.refresh_pending_verification(
+            "pending@example.com",
+            hashlib.sha256(b"second-token").hexdigest(),
+            expires_at=3000,
+            now=1059,
+        )
+        self.assertIsNone(result)
+
+        result = self.database.refresh_pending_verification(
+            "pending@example.com",
+            hashlib.sha256(b"third-token").hexdigest(),
+            expires_at=3000,
+            now=1060,
+        )
+        self.assertIsNotNone(result)
+
+    def test_v5_database_migrates_verification_table_without_losing_users(self) -> None:
+        with self.database._connect() as connection:
+            connection.execute("DROP TABLE email_verifications")
+            connection.execute("PRAGMA user_version=5")
+
+        migrated = Database(self.db_path)
+
+        self.assertEqual(migrated.get_user(self.user_id)["email"], "alice@example.com")
+        with migrated._connect() as connection:
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 6)
+            self.assertIsNotNone(
+                connection.execute(
+                    "SELECT 1 FROM sqlite_master "
+                    "WHERE type='table' AND name='email_verifications'"
+                ).fetchone()
+            )
+        self.assertEqual(
+            len(list(Path(self.temp_dir.name).glob("site.db.pre-v6-*.bak"))), 1
+        )
 
     def test_project_validation_rejects_unknown_categories_and_blank_text(self) -> None:
         for category in ("Games", " games ", "other", None):
@@ -367,7 +439,7 @@ class DatabaseTests(unittest.TestCase):
         migrated = Database(legacy_path)
 
         with migrated._connect() as connection:
-            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 5)
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 6)
             self.assertIn(
                 "image",
                 {row["name"] for row in connection.execute("PRAGMA table_info(comments)")},
@@ -381,8 +453,17 @@ class DatabaseTests(unittest.TestCase):
                     "SELECT 1 FROM sqlite_master WHERE type='table' AND name='project_chunks'"
                 ).fetchone()
             )
+            self.assertIsNotNone(
+                connection.execute(
+                    "SELECT 1 FROM sqlite_master "
+                    "WHERE type='table' AND name='email_verifications'"
+                ).fetchone()
+            )
         backups = list(Path(self.temp_dir.name).glob("v3.db.pre-v*-*.bak"))
-        self.assertEqual(len(backups), 1)
+        self.assertEqual(
+            {path.name.split(".pre-v", 1)[1].split("-", 1)[0] for path in backups},
+            {"5", "6"},
+        )
 
     def test_user_profile_updates_are_validated_and_persisted(self) -> None:
         updated = self.database.update_user_profile(
