@@ -6,7 +6,8 @@ import unicodedata
 from typing import Any, Iterator
 
 
-_SCHEMA_VERSION = 5
+_SCHEMA_VERSION = 6
+_V5_SCHEMA_VERSION = 5
 _PREVIOUS_SCHEMA_VERSION = 3
 _ALLOWED_CATEGORIES = frozenset({"models", "games", "artIdeas"})
 
@@ -59,6 +60,15 @@ CREATE TABLE IF NOT EXISTS comments (
 );
 """
 
+_EMAIL_VERIFICATIONS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS email_verifications (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE CHECK (length(token_hash) = 64),
+    expires_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL
+);
+"""
+
 
 class Database:
     """SQLite storage for users, categorized projects, and project comments."""
@@ -92,19 +102,26 @@ class Database:
         }
         if version == _SCHEMA_VERSION:
             return
+        if version == _V5_SCHEMA_VERSION:
+            self._migrate_v6_schema(connection)
+            return
         if version == 4:
             self._migrate_v5_schema(connection)
+            self._migrate_v6_schema(connection)
             return
         if version == 3:
             self._migrate_v3_schema(connection)
+            self._migrate_v6_schema(connection)
             return
         if version == 2:
             self._migrate_v2_schema(connection)
             self._migrate_v3_schema(connection)
+            self._migrate_v6_schema(connection)
             return
         if version == 0 and not ({"users", "projects"} & tables):
             connection.executescript(_USERS_SCHEMA + _PROJECTS_SCHEMA + _COMMENTS_SCHEMA)
             self._create_v4_tables(connection)
+            self._create_v6_tables(connection)
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS idx_projects_user_updated "
                 "ON projects(user_id, updated_at DESC)"
@@ -123,6 +140,7 @@ class Database:
             raise RuntimeError(f"Unsupported database schema version: {version}")
         self._migrate_legacy_schema(connection)
         self._migrate_v3_schema(connection)
+        self._migrate_v6_schema(connection)
 
     @staticmethod
     def _create_v4_tables(connection: sqlite3.Connection) -> None:
@@ -177,9 +195,17 @@ class Database:
             "ON project_payloads(name_key) WHERE name_key IS NOT NULL"
         )
 
+    @staticmethod
+    def _create_v6_tables(connection: sqlite3.Connection) -> None:
+        connection.execute(_EMAIL_VERIFICATIONS_SCHEMA)
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_email_verifications_expiry "
+            "ON email_verifications(expires_at)"
+        )
+
     def _migrate_v3_schema(self, connection: sqlite3.Connection) -> None:
         backup_path = self.path.with_name(
-            f"{self.path.name}.pre-v{_SCHEMA_VERSION}-{time.time_ns()}.bak"
+            f"{self.path.name}.pre-v{_V5_SCHEMA_VERSION}-{time.time_ns()}.bak"
         )
         with closing(sqlite3.connect(backup_path)) as backup:
             connection.backup(backup)
@@ -214,7 +240,23 @@ class Database:
             }:
                 connection.execute("ALTER TABLE project_payloads ADD COLUMN name_key TEXT")
             self._create_v4_tables(connection)
-            connection.execute(f"PRAGMA user_version={_SCHEMA_VERSION}")
+            connection.execute(f"PRAGMA user_version={_V5_SCHEMA_VERSION}")
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+
+    def _migrate_v6_schema(self, connection: sqlite3.Connection) -> None:
+        backup_path = self.path.with_name(
+            f"{self.path.name}.pre-v6-{time.time_ns()}.bak"
+        )
+        with closing(sqlite3.connect(backup_path)) as backup:
+            connection.backup(backup)
+
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            self._create_v6_tables(connection)
+            connection.execute("PRAGMA user_version=6")
             connection.commit()
         except Exception:
             connection.rollback()
@@ -464,6 +506,142 @@ class Database:
                 (username, email, password_hash),
             )
             return int(cursor.lastrowid)
+
+    @staticmethod
+    def _validate_token_hash(token_hash: str) -> str:
+        if not isinstance(token_hash, str) or len(token_hash) != 64:
+            raise ValueError("invalid verification token")
+        try:
+            digest = bytes.fromhex(token_hash)
+        except ValueError as error:
+            raise ValueError("invalid verification token") from error
+        if len(digest) != 32:
+            raise ValueError("invalid verification token")
+        return token_hash.lower()
+
+    def create_pending_user(
+        self,
+        username: str,
+        email: str,
+        password_hash: str,
+        token_hash: str,
+        expires_at: int,
+        now: int | None = None,
+    ) -> int:
+        username = self._validate_text(username, "username", 30)
+        email = self._validate_text(email, "email", 254).lower()
+        password_hash = self._validate_text(password_hash, "password_hash", 1024)
+        token_hash = self._validate_token_hash(token_hash)
+        if len(email) < 3:
+            raise ValueError("email is too short")
+        if isinstance(expires_at, bool) or not isinstance(expires_at, int):
+            raise ValueError("invalid verification expiry")
+        created_at = int(time.time()) if now is None else now
+        if isinstance(created_at, bool) or not isinstance(created_at, int):
+            raise ValueError("invalid verification time")
+        if expires_at <= created_at:
+            raise ValueError("verification expiry must be in the future")
+
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            cursor = connection.execute(
+                """
+                INSERT INTO users (username, email, password_hash, is_active)
+                VALUES (?, ?, ?, 0)
+                """,
+                (username, email, password_hash),
+            )
+            user_id = int(cursor.lastrowid)
+            connection.execute(
+                """
+                INSERT INTO email_verifications
+                    (user_id, token_hash, expires_at, created_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                (user_id, token_hash, expires_at, created_at),
+            )
+            return user_id
+
+    def refresh_pending_verification(
+        self,
+        email: str,
+        token_hash: str,
+        expires_at: int,
+        now: int | None = None,
+    ) -> dict[str, Any] | None:
+        if not isinstance(email, str):
+            raise ValueError("email must be text")
+        email = email.strip().lower()
+        token_hash = self._validate_token_hash(token_hash)
+        if isinstance(expires_at, bool) or not isinstance(expires_at, int):
+            raise ValueError("invalid verification expiry")
+        created_at = int(time.time()) if now is None else now
+        if isinstance(created_at, bool) or not isinstance(created_at, int):
+            raise ValueError("invalid verification time")
+        if expires_at <= created_at:
+            raise ValueError("verification expiry must be in the future")
+
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            user = connection.execute(
+                """
+                SELECT id, username, email
+                FROM users
+                WHERE email = ? AND is_active = 0
+                """,
+                (email,),
+            ).fetchone()
+            if user is None:
+                return None
+            previous = connection.execute(
+                "SELECT created_at FROM email_verifications WHERE user_id = ?",
+                (user["id"],),
+            ).fetchone()
+            if previous is not None and created_at - previous["created_at"] < 60:
+                return None
+            connection.execute(
+                """
+                INSERT INTO email_verifications
+                    (user_id, token_hash, expires_at, created_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(user_id) DO UPDATE SET
+                    token_hash = excluded.token_hash,
+                    expires_at = excluded.expires_at,
+                    created_at = excluded.created_at
+                """,
+                (user["id"], token_hash, expires_at, created_at),
+            )
+            return dict(user)
+
+    def verify_email(self, token_hash: str, now: int | None = None) -> bool:
+        token_hash = self._validate_token_hash(token_hash)
+        current_time = int(time.time()) if now is None else now
+        if isinstance(current_time, bool) or not isinstance(current_time, int):
+            raise ValueError("invalid verification time")
+
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            verification = connection.execute(
+                """
+                SELECT user_id, expires_at
+                FROM email_verifications
+                WHERE token_hash = ?
+                """,
+                (token_hash,),
+            ).fetchone()
+            if verification is None:
+                return False
+            connection.execute(
+                "DELETE FROM email_verifications WHERE user_id = ?",
+                (verification["user_id"],),
+            )
+            if verification["expires_at"] <= current_time:
+                return False
+            cursor = connection.execute(
+                "UPDATE users SET is_active = 1 WHERE id = ? AND is_active = 0",
+                (verification["user_id"],),
+            )
+            return cursor.rowcount == 1
 
     def get_user_by_email(self, email: str) -> dict[str, Any] | None:
         if not isinstance(email, str):

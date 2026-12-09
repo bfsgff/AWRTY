@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import html
 import json
 import logging
 import mimetypes
@@ -10,13 +11,16 @@ import os
 import re
 import secrets
 import sqlite3
+import smtplib
+import ssl
 import time
+from email.message import EmailMessage
 from http import HTTPStatus
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import parse_qs, urlencode, unquote, urlsplit
 
 from database import Database
 
@@ -70,7 +74,78 @@ ALLOWED_ORIGINS = {
     if origin.strip()
 }
 PASSWORD_ITERATIONS = 310_000
+EMAIL_VERIFICATION_SECONDS = 24 * 60 * 60
+PUBLIC_API_URL = os.environ.get(
+    "TG_PUBLIC_API_URL", "https://awrty-production.up.railway.app"
+).rstrip("/")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+
+class EmailDeliveryError(Exception):
+    pass
+
+
+def _smtp_settings() -> tuple[str, int, str, str | None, str | None, str]:
+    host = os.environ.get("TG_SMTP_HOST", "").strip()
+    sender = os.environ.get("TG_SMTP_FROM", "").strip()
+    username = os.environ.get("TG_SMTP_USERNAME")
+    password = os.environ.get("TG_SMTP_PASSWORD")
+    security = os.environ.get("TG_SMTP_SECURITY", "starttls").strip().lower()
+    try:
+        port = int(os.environ.get("TG_SMTP_PORT", "587"))
+    except ValueError as error:
+        raise EmailDeliveryError("email-service-not-configured") from error
+    if (
+        not host
+        or not sender
+        or not 1 <= port <= 65535
+        or security not in {"starttls", "ssl"}
+        or bool(username) != bool(password)
+    ):
+        raise EmailDeliveryError("email-service-not-configured")
+    api_url = urlsplit(PUBLIC_API_URL)
+    if api_url.scheme not in {"http", "https"} or not api_url.netloc:
+        raise EmailDeliveryError("email-service-not-configured")
+    return host, port, sender, username, password, security
+
+
+def _send_verification_email(
+    email: str,
+    username: str,
+    token: str,
+    settings: tuple[str, int, str, str | None, str | None, str],
+) -> None:
+    host, port, sender, username_smtp, password_smtp, security = settings
+    verify_url = f"{PUBLIC_API_URL}/api/auth/verify?{urlencode({'token': token})}"
+    message = EmailMessage()
+    message["Subject"] = "تأكيد بريدك الإلكتروني - TORYAK WR"
+    message["From"] = sender
+    message["To"] = email
+    message.set_content(
+        f"""مرحباً {username}،
+
+لإكمال إنشاء حسابك في TORYAK WR، افتح رابط التأكيد التالي خلال 24 ساعة:
+{verify_url}
+
+إذا لم تطلب إنشاء الحساب، فتجاهل هذه الرسالة.
+"""
+    )
+    try:
+        if security == "ssl":
+            smtp = smtplib.SMTP_SSL(
+                host, port, timeout=15, context=ssl.create_default_context()
+            )
+        else:
+            smtp = smtplib.SMTP(host, port, timeout=15)
+        with smtp:
+            if security == "starttls":
+                smtp.starttls(context=ssl.create_default_context())
+            if username_smtp and password_smtp:
+                smtp.login(username_smtp, password_smtp)
+            smtp.send_message(message)
+    except (OSError, smtplib.SMTPException) as error:
+        logging.warning("Email verification delivery failed: %s", type(error).__name__)
+        raise EmailDeliveryError("email-delivery-failed") from error
 
 
 def _session_secret() -> bytes:
@@ -142,6 +217,10 @@ def _verify_session(value: str) -> int | None:
         return None
 
 
+def _hash_verification_token(token: str) -> str:
+    return hashlib.sha256(token.encode("ascii")).hexdigest()
+
+
 def _asset_specs(value: Any) -> list[dict[str, Any]]:
     found: dict[str, int] = {}
 
@@ -207,7 +286,11 @@ class SiteHandler(BaseHTTPRequestHandler):
     server_version = "PrivateSite/1.0"
 
     def log_message(self, fmt: str, *args: Any) -> None:
-        logging.info("%s - %s", self.client_address[0], fmt % args)
+        message = fmt % args
+        message = re.sub(
+            r"(/api/auth/verify)\?[^\s]+", r"\1?[redacted]", message
+        )
+        logging.info("%s - %s", self.client_address[0], message)
 
     def _send_json(
         self, status: int, value: dict[str, Any], cookie: str | None = None
@@ -240,6 +323,56 @@ class SiteHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_verification_result(self, verified: bool) -> None:
+        if verified:
+            title = "تم تأكيد البريد الإلكتروني"
+            message = "اكتمل تأكيد بريدك. ارجع إلى الموقع وسجّل الدخول."
+            status = HTTPStatus.OK
+        else:
+            title = "تعذر تأكيد البريد الإلكتروني"
+            message = "الرابط غير صالح أو انتهت صلاحيته. اطلب رابط تأكيد جديداً من الموقع."
+            status = HTTPStatus.BAD_REQUEST
+        body = (
+            "<!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\">"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            f"<title>{title}</title><main><h1>{title}</h1><p>{message}</p>"
+            "<a href=\"https://bfsgff.github.io/AWRTY/\">العودة إلى TORYAK WR</a>"
+            "</main></html>"
+        ).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_verification_prompt(self, token: str) -> None:
+        body = (
+            "<!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\">"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            "<title>تأكيد البريد الإلكتروني</title><main>"
+            "<h1>تأكيد البريد الإلكتروني</h1>"
+            "<p>اضغط الزر لتأكيد بريدك وإكمال إنشاء الحساب.</p>"
+            "<form method=\"post\" action=\"/api/auth/verify\">"
+            f"<input type=\"hidden\" name=\"token\" value=\"{html.escape(token, quote=True)}\">"
+            "<button type=\"submit\">تأكيد البريد</button></form></main></html>"
+        ).encode("utf-8")
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        )
+        self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(body)
@@ -327,7 +460,10 @@ class SiteHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def _dispatch_exception(self, error: Exception) -> None:
-        if isinstance(error, PermissionError):
+        if isinstance(error, EmailDeliveryError):
+            status = HTTPStatus.SERVICE_UNAVAILABLE
+            code = str(error) or "email-delivery-failed"
+        elif isinstance(error, PermissionError):
             status = HTTPStatus.FORBIDDEN
             code = str(error) or "forbidden"
         elif isinstance(error, LookupError):
@@ -354,6 +490,14 @@ class SiteHandler(BaseHTTPRequestHandler):
                     self._send_error(HTTPStatus.NOT_FOUND, "site-file-not-found")
                     return
                 self._send_file(SITE_HTML)
+                return
+            if path == "/api/auth/verify":
+                tokens = parse_qs(parsed.query).get("token", [])
+                token = tokens[0] if len(tokens) == 1 else ""
+                if token and len(token) <= 128 and re.fullmatch(r"[A-Za-z0-9_-]+", token):
+                    self._send_verification_prompt(token)
+                else:
+                    self._send_verification_result(False)
                 return
             if path == "/api/health":
                 self._send_json(HTTPStatus.OK, {"ok": True})
@@ -470,6 +614,27 @@ class SiteHandler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         try:
             self._check_origin()
+            if path == "/api/auth/verify":
+                try:
+                    length = int(self.headers.get("Content-Length", "0"))
+                    if not 0 < length <= 512:
+                        raise ValueError("invalid verification form")
+                    form = parse_qs(
+                        self.rfile.read(length).decode("ascii"),
+                        strict_parsing=True,
+                    )
+                except (UnicodeDecodeError, ValueError):
+                    form = {}
+                tokens = form.get("token", [])
+                token = tokens[0] if len(tokens) == 1 else ""
+                verified = bool(
+                    token
+                    and len(token) <= 128
+                    and re.fullmatch(r"[A-Za-z0-9_-]+", token)
+                    and DATABASE.verify_email(_hash_verification_token(token))
+                )
+                self._send_verification_result(verified)
+                return
             if path == "/api/auth/register":
                 body = self._read_json()
                 email = body.get("email")
@@ -481,16 +646,42 @@ class SiteHandler(BaseHTTPRequestHandler):
                 email = email.strip().lower()
                 if not isinstance(password, str) or not 10 <= len(password) <= 256:
                     raise ValueError("weak-password")
+                smtp_config = _smtp_settings()
                 username_base = re.sub(r"[^a-zA-Z0-9_-]", "", email.split("@")[0])[:20]
                 username = (username_base or "member") + "-" + secrets.token_hex(3)
-                user_id = DATABASE.create_user(
-                    username, email, _hash_password(password)
+                token = secrets.token_urlsafe(32)
+                DATABASE.create_pending_user(
+                    username,
+                    email,
+                    _hash_password(password),
+                    _hash_verification_token(token),
+                    int(time.time()) + EMAIL_VERIFICATION_SECONDS,
                 )
+                _send_verification_email(email, username, token, smtp_config)
                 self._send_json(
-                    HTTPStatus.CREATED,
-                    {"id": user_id, "email": email, "username": username, "photo": ""},
-                    self._session_cookie(user_id),
+                    HTTPStatus.ACCEPTED,
+                    {"verification_required": True},
                 )
+                return
+            if path == "/api/auth/resend-verification":
+                body = self._read_json()
+                email = body.get("email")
+                if not isinstance(email, str) or not re.fullmatch(
+                    r"[^\s@]+@[^\s@]+\.[^\s@]+", email.strip()
+                ):
+                    raise ValueError("invalid-email")
+                smtp_config = _smtp_settings()
+                token = secrets.token_urlsafe(32)
+                user = DATABASE.refresh_pending_verification(
+                    email,
+                    _hash_verification_token(token),
+                    int(time.time()) + EMAIL_VERIFICATION_SECONDS,
+                )
+                if user is not None:
+                    _send_verification_email(
+                        user["email"], user["username"], token, smtp_config
+                    )
+                self._send_json(HTTPStatus.ACCEPTED, {"ok": True})
                 return
             if path == "/api/auth/login":
                 body = self._read_json()
@@ -499,12 +690,11 @@ class SiteHandler(BaseHTTPRequestHandler):
                 if not isinstance(email, str) or not isinstance(password, str):
                     raise ValueError("invalid-input")
                 user = DATABASE.get_user_by_email(email)
-                if (
-                    not user
-                    or not user["is_active"]
-                    or not _verify_password(password, user["password_hash"])
-                ):
+                if not user or not _verify_password(password, user["password_hash"]):
                     self._send_error(HTTPStatus.UNAUTHORIZED, "invalid-credentials")
+                    return
+                if not user["is_active"]:
+                    self._send_error(HTTPStatus.FORBIDDEN, "email-not-verified")
                     return
                 self._send_json(
                     HTTPStatus.OK,
