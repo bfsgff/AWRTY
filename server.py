@@ -22,10 +22,6 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlencode, unquote, urlsplit
 
-from google.auth.exceptions import GoogleAuthError
-from google.auth.transport.requests import Request as GoogleAuthRequest
-from google.oauth2 import id_token as google_id_token
-
 from database import Database
 
 
@@ -103,39 +99,11 @@ PASSWORD_RESET_CODE_DIGITS = 6
 PUBLIC_API_URL = os.environ.get(
     "TG_PUBLIC_API_URL", "https://awrty-production.up.railway.app"
 ).rstrip("/")
-FIREBASE_PROJECT_ID = os.environ.get(
-    "TG_FIREBASE_PROJECT_ID", "toryak-wr-33c1b"
-).strip()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
 
 class EmailDeliveryError(Exception):
     pass
-
-
-class FirebaseAuthUnavailable(Exception):
-    pass
-
-
-def _verify_firebase_id_token(
-    credential: str, project_id: str
-) -> dict[str, Any] | None:
-    try:
-        payload = google_id_token.verify_firebase_token(
-            credential, GoogleAuthRequest(), project_id
-        )
-    except ValueError:
-        return None
-    except GoogleAuthError as error:
-        raise FirebaseAuthUnavailable("firebase-auth-unavailable") from error
-    if (
-        payload.get("email_verified") is not True
-        or not isinstance(payload.get("email"), str)
-        or not isinstance(payload.get("sub"), str)
-        or not payload["sub"]
-    ):
-        return None
-    return payload
 
 
 def _smtp_settings() -> tuple[str, int, str, str | None, str | None, str]:
@@ -612,9 +580,6 @@ class SiteHandler(BaseHTTPRequestHandler):
         if isinstance(error, EmailDeliveryError):
             status = HTTPStatus.SERVICE_UNAVAILABLE
             code = str(error) or "email-delivery-failed"
-        elif isinstance(error, FirebaseAuthUnavailable):
-            status = HTTPStatus.SERVICE_UNAVAILABLE
-            code = str(error) or "firebase-auth-unavailable"
         elif isinstance(error, PermissionError):
             status = HTTPStatus.FORBIDDEN
             code = str(error) or "forbidden"
@@ -670,12 +635,6 @@ class SiteHandler(BaseHTTPRequestHandler):
                 return
             if path == "/api/health":
                 self._send_json(HTTPStatus.OK, {"ok": True})
-                return
-            if path == "/api/auth/config":
-                self._send_json(
-                    HTTPStatus.OK,
-                    {"firebaseProjectId": FIREBASE_PROJECT_ID},
-                )
                 return
             if path == "/api/auth/me":
                 user = self._session_user()
@@ -958,69 +917,6 @@ class SiteHandler(BaseHTTPRequestHandler):
                 if not user["is_active"]:
                     self._send_error(HTTPStatus.FORBIDDEN, "email-not-verified")
                     return
-                self._send_json(
-                    HTTPStatus.OK,
-                    {
-                        "id": user["id"],
-                        "email": user["email"],
-                        "username": user["username"],
-                        "photo": user["profile_photo"] or "",
-                    },
-                    self._session_cookie(user["id"]),
-                )
-                return
-            if path == "/api/auth/firebase":
-                body = self._read_json()
-                credential = body.get("credential")
-                if not FIREBASE_PROJECT_ID:
-                    raise FirebaseAuthUnavailable("firebase-auth-not-configured")
-                if (
-                    not isinstance(credential, str)
-                    or not credential
-                    or len(credential) > 10000
-                ):
-                    self._send_error(
-                        HTTPStatus.UNAUTHORIZED, "invalid-firebase-credential"
-                    )
-                    return
-                identity = _verify_firebase_id_token(
-                    credential, FIREBASE_PROJECT_ID
-                )
-                if identity is None:
-                    self._send_error(
-                        HTTPStatus.UNAUTHORIZED, "invalid-firebase-credential"
-                    )
-                    return
-                email = identity["email"].strip().lower()
-                firebase_uid = identity["sub"]
-                if (
-                    not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email)
-                    or len(firebase_uid) > 128
-                ):
-                    self._send_error(
-                        HTTPStatus.UNAUTHORIZED, "invalid-firebase-credential"
-                    )
-                    return
-                username_base = re.sub(
-                    r"[^a-zA-Z0-9_-]", "", email.split("@")[0]
-                )[:20]
-                username = (
-                    (username_base or "firebase-user") + "-" + secrets.token_hex(3)
-                )
-                photo = identity.get("picture")
-                if (
-                    not isinstance(photo, str)
-                    or not photo.startswith("https://")
-                    or len(photo) > 60000
-                ):
-                    photo = None
-                user = DATABASE.get_or_create_firebase_user(
-                    firebase_uid,
-                    username,
-                    email,
-                    _hash_password(secrets.token_urlsafe(32)),
-                    photo,
-                )
                 self._send_json(
                     HTTPStatus.OK,
                     {

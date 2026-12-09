@@ -96,7 +96,7 @@ class ServerAuthTests(unittest.TestCase):
             with self.subTest(origin=origin):
                 status, headers, _ = self.request(
                     "OPTIONS",
-                    "/api/auth/config",
+                    "/api/auth/me",
                     request_headers={"Origin": origin},
                 )
 
@@ -106,94 +106,51 @@ class ServerAuthTests(unittest.TestCase):
 
         status, _, body = self.request(
             "OPTIONS",
-            "/api/auth/config",
+            "/api/auth/me",
             request_headers={"Origin": "http://localhost:5501"},
         )
         self.assertEqual(status, 403)
         self.assertEqual(json.loads(body)["error"], "origin-rejected")
 
-    def test_auth_config_returns_firebase_project_id(self) -> None:
-        status, _, body = self.request("GET", "/api/auth/config")
-
-        self.assertEqual(status, 200)
-        self.assertEqual(
-            json.loads(body), {"firebaseProjectId": server.FIREBASE_PROJECT_ID}
+    def test_sqlite_login_creates_session_and_firebase_routes_are_absent(self) -> None:
+        user_id = server.DATABASE.create_user(
+            "site-user",
+            "site@example.com",
+            server._hash_password("a-strong-password"),
+        )
+        status, headers, body = self.request(
+            "POST",
+            "/api/auth/login",
+            json.dumps(
+                {"email": "site@example.com", "password": "a-strong-password"}
+            ).encode(),
+            "application/json",
         )
 
-    def test_firebase_token_verification_requires_verified_email_and_project_audience(self) -> None:
-        identity = {
-            "email": "firebase@example.com",
-            "email_verified": True,
-            "sub": "firebase-user-id",
-        }
-        with patch.object(
-            server.google_id_token, "verify_firebase_token", return_value=identity
-        ) as verify:
-            self.assertEqual(
-                server._verify_firebase_id_token("firebase-token", "firebase-project"),
-                identity,
-            )
-        self.assertEqual(verify.call_args.args[0], "firebase-token")
-        self.assertEqual(verify.call_args.args[2], "firebase-project")
-
-        identity["email_verified"] = False
-        with patch.object(
-            server.google_id_token, "verify_firebase_token", return_value=identity
-        ):
-            self.assertIsNone(
-                server._verify_firebase_id_token("firebase-token", "firebase-project")
-            )
-
-    def test_firebase_login_links_verified_user_and_creates_sqlite_session(self) -> None:
-        identity = {
-            "email": "firebase@example.com",
-            "email_verified": True,
-            "sub": "firebase-user-id",
-            "name": "Firebase User",
-            "picture": "https://example.com/firebase-user.png",
-        }
-        with patch.object(
-            server, "_verify_firebase_id_token", return_value=identity
-        ) as verify:
-            status, headers, body = self.request(
-                "POST",
-                "/api/auth/firebase",
-                json.dumps({"credential": "firebase-id-token"}).encode(),
-                "application/json",
-            )
-
         self.assertEqual(status, 200)
-        verify.assert_called_once_with(
-            "firebase-id-token", server.FIREBASE_PROJECT_ID
-        )
         self.assertIn("tg_session=", headers["Set-Cookie"])
         user = json.loads(body)
-        self.assertEqual(user["email"], "firebase@example.com")
-        saved = server.DATABASE.get_user_by_email("firebase@example.com")
-        self.assertEqual(saved["id"], user["id"])
-        self.assertEqual(saved["is_active"], 1)
-        self.assertEqual(saved["profile_photo"], identity["picture"])
+        self.assertEqual(user["id"], user_id)
+        self.assertEqual(user["email"], "site@example.com")
+        status, _, body = self.request(
+            "GET",
+            "/api/auth/me",
+            request_headers={"Cookie": headers["Set-Cookie"].split(";", 1)[0]},
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body)["id"], user_id)
 
-    def test_firebase_login_rejects_invalid_tokens_and_missing_project_config(self) -> None:
-        with patch.object(server, "_verify_firebase_id_token", return_value=None):
-            status, _, body = self.request(
-                "POST",
-                "/api/auth/firebase",
-                json.dumps({"credential": "invalid-token"}).encode(),
-                "application/json",
-            )
-        self.assertEqual(status, 401)
-        self.assertEqual(json.loads(body)["error"], "invalid-firebase-credential")
-
-        with patch.object(server, "FIREBASE_PROJECT_ID", ""):
-            status, _, body = self.request(
-                "POST",
-                "/api/auth/firebase",
-                json.dumps({"credential": "firebase-token"}).encode(),
-                "application/json",
-            )
-        self.assertEqual(status, 503)
-        self.assertEqual(json.loads(body)["error"], "firebase-auth-not-configured")
+        status, _, body = self.request("GET", "/api/auth/config")
+        self.assertEqual(status, 404)
+        self.assertEqual(json.loads(body)["error"], "not-found")
+        status, _, body = self.request(
+            "POST",
+            "/api/auth/firebase",
+            json.dumps({"credential": "unused"}).encode(),
+            "application/json",
+        )
+        self.assertEqual(status, 404)
+        self.assertEqual(json.loads(body)["error"], "not-found")
 
     def test_registration_requires_email_confirmation_before_login(self) -> None:
         sent = []

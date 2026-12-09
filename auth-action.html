@@ -73,10 +73,10 @@
       <div class="card">
         <p class="eyebrow">TORYAK WR · أمان الحساب</p>
         <h1 id="page-title">إعادة تعيين كلمة المرور</h1>
-        <p class="description">أنشئ كلمة مرور جديدة لإكمال استعادة حسابك.</p>
+        <p class="description">روابط استعادة كلمة المرور القديمة لم تعد مستخدمة. اطلب رمز استعادة جديدًا من شاشة تسجيل الدخول في الموقع.</p>
         <div class="status" id="status" data-state="loading" role="status" aria-live="polite">
           <span class="status-icon" id="status-icon" aria-hidden="true">…</span>
-          <span id="status-message">جارٍ التحقق من رابط الاستعادة…</span>
+          <span id="status-message">استخدم استعادة كلمة المرور من شاشة تسجيل الدخول.</span>
         </div>
         <form id="reset-form" class="hidden">
           <div class="field">
@@ -106,92 +106,17 @@
       <div class="brand"><span class="brand-icon">X·O</span><strong>TORYAK</strong><span>WR</span></div>
     </aside>
   </main>
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-    import { getAuth, verifyPasswordResetCode, confirmPasswordReset } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-
+  <script>
     const status = document.getElementById('status');
-    const statusIcon = document.getElementById('status-icon');
-    const statusMessage = document.getElementById('status-message');
-    const form = document.getElementById('reset-form');
+    status.dataset.state = 'error';
+    document.getElementById('status-icon').textContent = '!';
+    document.getElementById('status-message').textContent =
+      'رابط الاستعادة القديم لم يعد مستخدماً. ارجع إلى الموقع واختر «نسيت كلمة المرور؟» لطلب رمز جديد.';
+    document.getElementById('reset-form').classList.add('hidden');
     const returnLink = document.getElementById('return-link');
-    const submitButton = document.getElementById('submit-button');
-    let auth;
-    let actionCode;
-
-    function showStatus(message, state) {
-      const currentState = state || 'error';
-      status.dataset.state = currentState;
-      statusMessage.textContent = message;
-      statusIcon.textContent = currentState === 'success' ? '✓' : currentState === 'loading' ? '…' : '!';
-    }
-
-    function errorMessage(error) {
-      const messages = {
-        'auth/expired-action-code': 'انتهت صلاحية رابط الاستعادة. اطلب رابطاً جديداً.',
-        'auth/invalid-action-code': 'رابط الاستعادة غير صالح أو سبق استخدامه. اطلب رابطاً جديداً.',
-        'auth/user-disabled': 'هذا الحساب موقوف حالياً. تواصل مع دعم الموقع.',
-        'auth/user-not-found': 'لم يتم العثور على الحساب المرتبط بهذا الرابط.',
-        'auth/weak-password': 'كلمة المرور لا تحقق متطلبات الأمان في Firebase.',
-        'auth/password-does-not-meet-requirements': 'كلمة المرور لا تحقق متطلبات الأمان في Firebase.',
-        'auth/network-request-failed': 'تعذر الاتصال. تحقق من الإنترنت ثم حاول مرة أخرى.',
-        'auth/too-many-requests': 'تكررت المحاولات كثيراً. انتظر قليلاً ثم حاول مرة أخرى.'
-      };
-      return messages[error && error.code] || 'تعذر إكمال العملية. تحقق من الرابط وحاول مرة أخرى.';
-    }
-
-    async function initializeHandler() {
-      const params = new URLSearchParams(window.location.search);
-      actionCode = params.get('oobCode');
-      const apiKey = params.get('apiKey');
-      if (params.get('mode') !== 'resetPassword' || !actionCode || !apiKey) {
-        showStatus('رابط الاستعادة غير مكتمل أو غير صالح. افتح الرابط الكامل المرسل إلى بريدك.', 'error');
-        returnLink.classList.remove('hidden');
-        return;
-      }
-
-      try {
-        const app = initializeApp({ apiKey }, 'toryak-email-action');
-        auth = getAuth(app);
-        auth.languageCode = params.get('lang') || 'ar';
-        const email = await verifyPasswordResetCode(auth, actionCode);
-        document.getElementById('account-email').value = email;
-        form.classList.remove('hidden');
-        showStatus('تم التحقق من الرابط. أدخل كلمة مرور جديدة.', 'success');
-      } catch (error) {
-        console.error('Firebase password reset link verification failed:', error);
-        showStatus(errorMessage(error), 'error');
-        returnLink.classList.remove('hidden');
-      }
-    }
-
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      const password = document.getElementById('new-password').value;
-      const confirmation = document.getElementById('confirm-password').value;
-      if (password !== confirmation) {
-        showStatus('كلمتا المرور غير متطابقتين.', 'error');
-        return;
-      }
-
-      submitButton.disabled = true;
-      showStatus('جارٍ حفظ كلمة المرور الجديدة…', 'loading');
-      try {
-        await confirmPasswordReset(auth, actionCode, password);
-        window.history.replaceState(null, '', window.location.pathname);
-        form.classList.add('hidden');
-        returnLink.classList.remove('hidden');
-        showStatus('تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.', 'success');
-      } catch (error) {
-        console.error('Firebase password reset failed:', error);
-        showStatus(errorMessage(error), 'error');
-        returnLink.classList.remove('hidden');
-      } finally {
-        submitButton.disabled = false;
-      }
-    });
-
-    initializeHandler();
+    returnLink.href = 'https://bfsgff.github.io/AWRTY/';
+    returnLink.textContent = 'العودة إلى الموقع';
+    returnLink.classList.remove('hidden');
   </script>
 </body>
 </html>
