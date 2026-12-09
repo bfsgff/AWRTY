@@ -91,11 +91,11 @@ ALLOWED_CATEGORIES = {"models", "games", "artIdeas"}
 ALLOWED_ORIGINS = {
     origin.strip().rstrip("/")
     for origin in os.environ.get(
-        "TG_ALLOWED_ORIGINS",
-        "https://bfsgff.github.io,http://localhost:5500,http://127.0.0.1:5500",
+        "TG_ALLOWED_ORIGINS", "https://bfsgff.github.io"
     ).split(",")
     if origin.strip()
 }
+ALLOWED_ORIGINS.update({"http://localhost:5500", "http://127.0.0.1:5500"})
 PASSWORD_ITERATIONS = 310_000
 EMAIL_VERIFICATION_SECONDS = 24 * 60 * 60
 PASSWORD_RESET_SECONDS = 10 * 60
