@@ -109,27 +109,12 @@ def _smtp_settings() -> tuple[str, int, str, str | None, str | None, str]:
     return host, port, sender, username, password, security
 
 
-def _send_verification_email(
-    email: str,
-    username: str,
-    token: str,
+def _send_email_message(
+    message: EmailMessage,
     settings: tuple[str, int, str, str | None, str | None, str],
 ) -> None:
     host, port, sender, username_smtp, password_smtp, security = settings
-    verify_url = f"{PUBLIC_API_URL}/api/auth/verify?{urlencode({'token': token})}"
-    message = EmailMessage()
-    message["Subject"] = "تأكيد بريدك الإلكتروني - TORYAK WR"
     message["From"] = sender
-    message["To"] = email
-    message.set_content(
-        f"""مرحباً {username}،
-
-لإكمال إنشاء حسابك في TORYAK WR، افتح رابط التأكيد التالي خلال 24 ساعة:
-{verify_url}
-
-إذا لم تطلب إنشاء الحساب، فتجاهل هذه الرسالة.
-"""
-    )
     try:
         if security == "ssl":
             smtp = smtplib.SMTP_SSL(
@@ -144,8 +129,55 @@ def _send_verification_email(
                 smtp.login(username_smtp, password_smtp)
             smtp.send_message(message)
     except (OSError, smtplib.SMTPException) as error:
-        logging.warning("Email verification delivery failed: %s", type(error).__name__)
+        logging.warning("Email delivery failed: %s", type(error).__name__)
         raise EmailDeliveryError("email-delivery-failed") from error
+
+
+def _send_verification_email(
+    email: str,
+    username: str,
+    token: str,
+    settings: tuple[str, int, str, str | None, str | None, str],
+) -> None:
+    verify_url = f"{PUBLIC_API_URL}/api/auth/verify?{urlencode({'token': token})}"
+    message = EmailMessage()
+    message["Subject"] = "تأكيد بريدك الإلكتروني - TORYAK WR"
+    message["To"] = email
+    message.set_content(
+        f"""مرحباً {username}،
+
+لإكمال إنشاء حسابك في TORYAK WR، افتح رابط التأكيد التالي خلال 24 ساعة:
+{verify_url}
+
+إذا لم تطلب إنشاء الحساب، فتجاهل هذه الرسالة.
+"""
+    )
+    _send_email_message(message, settings)
+
+
+def _send_password_reset_email(
+    email: str,
+    username: str,
+    token: str,
+    settings: tuple[str, int, str, str | None, str | None, str],
+) -> None:
+    reset_url = (
+        f"{PUBLIC_API_URL}/api/auth/reset-password?"
+        f"{urlencode({'token': token})}"
+    )
+    message = EmailMessage()
+    message["Subject"] = "إعادة تعيين كلمة المرور - TORYAK WR"
+    message["To"] = email
+    message.set_content(
+        f"""مرحباً {username}،
+
+لإنشاء كلمة مرور جديدة لحسابك في TORYAK WR، افتح الرابط التالي خلال 24 ساعة:
+{reset_url}
+
+إذا لم تطلب إعادة التعيين، فتجاهل هذه الرسالة.
+"""
+    )
+    _send_email_message(message, settings)
 
 
 def _session_secret() -> bytes:
@@ -288,7 +320,9 @@ class SiteHandler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args: Any) -> None:
         message = fmt % args
         message = re.sub(
-            r"(/api/auth/verify)\?[^\s]+", r"\1?[redacted]", message
+            r"(/api/auth/(?:verify|reset-password))\?[^\s]+",
+            r"\1?[redacted]",
+            message,
         )
         logging.info("%s - %s", self.client_address[0], message)
 
@@ -371,6 +405,66 @@ class SiteHandler(BaseHTTPRequestHandler):
         self.send_header(
             "Content-Security-Policy",
             "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        )
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_password_reset_prompt(self, token: str) -> None:
+        body = (
+            "<!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\">"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            "<title>تعيين كلمة مرور جديدة</title><main>"
+            "<h1>تعيين كلمة مرور جديدة</h1>"
+            "<p>اختر كلمة مرور من 10 أحرف على الأقل.</p>"
+            "<form method=\"post\" action=\"/api/auth/reset-password\">"
+            f"<input type=\"hidden\" name=\"token\" value=\"{html.escape(token, quote=True)}\">"
+            "<label>كلمة المرور الجديدة "
+            "<input type=\"password\" name=\"password\" minlength=\"10\" "
+            "maxlength=\"256\" autocomplete=\"new-password\" required></label>"
+            "<label>تأكيد كلمة المرور "
+            "<input type=\"password\" name=\"confirm\" minlength=\"10\" "
+            "maxlength=\"256\" autocomplete=\"new-password\" required></label>"
+            "<button type=\"submit\">حفظ كلمة المرور</button>"
+            "</form></main></html>"
+        ).encode("utf-8")
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        )
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_password_reset_result(self, success: bool) -> None:
+        if success:
+            title = "تم تحديث كلمة المرور"
+            message = "اكتملت العملية. ارجع إلى الموقع وسجّل الدخول بكلمة المرور الجديدة."
+            status = HTTPStatus.OK
+        else:
+            title = "تعذر تحديث كلمة المرور"
+            message = "الرابط غير صالح أو انتهت صلاحيته. اطلب رابطاً جديداً من الموقع."
+            status = HTTPStatus.BAD_REQUEST
+        body = (
+            "<!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\">"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            f"<title>{title}</title><main><h1>{title}</h1><p>{message}</p>"
+            "<a href=\"https://bfsgff.github.io/AWRTY/\">العودة إلى TORYAK WR</a>"
+            "</main></html>"
+        ).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
         )
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -499,6 +593,14 @@ class SiteHandler(BaseHTTPRequestHandler):
                 else:
                     self._send_verification_result(False)
                 return
+            if path == "/api/auth/reset-password":
+                tokens = parse_qs(parsed.query).get("token", [])
+                token = tokens[0] if len(tokens) == 1 else ""
+                if token and len(token) <= 128 and re.fullmatch(r"[A-Za-z0-9_-]+", token):
+                    self._send_password_reset_prompt(token)
+                else:
+                    self._send_password_reset_result(False)
+                return
             if path == "/api/health":
                 self._send_json(HTTPStatus.OK, {"ok": True})
                 return
@@ -614,6 +716,41 @@ class SiteHandler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         try:
             self._check_origin()
+            if path == "/api/auth/reset-password":
+                try:
+                    length = int(self.headers.get("Content-Length", "0"))
+                    if not 0 < length <= 2048:
+                        raise ValueError("invalid reset form")
+                    form = parse_qs(
+                        self.rfile.read(length).decode("ascii"),
+                        strict_parsing=True,
+                    )
+                except (UnicodeDecodeError, ValueError):
+                    form = {}
+                tokens = form.get("token", [])
+                passwords = form.get("password", [])
+                confirmations = form.get("confirm", [])
+                token = tokens[0] if len(tokens) == 1 else ""
+                password = passwords[0] if len(passwords) == 1 else ""
+                confirmation = confirmations[0] if len(confirmations) == 1 else ""
+                valid_token = bool(
+                    token
+                    and len(token) <= 128
+                    and re.fullmatch(r"[A-Za-z0-9_-]+", token)
+                )
+                if (
+                    not valid_token
+                    or not 10 <= len(password) <= 256
+                    or password != confirmation
+                ):
+                    self._send_password_reset_result(False)
+                    return
+                reset = DATABASE.complete_password_reset(
+                    _hash_verification_token(token),
+                    _hash_password(password),
+                )
+                self._send_password_reset_result(reset)
+                return
             if path == "/api/auth/verify":
                 try:
                     length = int(self.headers.get("Content-Length", "0"))
@@ -662,6 +799,26 @@ class SiteHandler(BaseHTTPRequestHandler):
                     HTTPStatus.ACCEPTED,
                     {"verification_required": True},
                 )
+                return
+            if path == "/api/auth/request-password-reset":
+                body = self._read_json()
+                email = body.get("email")
+                if not isinstance(email, str) or not re.fullmatch(
+                    r"[^\s@]+@[^\s@]+\.[^\s@]+", email.strip()
+                ):
+                    raise ValueError("invalid-email")
+                smtp_config = _smtp_settings()
+                token = secrets.token_urlsafe(32)
+                user = DATABASE.refresh_password_reset(
+                    email,
+                    _hash_verification_token(token),
+                    int(time.time()) + EMAIL_VERIFICATION_SECONDS,
+                )
+                if user is not None:
+                    _send_password_reset_email(
+                        user["email"], user["username"], token, smtp_config
+                    )
+                self._send_json(HTTPStatus.ACCEPTED, {"ok": True})
                 return
             if path == "/api/auth/resend-verification":
                 body = self._read_json()

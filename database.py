@@ -6,7 +6,8 @@ import unicodedata
 from typing import Any, Iterator
 
 
-_SCHEMA_VERSION = 6
+_SCHEMA_VERSION = 7
+_V6_SCHEMA_VERSION = 6
 _V5_SCHEMA_VERSION = 5
 _PREVIOUS_SCHEMA_VERSION = 3
 _ALLOWED_CATEGORIES = frozenset({"models", "games", "artIdeas"})
@@ -69,6 +70,15 @@ CREATE TABLE IF NOT EXISTS email_verifications (
 );
 """
 
+_PASSWORD_RESETS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS password_resets (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE CHECK (length(token_hash) = 64),
+    expires_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL
+);
+"""
+
 
 class Database:
     """SQLite storage for users, categorized projects, and project comments."""
@@ -102,26 +112,34 @@ class Database:
         }
         if version == _SCHEMA_VERSION:
             return
+        if version == _V6_SCHEMA_VERSION:
+            self._migrate_v7_schema(connection)
+            return
         if version == _V5_SCHEMA_VERSION:
             self._migrate_v6_schema(connection)
+            self._migrate_v7_schema(connection)
             return
         if version == 4:
             self._migrate_v5_schema(connection)
             self._migrate_v6_schema(connection)
+            self._migrate_v7_schema(connection)
             return
         if version == 3:
             self._migrate_v3_schema(connection)
             self._migrate_v6_schema(connection)
+            self._migrate_v7_schema(connection)
             return
         if version == 2:
             self._migrate_v2_schema(connection)
             self._migrate_v3_schema(connection)
             self._migrate_v6_schema(connection)
+            self._migrate_v7_schema(connection)
             return
         if version == 0 and not ({"users", "projects"} & tables):
             connection.executescript(_USERS_SCHEMA + _PROJECTS_SCHEMA + _COMMENTS_SCHEMA)
             self._create_v4_tables(connection)
             self._create_v6_tables(connection)
+            self._create_v7_tables(connection)
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS idx_projects_user_updated "
                 "ON projects(user_id, updated_at DESC)"
@@ -141,6 +159,7 @@ class Database:
         self._migrate_legacy_schema(connection)
         self._migrate_v3_schema(connection)
         self._migrate_v6_schema(connection)
+        self._migrate_v7_schema(connection)
 
     @staticmethod
     def _create_v4_tables(connection: sqlite3.Connection) -> None:
@@ -202,6 +221,30 @@ class Database:
             "CREATE INDEX IF NOT EXISTS idx_email_verifications_expiry "
             "ON email_verifications(expires_at)"
         )
+
+    @staticmethod
+    def _create_v7_tables(connection: sqlite3.Connection) -> None:
+        connection.execute(_PASSWORD_RESETS_SCHEMA)
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_password_resets_expiry "
+            "ON password_resets(expires_at)"
+        )
+
+    def _migrate_v7_schema(self, connection: sqlite3.Connection) -> None:
+        backup_path = self.path.with_name(
+            f"{self.path.name}.pre-v7-{time.time_ns()}.bak"
+        )
+        with closing(sqlite3.connect(backup_path)) as backup:
+            connection.backup(backup)
+
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            self._create_v7_tables(connection)
+            connection.execute(f"PRAGMA user_version={_SCHEMA_VERSION}")
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
 
     def _migrate_v3_schema(self, connection: sqlite3.Connection) -> None:
         backup_path = self.path.with_name(
@@ -507,6 +550,33 @@ class Database:
             )
             return int(cursor.lastrowid)
 
+    def create_imported_user(
+        self,
+        username: str,
+        email: str,
+        password_hash: str,
+        profile_photo: str | None = None,
+    ) -> int:
+        username = self._validate_text(username, "username", 30)
+        email = self._validate_text(email, "email", 254).lower()
+        password_hash = self._validate_text(password_hash, "password_hash", 1024)
+        if len(email) < 3:
+            raise ValueError("email is too short")
+        if profile_photo is not None and (
+            not isinstance(profile_photo, str) or len(profile_photo) > 60000
+        ):
+            raise ValueError("profile photo is too large")
+
+        with self._connect() as connection:
+            cursor = connection.execute(
+                """
+                INSERT INTO users (username, email, password_hash, profile_photo, is_active)
+                VALUES (?, ?, ?, ?, 0)
+                """,
+                (username, email, password_hash, profile_photo),
+            )
+            return int(cursor.lastrowid)
+
     @staticmethod
     def _validate_token_hash(token_hash: str) -> str:
         if not isinstance(token_hash, str) or len(token_hash) != 64:
@@ -640,6 +710,93 @@ class Database:
             cursor = connection.execute(
                 "UPDATE users SET is_active = 1 WHERE id = ? AND is_active = 0",
                 (verification["user_id"],),
+            )
+            return cursor.rowcount == 1
+
+    def refresh_password_reset(
+        self,
+        email: str,
+        token_hash: str,
+        expires_at: int,
+        now: int | None = None,
+    ) -> dict[str, Any] | None:
+        if not isinstance(email, str):
+            raise ValueError("email must be text")
+        email = email.strip().lower()
+        token_hash = self._validate_token_hash(token_hash)
+        if isinstance(expires_at, bool) or not isinstance(expires_at, int):
+            raise ValueError("invalid reset expiry")
+        created_at = int(time.time()) if now is None else now
+        if isinstance(created_at, bool) or not isinstance(created_at, int):
+            raise ValueError("invalid reset time")
+        if expires_at <= created_at:
+            raise ValueError("reset expiry must be in the future")
+
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            user = connection.execute(
+                "SELECT id, username, email FROM users WHERE email = ?",
+                (email,),
+            ).fetchone()
+            if user is None:
+                return None
+            previous = connection.execute(
+                "SELECT created_at FROM password_resets WHERE user_id = ?",
+                (user["id"],),
+            ).fetchone()
+            if previous is not None and created_at - previous["created_at"] < 60:
+                return None
+            connection.execute(
+                """
+                INSERT INTO password_resets
+                    (user_id, token_hash, expires_at, created_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(user_id) DO UPDATE SET
+                    token_hash = excluded.token_hash,
+                    expires_at = excluded.expires_at,
+                    created_at = excluded.created_at
+                """,
+                (user["id"], token_hash, expires_at, created_at),
+            )
+            return dict(user)
+
+    def complete_password_reset(
+        self,
+        token_hash: str,
+        password_hash: str,
+        now: int | None = None,
+    ) -> bool:
+        token_hash = self._validate_token_hash(token_hash)
+        password_hash = self._validate_text(password_hash, "password_hash", 1024)
+        current_time = int(time.time()) if now is None else now
+        if isinstance(current_time, bool) or not isinstance(current_time, int):
+            raise ValueError("invalid reset time")
+
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            reset = connection.execute(
+                """
+                SELECT user_id, expires_at
+                FROM password_resets
+                WHERE token_hash = ?
+                """,
+                (token_hash,),
+            ).fetchone()
+            if reset is None:
+                return False
+            connection.execute(
+                "DELETE FROM password_resets WHERE user_id = ?",
+                (reset["user_id"],),
+            )
+            if reset["expires_at"] <= current_time:
+                return False
+            cursor = connection.execute(
+                """
+                UPDATE users
+                SET password_hash = ?, is_active = 1
+                WHERE id = ?
+                """,
+                (password_hash, reset["user_id"]),
             )
             return cursor.rowcount == 1
 
