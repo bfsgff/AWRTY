@@ -8016,7 +8016,7 @@ const TORYAK_ASSET_GLB_WATCH='';
   const PH_MODELS='ما الشيء الذي تريد البحث عنه؟ مثل: نماذج ثلاثية الأبعاد أو ساعة أو بطة...';
   const PH_ART='ابحث عن فكرة فنية...';
   const searchWrapper=searchInput.parentElement,searchHomeParent=searchWrapper.parentElement,searchHomeNext=searchWrapper.nextSibling;
-  let artSearchTerm='',artOwnerFilter=null,artCardUrls=[],artDetailUrls=[],artPreviewUrls=[],selectedArtFiles=[],editingArtIdea=null,artEditorReturnToWorks=false,artIdeaCache=null,artIdeaLoadPromise=null,artSuggestionCache=null,artSuggestionLoadPromise=null,artSuggestionCloudPromise=null,artSuggestionCloudLoaded=false,artRenderSequence=0,visibleArtIdeas=[],artFeedObserver=null,activeArtFeedItem=null,activeArtCommentIdea=null,activeArtCommentTarget=null;
+  let artSearchTerm='',artOwnerFilter=null,artCardUrls=[],artDetailUrls=[],artPreviewUrls=[],selectedArtFiles=[],editingArtIdea=null,artEditorReturnToWorks=false,artIdeaCache=null,artIdeaLoadPromise=null,artSuggestionCache=null,artSuggestionLoadPromise=null,artSuggestionCloudPromise=null,artSuggestionCloudLoaded=false,artRenderSequence=0,visibleArtIdeas=[],artFeedObserver=null,artCardImageObserver=null,activeArtFeedItem=null,activeArtCommentIdea=null,activeArtCommentTarget=null;
 
   /* ---------- الخط الأبيض: يدور حول الشريط بنفس دورة القمر (زاوية التدرج تدور، لا العنصر) ---------- */
   function playSearchArc(){
@@ -8446,16 +8446,56 @@ const TORYAK_ASSET_GLB_WATCH='';
     catch(e){console.warn('TORYAK games storage:',e);}
   }
 
+  function loadArtCardImage(img,rec,index,meta){
+    if(img._artImagePromise) return img._artImagePromise;
+    img._artImagePromise=(async()=>{
+      try{
+        if(!window.tgCloud||typeof window.tgCloud.getBlob!=='function') throw new Error('no-cloud');
+        const blob=await window.tgCloud.getBlob(meta);
+        if(!img.isConnected) return;
+        const url=URL.createObjectURL(blob);artCardUrls.push(url);img.src=url;
+        if(Array.isArray(rec.images)&&rec.images[index]===meta){
+          rec.images[index]=blob;
+          try{await saveArtIdea(rec);}catch(error){console.warn('Art Lab image cache update failed:',error);}
+        }
+      }catch(error){
+        img.title='تعذر تحميل الصورة؛ اضغط لفتح المنشور والمحاولة مجددًا.';
+        console.warn('Art Lab card image failed:',error);
+      }finally{img._artImagePromise=null;}
+    })();
+    return img._artImagePromise;
+  }
+  function observeArtCardImage(img,rec,index,meta){
+    img._artImageEntry={rec,index,meta};
+    if(!('IntersectionObserver' in window)){
+      loadArtCardImage(img,rec,index,meta);
+      return;
+    }
+    if(!artCardImageObserver){
+      artCardImageObserver=new IntersectionObserver(entries=>{
+        entries.forEach(entry=>{
+          if(!entry.isIntersecting)return;
+          const image=entry.target,source=image._artImageEntry;
+          artCardImageObserver.unobserve(image);
+          if(source)loadArtCardImage(image,source.rec,source.index,source.meta);
+        });
+      },{rootMargin:'200px'});
+    }
+    artCardImageObserver.observe(img);
+  }
   function addArtIdeaCard(rec,prepend=false){
     const card=document.createElement('article');card.className='toryak-art-card';
     card.dataset.artIdeaId=rec.id;
     if(rec.sample) card.classList.add('toryak-art-sample');
     const media=document.createElement('div');media.className='toryak-art-card-media';
     (Array.isArray(rec.images)?rec.images:[]).forEach((blob,index)=>{
-      if(!(blob instanceof Blob)&&typeof blob!=='string') return;
-      const url=blob instanceof Blob?URL.createObjectURL(blob):blob,img=document.createElement('img');
+      const isMeta=blob&&typeof blob==='object'&&!(blob instanceof Blob);
+      if(!(blob instanceof Blob)&&typeof blob!=='string'&&!isMeta) return;
+      const url=blob instanceof Blob?URL.createObjectURL(blob):(typeof blob==='string'?blob:''),img=document.createElement('img');
       if(blob instanceof Blob) artCardUrls.push(url);
-      img.src=url;img.alt=(rec.title||'فكرة فنية')+' - صورة '+(index+1);img.loading='lazy';img.decoding='async';media.appendChild(img);
+      if(url)img.src=url;
+      img.alt=(rec.title||'فكرة فنية')+' - صورة '+(index+1);img.loading='lazy';img.decoding='async';media.appendChild(img);
+      if(isMeta)observeArtCardImage(img,rec,index,blob);
       img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','عرض صور '+(rec.title||'الفكرة'));
       img.addEventListener('click',()=>openArtDetail(rec,index));
       img.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openArtDetail(rec,index);}});
@@ -8861,7 +8901,6 @@ const TORYAK_ASSET_GLB_WATCH='';
     const remote=await window.tgCloud.listArtIdeas();
     if(!Array.isArray(remote)) return local;
     const syncErrors=[];
-    const remoteIds=new Set(remote.map(r=>r.id));
     const localById=new Map(local.map(r=>[r.id,r]));
     for(const data of remote){
       const old=localById.get(data.id);
@@ -8874,14 +8913,14 @@ const TORYAK_ASSET_GLB_WATCH='';
         continue;
       }
       try{
-        const images=await Promise.all((data.images||[]).map(meta=>window.tgCloud.getBlob(meta)));
-        const rec={...data,images,cloudSynced:true};
-        await saveArtIdea(rec);localById.set(rec.id,rec);
-      }catch(error){console.warn('Art Lab image download failed:',error);syncErrors.push(error);}
+        const rec={...data,images:Array.isArray(data.images)?data.images:[],cloudSynced:true};
+        localById.set(rec.id,rec);
+        await saveArtIdea(rec);
+      }catch(error){console.warn('Art Lab idea cache update failed:',error);syncErrors.push(error);}
     }
     if(syncErrors.length){
       const status=$('toryakArtStatus');
-      status.textContent='تعذر مزامنة بعض الأفكار أو صورها. تحقق من الاتصال وحاول مجددًا.';
+      status.textContent='تعذر تحديث النسخة المحلية لبعض الأفكار؛ ما زالت المنشورات المشتركة متاحة.';
       status.classList.add('active');
     }
     return Array.from(localById.values());
@@ -8903,10 +8942,12 @@ const TORYAK_ASSET_GLB_WATCH='';
   };
   async function renderArtIdeas(query){
     const renderSequence=++artRenderSequence;
+    if(artCardImageObserver){artCardImageObserver.disconnect();artCardImageObserver=null;}
     artCardUrls.forEach(url=>URL.revokeObjectURL(url));artCardUrls=[];artGrid.replaceChildren();
     const status=$('toryakArtStatus'),q=normalize(query);
     const draw=records=>{
       if(renderSequence!==artRenderSequence) return;
+      if(artCardImageObserver){artCardImageObserver.disconnect();artCardImageObserver=null;}
       artCardUrls.forEach(url=>URL.revokeObjectURL(url));artCardUrls=[];artGrid.replaceChildren();
       records=records.concat(SAMPLE_ART_IDEAS).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
       if(artOwnerFilter) records=records.filter(rec=>!rec.sample&&rec.owner===artOwnerFilter);
@@ -8939,16 +8980,8 @@ const TORYAK_ASSET_GLB_WATCH='';
         const matches=Array.from(recordsById.values()).filter(rec=>
           normalize((rec.title||'')+' '+(rec.description||'')+' '+((rec.imageNames||[]).join(' '))).includes(q)
         );
-        for(const data of matches){
-          const current=recordsById.get(data.id);
-          if(Array.isArray(current.images)&&current.images.length&&current.images.every(image=>image instanceof Blob||typeof image==='string')) continue;
-          const images=await Promise.all((data.images||[]).map(meta=>window.tgCloud.getBlob(meta)));
-          const record={...data,images,cloudSynced:true};
-          await saveArtIdea(record);
-          recordsById.set(record.id,record);
-        }
         if(renderSequence===artRenderSequence){
-          draw(Array.from(recordsById.values()));
+          draw(matches);
           if(status.textContent==='جارٍ تحميل المنشورات...'){status.textContent='';status.classList.remove('active');}
         }
         return;
