@@ -2,7 +2,8 @@
 
 يخدم `server.py` صفحة `index.html` وواجهة `/api` من المصدر نفسه، ويحفظ الحسابات
 والمشاريع العامة والتعليقات والتقييمات وملفات المشاريع في SQLite. لا يتصل
-المتصفح بقاعدة البيانات مباشرةً ولا يستخدم Firebase.
+المتصفح بقاعدة البيانات مباشرةً. تستخدم صفحة `auth-action.html` Firebase Auth
+فقط لمعالجة روابط إعادة تعيين كلمات المرور القديمة عند تهيئة رابط الإجراء المخصص.
 
 ## تشغيل محلي
 
@@ -76,6 +77,20 @@ python scripts/import_firebase_users.py "C:\private\firebase-users.json"
 يستخدم البرنامج `TG_DATABASE_PATH` أو `RAILWAY_VOLUME_MOUNT_PATH` عند ضبطهما، وإلا
 يستخدم `site_private.db` بجانب المشروع. يتخطى السجلات المعطلة والبريد غير الصالح
 والحسابات التي لها بريد موجود مسبقًا.
+
+### صفحة روابط إعادة تعيين Firebase القديمة
+
+يعرض `auth-action.html` صفحة مخصصة لروابط Firebase التي يكون فيها `mode=resetPassword`.
+تتحقق الصفحة من `oobCode` وتحدّث كلمة مرور Firebase Auth؛ لا تغيّر كلمة مرور SQLite
+ولا تجعل الحساب المستورد صالحًا لتسجيل الدخول إلى SQLite. لا يمكن تغيير صفحة
+`firebaseapp.com/__/auth/action` الافتراضية بتعديل CSS في هذا المستودع.
+
+لتفعيل الصفحة بعد نشرها على GitHub Pages، افتح Firebase Console ثم
+Authentication > Templates > Password reset، وغيّر عنوان الإجراء المخصص إلى:
+`https://bfsgff.github.io/AWRTY/auth-action.html`. أضف `bfsgff.github.io` إلى
+النطاقات المصرح بها في إعدادات Firebase Authentication إذا طلب Firebase ذلك.
+رابط الإجراء الفعلي يجب أن يتضمن `mode=resetPassword` و`oobCode` و`apiKey`؛ لا
+تشارك الرابط الحقيقي لأن `oobCode` رمز سري مؤقت.
 
 ## الإعدادات
 
