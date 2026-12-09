@@ -10,5 +10,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY database.py server.py index.html ./
 COPY models/ ./models/
+COPY scripts/ ./scripts/
 
 CMD ["python", "server.py"]
