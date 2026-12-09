@@ -1,0 +1,5 @@
+__pycache__/
+site_private.db*
+site_private.session-key
+site.db*
+*.bak
