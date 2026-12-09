@@ -7,7 +7,8 @@ import unicodedata
 from typing import Any, Iterator
 
 
-_SCHEMA_VERSION = 8
+_SCHEMA_VERSION = 9
+_V8_SCHEMA_VERSION = 8
 _V7_SCHEMA_VERSION = 7
 _V6_SCHEMA_VERSION = 6
 _V5_SCHEMA_VERSION = 5
@@ -115,29 +116,37 @@ class Database:
         }
         if version == _SCHEMA_VERSION:
             return
+        if version == _V8_SCHEMA_VERSION:
+            self._migrate_v9_schema(connection)
+            return
         if version == _V7_SCHEMA_VERSION:
             self._migrate_v8_schema(connection)
+            self._migrate_v9_schema(connection)
             return
         if version == _V6_SCHEMA_VERSION:
             self._migrate_v7_schema(connection)
             self._migrate_v8_schema(connection)
+            self._migrate_v9_schema(connection)
             return
         if version == _V5_SCHEMA_VERSION:
             self._migrate_v6_schema(connection)
             self._migrate_v7_schema(connection)
             self._migrate_v8_schema(connection)
+            self._migrate_v9_schema(connection)
             return
         if version == 4:
             self._migrate_v5_schema(connection)
             self._migrate_v6_schema(connection)
             self._migrate_v7_schema(connection)
             self._migrate_v8_schema(connection)
+            self._migrate_v9_schema(connection)
             return
         if version == 3:
             self._migrate_v3_schema(connection)
             self._migrate_v6_schema(connection)
             self._migrate_v7_schema(connection)
             self._migrate_v8_schema(connection)
+            self._migrate_v9_schema(connection)
             return
         if version == 2:
             self._migrate_v2_schema(connection)
@@ -145,6 +154,7 @@ class Database:
             self._migrate_v6_schema(connection)
             self._migrate_v7_schema(connection)
             self._migrate_v8_schema(connection)
+            self._migrate_v9_schema(connection)
             return
         if version == 0 and not ({"users", "projects"} & tables):
             connection.executescript(_USERS_SCHEMA + _PROJECTS_SCHEMA + _COMMENTS_SCHEMA)
@@ -163,6 +173,16 @@ class Database:
                 "CREATE INDEX IF NOT EXISTS idx_comments_project_created "
                 "ON comments(project_id, created_at DESC)"
             )
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS firebase_identities (
+                    firebase_uid TEXT PRIMARY KEY
+                        CHECK (length(trim(firebase_uid)) BETWEEN 1 AND 128),
+                    user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+                """
+            )
             connection.execute(f"PRAGMA user_version={_SCHEMA_VERSION}")
             return
         if version != 0 or not {"users", "projects"}.issubset(tables):
@@ -171,6 +191,8 @@ class Database:
         self._migrate_v3_schema(connection)
         self._migrate_v6_schema(connection)
         self._migrate_v7_schema(connection)
+        self._migrate_v8_schema(connection)
+        self._migrate_v9_schema(connection)
 
     @staticmethod
     def _create_v4_tables(connection: sqlite3.Connection) -> None:
@@ -274,6 +296,31 @@ class Database:
                     "ALTER TABLE password_resets ADD COLUMN attempts INTEGER "
                     "NOT NULL DEFAULT 0 CHECK (attempts BETWEEN 0 AND 5)"
                 )
+            connection.execute(f"PRAGMA user_version={_V8_SCHEMA_VERSION}")
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+
+    def _migrate_v9_schema(self, connection: sqlite3.Connection) -> None:
+        backup_path = self.path.with_name(
+            f"{self.path.name}.pre-v9-{time.time_ns()}.bak"
+        )
+        with closing(sqlite3.connect(backup_path)) as backup:
+            connection.backup(backup)
+
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS firebase_identities (
+                    firebase_uid TEXT PRIMARY KEY
+                        CHECK (length(trim(firebase_uid)) BETWEEN 1 AND 128),
+                    user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+                """
+            )
             connection.execute(f"PRAGMA user_version={_SCHEMA_VERSION}")
             connection.commit()
         except Exception:
@@ -584,13 +631,15 @@ class Database:
             )
             return int(cursor.lastrowid)
 
-    def get_or_create_google_user(
+    def get_or_create_firebase_user(
         self,
+        firebase_uid: str,
         username: str,
         email: str,
         password_hash: str,
         profile_photo: str | None,
     ) -> dict[str, Any]:
+        firebase_uid = self._validate_text(firebase_uid, "firebase_uid", 128)
         username = self._validate_text(username, "username", 30)
         email = self._validate_text(email, "email", 254).lower()
         password_hash = self._validate_text(password_hash, "password_hash", 1024)
@@ -601,31 +650,51 @@ class Database:
 
         with self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
-            user = connection.execute(
-                "SELECT id, username, email FROM users WHERE email = ?",
-                (email,),
+            identity = connection.execute(
+                "SELECT user_id FROM firebase_identities WHERE firebase_uid = ?",
+                (firebase_uid,),
             ).fetchone()
-            if user is not None:
+            if identity is not None:
+                user_id = identity["user_id"]
                 connection.execute(
                     """
                     UPDATE users
-                    SET is_active = 1,
+                    SET email = ?, is_active = 1,
                         profile_photo = COALESCE(?, profile_photo)
                     WHERE id = ?
                     """,
-                    (profile_photo, user["id"]),
+                    (email, profile_photo, user_id),
                 )
-                user_id = user["id"]
             else:
-                cursor = connection.execute(
-                    """
-                    INSERT INTO users
-                        (username, email, password_hash, profile_photo, is_active)
-                    VALUES (?, ?, ?, ?, 1)
-                    """,
-                    (username, email, password_hash, profile_photo),
+                existing_user = connection.execute(
+                    "SELECT id FROM users WHERE email = ?", (email,)
+                ).fetchone()
+                if existing_user is None:
+                    cursor = connection.execute(
+                        """
+                        INSERT INTO users
+                            (username, email, password_hash, profile_photo, is_active)
+                        VALUES (?, ?, ?, ?, 1)
+                        """,
+                        (username, email, password_hash, profile_photo),
+                    )
+                    user_id = cursor.lastrowid
+                else:
+                    user_id = existing_user["id"]
+                    connection.execute(
+                        """
+                        UPDATE users
+                        SET is_active = 1,
+                            profile_photo = COALESCE(?, profile_photo)
+                        WHERE id = ?
+                        """,
+                        (profile_photo, user_id),
+                    )
+                connection.execute(
+                    "INSERT INTO firebase_identities (firebase_uid, user_id) VALUES (?, ?)",
+                    (firebase_uid, user_id),
                 )
-                user_id = cursor.lastrowid
+
             return dict(
                 connection.execute(
                     """

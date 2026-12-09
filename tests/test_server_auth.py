@@ -72,9 +72,16 @@ class ServerAuthTests(unittest.TestCase):
             message.get_content(),
         )
 
-    def request(self, method: str, path: str, body: bytes = b"", content_type: str = ""):
+    def request(
+        self,
+        method: str,
+        path: str,
+        body: bytes = b"",
+        content_type: str = "",
+        request_headers=None,
+    ):
         connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
-        headers = {}
+        headers = dict(request_headers or {})
         if content_type:
             headers["Content-Type"] = content_type
         connection.request(method, path, body=body, headers=headers)
@@ -84,88 +91,109 @@ class ServerAuthTests(unittest.TestCase):
         connection.close()
         return response.status, response_headers, result
 
-    def test_google_auth_config_returns_public_client_id(self) -> None:
-        with patch.dict(server.os.environ, {"TG_GOOGLE_CLIENT_ID": "public-client-id"}):
-            status, _, body = self.request("GET", "/api/auth/config")
+    def test_local_live_server_origins_are_allowed_for_cors(self) -> None:
+        for origin in ("http://localhost:5500", "http://127.0.0.1:5500"):
+            with self.subTest(origin=origin):
+                status, headers, _ = self.request(
+                    "OPTIONS",
+                    "/api/auth/config",
+                    request_headers={"Origin": origin},
+                )
+
+                self.assertEqual(status, 204)
+                self.assertEqual(headers["Access-Control-Allow-Origin"], origin)
+                self.assertEqual(headers["Access-Control-Allow-Credentials"], "true")
+
+        status, _, body = self.request(
+            "OPTIONS",
+            "/api/auth/config",
+            request_headers={"Origin": "http://localhost:5501"},
+        )
+        self.assertEqual(status, 403)
+        self.assertEqual(json.loads(body)["error"], "origin-rejected")
+
+    def test_auth_config_returns_firebase_project_id(self) -> None:
+        status, _, body = self.request("GET", "/api/auth/config")
 
         self.assertEqual(status, 200)
-        self.assertEqual(json.loads(body), {"googleClientId": "public-client-id"})
+        self.assertEqual(
+            json.loads(body), {"firebaseProjectId": server.FIREBASE_PROJECT_ID}
+        )
 
-    def test_google_token_verification_checks_verified_email_and_client_audience(self) -> None:
+    def test_firebase_token_verification_requires_verified_email_and_project_audience(self) -> None:
         identity = {
-            "email": "google@example.com",
+            "email": "firebase@example.com",
             "email_verified": True,
-            "sub": "google-subject",
+            "sub": "firebase-user-id",
         }
         with patch.object(
-            server.google_id_token, "verify_oauth2_token", return_value=identity
+            server.google_id_token, "verify_firebase_token", return_value=identity
         ) as verify:
             self.assertEqual(
-                server._verify_google_id_token("signed-token", "client-id"), identity
+                server._verify_firebase_id_token("firebase-token", "firebase-project"),
+                identity,
             )
-        self.assertEqual(verify.call_args.args[0], "signed-token")
-        self.assertEqual(verify.call_args.args[2], "client-id")
+        self.assertEqual(verify.call_args.args[0], "firebase-token")
+        self.assertEqual(verify.call_args.args[2], "firebase-project")
 
         identity["email_verified"] = False
         with patch.object(
-            server.google_id_token, "verify_oauth2_token", return_value=identity
+            server.google_id_token, "verify_firebase_token", return_value=identity
         ):
             self.assertIsNone(
-                server._verify_google_id_token("signed-token", "client-id")
+                server._verify_firebase_id_token("firebase-token", "firebase-project")
             )
 
-    def test_google_login_verifies_account_and_creates_sqlite_session(self) -> None:
+    def test_firebase_login_links_verified_user_and_creates_sqlite_session(self) -> None:
         identity = {
-            "email": "google@example.com",
+            "email": "firebase@example.com",
             "email_verified": True,
-            "sub": "google-subject",
-            "name": "Google User",
-            "picture": "https://example.com/google-user.png",
+            "sub": "firebase-user-id",
+            "name": "Firebase User",
+            "picture": "https://example.com/firebase-user.png",
         }
-        with (
-            patch.dict(server.os.environ, {"TG_GOOGLE_CLIENT_ID": "public-client-id"}),
-            patch.object(server, "_verify_google_id_token", return_value=identity) as verify,
-        ):
+        with patch.object(
+            server, "_verify_firebase_id_token", return_value=identity
+        ) as verify:
             status, headers, body = self.request(
                 "POST",
-                "/api/auth/google",
-                json.dumps({"credential": "google-id-token"}).encode(),
+                "/api/auth/firebase",
+                json.dumps({"credential": "firebase-id-token"}).encode(),
                 "application/json",
             )
 
         self.assertEqual(status, 200)
-        verify.assert_called_once_with("google-id-token", "public-client-id")
+        verify.assert_called_once_with(
+            "firebase-id-token", server.FIREBASE_PROJECT_ID
+        )
         self.assertIn("tg_session=", headers["Set-Cookie"])
         user = json.loads(body)
-        self.assertEqual(user["email"], "google@example.com")
-        saved = server.DATABASE.get_user_by_email("google@example.com")
+        self.assertEqual(user["email"], "firebase@example.com")
+        saved = server.DATABASE.get_user_by_email("firebase@example.com")
         self.assertEqual(saved["id"], user["id"])
         self.assertEqual(saved["is_active"], 1)
         self.assertEqual(saved["profile_photo"], identity["picture"])
 
-    def test_google_login_rejects_unverified_credentials_and_missing_config(self) -> None:
-        with (
-            patch.dict(server.os.environ, {"TG_GOOGLE_CLIENT_ID": "public-client-id"}),
-            patch.object(server, "_verify_google_id_token", return_value=None),
-        ):
+    def test_firebase_login_rejects_invalid_tokens_and_missing_project_config(self) -> None:
+        with patch.object(server, "_verify_firebase_id_token", return_value=None):
             status, _, body = self.request(
                 "POST",
-                "/api/auth/google",
+                "/api/auth/firebase",
                 json.dumps({"credential": "invalid-token"}).encode(),
                 "application/json",
             )
         self.assertEqual(status, 401)
-        self.assertEqual(json.loads(body)["error"], "invalid-google-credential")
+        self.assertEqual(json.loads(body)["error"], "invalid-firebase-credential")
 
-        with patch.dict(server.os.environ, {"TG_GOOGLE_CLIENT_ID": ""}):
+        with patch.object(server, "FIREBASE_PROJECT_ID", ""):
             status, _, body = self.request(
                 "POST",
-                "/api/auth/google",
-                json.dumps({"credential": "google-id-token"}).encode(),
+                "/api/auth/firebase",
+                json.dumps({"credential": "firebase-token"}).encode(),
                 "application/json",
             )
         self.assertEqual(status, 503)
-        self.assertEqual(json.loads(body)["error"], "google-auth-not-configured")
+        self.assertEqual(json.loads(body)["error"], "firebase-auth-not-configured")
 
     def test_registration_requires_email_confirmation_before_login(self) -> None:
         sent = []
