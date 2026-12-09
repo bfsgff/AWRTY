@@ -14,7 +14,10 @@ import sqlite3
 import smtplib
 import ssl
 import time
+import urllib.error
+import urllib.request
 from email.message import EmailMessage
+from email.utils import parseaddr
 from http import HTTPStatus
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -109,6 +112,12 @@ class EmailDeliveryError(Exception):
 def _smtp_settings() -> tuple[str, int, str, str | None, str | None, str]:
     host = os.environ.get("TG_SMTP_HOST", "").strip()
     sender = os.environ.get("TG_SMTP_FROM", "").strip()
+    brevo_key = os.environ.get("TG_BREVO_API_KEY", "").strip()
+    if brevo_key:
+        # HTTPS email API: works on Railway plans where SMTP is disabled.
+        if not sender or not parseaddr(sender)[1]:
+            raise EmailDeliveryError("email-service-not-configured")
+        return "api.brevo.com", 443, sender, None, brevo_key, "https"
     username = os.environ.get("TG_SMTP_USERNAME")
     password = os.environ.get("TG_SMTP_PASSWORD")
     security = os.environ.get("TG_SMTP_SECURITY", "starttls").strip().lower()
@@ -130,12 +139,44 @@ def _smtp_settings() -> tuple[str, int, str, str | None, str | None, str]:
     return host, port, sender, username, password, security
 
 
+def _send_email_via_brevo(message: EmailMessage, sender: str, api_key: str) -> None:
+    name, address = parseaddr(sender)
+    payload = {
+        "sender": {"email": address, **({"name": name} if name else {})},
+        "to": [{"email": parseaddr(str(message["To"]))[1]}],
+        "subject": str(message["Subject"]),
+        "textContent": message.get_content(),
+    }
+    request = urllib.request.Request(
+        "https://api.brevo.com/v3/smtp/email",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "api-key": api_key,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            response.read()
+    except urllib.error.HTTPError as error:
+        logging.warning("Email delivery failed: Brevo HTTP %s", error.code)
+        raise EmailDeliveryError("email-delivery-failed") from error
+    except (OSError, ValueError) as error:
+        logging.warning("Email delivery failed: %s", type(error).__name__)
+        raise EmailDeliveryError("email-delivery-failed") from error
+
+
 def _send_email_message(
     message: EmailMessage,
     settings: tuple[str, int, str, str | None, str | None, str],
 ) -> None:
     host, port, sender, username_smtp, password_smtp, security = settings
     message["From"] = sender
+    if security == "https":
+        _send_email_via_brevo(message, sender, password_smtp or "")
+        return
     try:
         if security == "ssl":
             smtp = smtplib.SMTP_SSL(
