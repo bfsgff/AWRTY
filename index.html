@@ -1982,6 +1982,7 @@ a{color:#fff;cursor:pointer}
 .switch .switch-separator{padding:0 6px;opacity:.65}
 .google-signin{display:flex;justify-content:center;min-height:40px;margin-top:10px}
 .google-separator{margin-top:8px;font-size:13px;opacity:.7}
+.google-config-notice{margin:8px 0 0;color:#fca5a5;font-size:13px;line-height:1.6}
 .msg{min-height:22px;margin-bottom:10px;font-size:14px;color:#fca5a5}
 .msg.ok{color:#86efac}
 .hidden{display:none}
@@ -2008,6 +2009,7 @@ a{color:#fff;cursor:pointer}
       <button class="anim" id="submitBtn" style="--d:.55s">دخول</button>
       <div class="google-separator hidden" id="googleSignInSeparator">أو</div>
       <div class="google-signin hidden" id="googleSignIn" aria-label="تسجيل الدخول باستخدام Google"></div>
+      <p class="google-config-notice hidden" id="googleConfigNotice" role="status" aria-live="polite"></p>
       <button class="anim hidden" id="resendVerificationBtn" type="button" style="--d:.62s">إعادة إرسال رسالة التحقق</button>
       <p class="switch anim" id="switchText" style="--d:.7s">ما عندك حساب؟ <a id="switchLink">إنشاء حساب</a></p>
     </div>
@@ -8307,6 +8309,7 @@ const TORYAK_ASSET_GLB_WATCH='';
   const saveArtIdea=r=>dbTx('artIdeas','readwrite',s=>s.put(r));
   const getAllArtIdeas=()=>dbTx('artIdeas','readonly',s=>s.getAll()).then(r=>r||[]);
   window.tgGetArtIdeas=getAllArtIdeas;
+  window.tgSaveArtIdea=saveArtIdea;
   const saveComment=async c=>{
     if(!window.tgCloud||!(await window.tgCloud.ok()))throw new Error('no-cloud');
     await window.tgCloud.putComment(c);
@@ -8440,11 +8443,7 @@ const TORYAK_ASSET_GLB_WATCH='';
     const info=document.createElement('div');info.className='toryak-game-card-info';
     const h=document.createElement('h2');h.textContent=rec.name;
     const p=document.createElement('p');p.textContent=rec.description||'لعبة';
-    if(!rec.cloudSynced){
-      const badge=document.createElement('span');badge.className='toryak-local-only-badge';
-      badge.textContent='محفوظة على هذا الجهاز فقط';badge.title='لم يتم رفع اللعبة إلى المنشورات المشتركة';
-      info.append(h,p,badge);
-    }else info.append(h,p);
+    info.append(h,p);
     const b=document.createElement('button');b.type='button';b.className='toryak-game-open';b.textContent=dlLabel(rec);
     b.addEventListener('click',()=>downloadGame(rec));
     info.append(b);card.append(cover,info);
@@ -8486,10 +8485,6 @@ const TORYAK_ASSET_GLB_WATCH='';
     author.append(ownerButton,ownerName);
     const title=document.createElement('h2');title.textContent=rec.title||'فكرة فنية';
     const description=document.createElement('p');description.textContent=rec.description||'';
-    if(!rec.sample&&!rec.cloudSynced){
-      const badge=document.createElement('span');badge.className='toryak-local-only-badge';
-      badge.textContent='محفوظ على هذا الجهاز فقط';info.appendChild(badge);
-    }
     const actions=document.createElement('div');actions.className='toryak-art-card-actions';
     const views=document.createElement('span');views.className='toryak-art-card-views';
     views.textContent='المشاهدات: '+((Number(rec.views)||0)+(Number(rec.localViews)||0));
@@ -9493,7 +9488,7 @@ const TORYAK_ASSET_GLB_WATCH='';
     const u=[];setCoverNode(host,rec.coverBlob,u);updateLivePreview();
   }
   const deletingGameIds=new Set();
-  window.tgApi={open:openDetail,closeDetail:closeDetail,hideGames:()=>{gamesPage.classList.remove('active');gamesPage.setAttribute('aria-hidden','true');},develop:startDevelop,list:getAllGameRecords,remove:async id=>{
+  window.tgApi={open:openDetail,closeDetail:closeDetail,hideGames:()=>{gamesPage.classList.remove('active');gamesPage.setAttribute('aria-hidden','true');},develop:startDevelop,list:getAllGameRecords,save:saveGameRecord,remove:async id=>{
     const key=String(id==null?'':id);
     if(!key||key.length>128||key.includes('/'))throw new Error('invalid-id');
     if(deletingGameIds.has(key))throw new Error('delete-in-progress');
@@ -9578,7 +9573,7 @@ const TORYAK_ASSET_GLB_WATCH='';
   const av=document.createElement('button');av.id='tgAvatar';av.type='button';av.hidden=true;av.title='حسابي';
   loginBtn.parentNode.insertBefore(av,loginBtn);
   const menu=document.createElement('div');menu.id='tgAcctMenu';menu.hidden=true;
-  menu.innerHTML='<div class="tg-acct-name" id="tgAcctName"></div><button data-a="art">مختبر الفن الخاص بي</button><button data-a="3d">إنشاء مشروع (3D)</button><button data-a="game">استوديو جيم</button><button data-a="works-3d">مشاريعي ثلاثية الأبعاد</button><button data-a="works-game">أعمالي في استوديو جيم</button><button data-a="acct">إعدادات الحساب</button><button data-a="out">تسجيل خروج</button>';
+  menu.innerHTML='<div class="tg-acct-name" id="tgAcctName"></div><button data-a="art">مختبر الفن الخاص بي</button><button data-a="3d">إنشاء مشروع (3D)</button><button data-a="game">استوديو جيم</button><button data-a="works-3d">مشاريعي ثلاثية الأبعاد</button><button data-a="works-game">أعمالي في استوديو جيم</button><button data-a="migrate" id="tgMigrateLocalBtn">نشر المحتوى المحفوظ على هذا الجهاز</button><button data-a="acct">إعدادات الحساب</button><button data-a="out">تسجيل خروج</button>';
   document.body.appendChild(menu);
   const panel=document.createElement('div');panel.id='tgWorks';
   panel.innerHTML='<div class="tg-works-card"><button class="tg-detail-close" id="tgWorksClose" type="button" style="left:12px;top:12px">✕</button><h2 id="tgWorksTitle" style="margin:0 0 16px"></h2><div id="tgWorksList"></div></div>';
@@ -9820,7 +9815,7 @@ const TORYAK_ASSET_GLB_WATCH='';
   }
   window.tgRefreshArtWorks=()=>openWorks('art');
   menu.addEventListener('click',e=>{
-    const a=e.target.dataset&&e.target.dataset.a;if(!a) return;menu.hidden=true;
+    const a=e.target.dataset&&e.target.dataset.a;if(!a) return;if(a!=='migrate')menu.hidden=true;
     if(a==='out'){try{localStorage.removeItem(PK);localStorage.setItem('toryakAuth',JSON.stringify({loggedIn:false,role:'guest'}));}catch(_){}render();window.dispatchEvent(new Event('toryak-logout'));}
     else if(a==='acct') openAcct();
     else if(a==='art') openWorks('art');
@@ -9828,6 +9823,13 @@ const TORYAK_ASSET_GLB_WATCH='';
     else if(a==='game') window.tgOpenGameStudio&&window.tgOpenGameStudio();
     else if(a==='works-game') openWorks('game');
     else if(a==='works-3d') openWorks('3d');
+    else if(a==='migrate'){
+      if(window.tgMigrateLocalContent)window.tgMigrateLocalContent().catch(error=>{
+        console.error('Local content migration failed:',error);
+        alert(window.tgCloudErrorMessage?window.tgCloudErrorMessage(error):'تعذر نشر المحتوى المحفوظ. حاول مجددًا.');
+      });
+      else alert('تعذر تجهيز رفع المحتوى. حدّث الصفحة وحاول مجددًا.');
+    }
   });
   $('tgWorksClose').addEventListener('click',()=>panel.classList.remove('active'));
   panel.addEventListener('click',e=>{if(e.target===panel) panel.classList.remove('active');});
@@ -9963,6 +9965,7 @@ async function enter(email, uid, displayName, photoURL, provider = 'البريد
 
 /* ----- واجهة النموذج ----- */
 let mode = 'login';
+let googleAuthStatus = 'loading';
 function setMode(m) {
   mode = m;
   const signup = m === 'signup';
@@ -9982,6 +9985,12 @@ function setMode(m) {
   $('resetConfirmBox').classList.toggle('hidden', !resetting);
   $('googleSignInSeparator').classList.toggle('hidden', signup || resetting);
   $('googleSignIn').classList.toggle('hidden', signup || resetting);
+  const googleNotice = $('googleConfigNotice');
+  const showGoogleNotice = !signup && !resetting && googleAuthStatus !== 'loading' && googleAuthStatus !== 'configured';
+  googleNotice.classList.toggle('hidden', !showGoogleNotice);
+  googleNotice.textContent = googleAuthStatus === 'not-configured'
+    ? 'تسجيل الدخول باستخدام Google غير مهيأ حالياً على الخادم.'
+    : 'تعذر الاتصال بخدمة تسجيل Google. حاول لاحقاً.';
   $('resetCode').value = '';
   $('resetPassword').value = '';
   $('resetConfirm').value = '';
@@ -10030,7 +10039,11 @@ function loadGoogleIdentityScript() {
 async function initializeGoogleSignIn() {
   try {
     const config = await window.tgApiRequest('/auth/config');
-    if (!config.googleClientId) return;
+    if (!config.googleClientId) {
+      googleAuthStatus = 'not-configured';
+      setMode(mode);
+      return;
+    }
     await loadGoogleIdentityScript();
     const button = $('googleSignIn');
     button.classList.remove('hidden');
@@ -10058,10 +10071,14 @@ async function initializeGoogleSignIn() {
       locale: 'ar',
       width: 300
     });
+    googleAuthStatus = 'configured';
     setMode(mode);
   } catch (error) {
     console.error('Google sign-in initialization failed:', error);
-    say('تعذر تجهيز تسجيل الدخول بحساب Google. حاول لاحقاً.');
+    googleAuthStatus = 'unavailable';
+    $('googleSignIn').classList.add('hidden');
+    $('googleSignInSeparator').classList.add('hidden');
+    setMode(mode);
   }
 }
 
@@ -10561,6 +10578,134 @@ async function syncAll() {
   try { if (window.tgSyncArtIdeas) await window.tgSyncArtIdeas(); } catch (error) { console.warn('Art Lab sync failed:', error); }
 }
 window.tgSyncAll = syncAll;
+let localContentMigrationRunning = false;
+window.tgMigrateLocalContent = async function() {
+  if (localContentMigrationRunning) return;
+  if (!window.tgCloud || !window.tgCloud.canWrite()) {
+    throw new Error('authentication-required');
+  }
+  if (!await window.tgCloud.ok()) throw new Error('network-error');
+
+  const [games, artIdeas, storedModels] = await Promise.all([
+    window.tgApi ? window.tgApi.list() : Promise.resolve([]),
+    window.tgGetArtIdeas ? window.tgGetArtIdeas() : Promise.resolve([]),
+    idb('readonly', store => store.getAll())
+  ]);
+  const localModelMetadata = localProjects();
+  const metadataById = new Map(localModelMetadata.map(project => [String(project.id), project]));
+  const models = storedModels.map(stored => {
+    const metadata = metadataById.get(String(stored.id)) || {};
+    return Object.assign({}, stored, metadata, { modelBlob: stored.modelBlob });
+  });
+  const pendingGames = games.filter(record => record && !record.cloudSynced);
+  const pendingArt = artIdeas.filter(record => record && !record.sample && !record.cloudSynced);
+  const pendingModels = models.filter(record =>
+    record && !record.cloudSynced && record.modelBlob instanceof Blob && record.modelBlob.size > 0
+  );
+  const counts = [pendingGames.length, pendingArt.length, pendingModels.length];
+  if (!counts.some(Boolean)) {
+    alert('لا يوجد محتوى محلي جاهز للنشر. تأكد من تسجيل الدخول ووجود الملفات الأصلية على هذا الجهاز.');
+    return;
+  }
+
+  const confirmMessage = [
+    'سيتم رفع ونشر المحتوى المحلي غير المنشور ليكون متاحًا للجميع:',
+    'ألعاب: ' + counts[0],
+    'أفكار فنية: ' + counts[1],
+    'مشاريع ثلاثية الأبعاد: ' + counts[2],
+    '',
+    'لن تُحذف النسخ المحلية. هل تريد المتابعة؟'
+  ].join('\n');
+  if (!window.confirm(confirmMessage)) return;
+
+  localContentMigrationRunning = true;
+  const button = document.getElementById('tgMigrateLocalBtn');
+  if (button) { button.disabled = true; button.textContent = 'جارٍ نشر المحتوى...'; }
+  const failures = [];
+  const cacheWarnings = [];
+  let published = 0;
+  const recordFailure = (kind, error) => {
+    console.error('Local ' + kind + ' migration failed:', error);
+    failures.push({ kind, message: cloudErrorMessage(error) });
+  };
+  const recordCacheWarning = (kind, error) => {
+    console.error('Local ' + kind + ' cache update failed after publishing:', error);
+    cacheWarnings.push(kind);
+  };
+
+  try {
+    for (const record of pendingGames) {
+      try {
+        const result = await window.tgCloud.putGame(record);
+        published++;
+        const saved = Object.assign({}, record, {
+          cloud: result.cloud,
+          cloudSynced: true,
+          updatedAt: result.updatedAt
+        });
+        try { await window.tgApi.save(saved); }
+        catch (error) { recordCacheWarning('game', error); }
+      } catch (error) { recordFailure('game', error); }
+    }
+
+    for (const record of pendingArt) {
+      try {
+        const images = await Promise.all((record.images || []).map(image =>
+          image instanceof Blob ? image : typeof image === 'string' ? asBlob(image) : Promise.reject(new Error('invalid-input'))
+        ));
+        const result = await window.tgCloud.putArtIdea(Object.assign({}, record, { images }));
+        published++;
+        const saved = Object.assign({}, record, {
+          images,
+          cloudImages: result.images,
+          cloudSynced: true,
+          updatedAt: result.updatedAt
+        });
+        try { await window.tgSaveArtIdea(saved); }
+        catch (error) { recordCacheWarning('art', error); }
+      } catch (error) { recordFailure('art', error); }
+    }
+
+    const updatedMetadata = localProjects();
+    for (const record of pendingModels) {
+      try {
+        const result = await window.tgCloud.putModel(record);
+        published++;
+        const saved = Object.assign({}, record, {
+          cloud: Object.assign({}, record.cloud || {}, { model: result.model }),
+          cloudSynced: true,
+          updatedAt: result.updatedAt
+        });
+        try {
+          await idb('readwrite', store => store.put(saved));
+          const index = updatedMetadata.findIndex(item => String(item.id) === String(saved.id));
+          const metadata = {
+            id: saved.id, name: saved.name, description: saved.description,
+            fileName: saved.fileName, createdAt: saved.createdAt,
+            hasModel: true, animationFrames: saved.animationFrames || [],
+            owner: saved.owner, ownerName: saved.ownerName, ownerPhoto: saved.ownerPhoto,
+            cloudSynced: true
+          };
+          if (index >= 0) updatedMetadata[index] = Object.assign({}, updatedMetadata[index], metadata);
+          else updatedMetadata.unshift(metadata);
+          localStorage.setItem('toryakProjects', JSON.stringify(updatedMetadata.slice(0, 200)));
+        } catch (error) { recordCacheWarning('model', error); }
+      } catch (error) { recordFailure('model', error); }
+    }
+  } finally {
+    localContentMigrationRunning = false;
+    if (button) { button.disabled = false; button.textContent = 'نشر المحتوى المحفوظ على هذا الجهاز'; }
+  }
+
+  try { await syncAll(); } catch (error) { console.warn('Post-migration refresh failed:', error); }
+  const failedCount = failures.length;
+  const failureDetails = Array.from(new Set(failures.map(item => item.kind + ': ' + item.message))).slice(0, 3);
+  alert(
+    'تم نشر ' + published + ' عنصر للجميع.' +
+    (failedCount ? '\nتعذّر نشر ' + failedCount + ' عنصر؛ بقيت نسخه المحلية محفوظة ويمكن إعادة المحاولة.\n' + failureDetails.join('\n') : '') +
+    (cacheWarnings.length ? '\nنُشر المحتوى، لكن تعذر تحديث النسخة المحلية لبعض العناصر (' + cacheWarnings.length + '). أعد تحميل الصفحة للمزامنة.' : '')
+  );
+};
 window.tgAugmentSearch = async function(raw, kind) {
   raw = String(raw || '').trim();
   if (!raw) return;
