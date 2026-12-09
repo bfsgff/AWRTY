@@ -1980,9 +1980,7 @@ a{color:#fff;cursor:pointer}
 .switch .switch-link-button{display:inline;width:auto;padding:0;border:0;border-radius:0;background:none;color:#fff;font:inherit;text-decoration:underline;vertical-align:baseline}
 .switch .switch-link-button:hover{transform:none;opacity:.8}
 .switch .switch-separator{padding:0 6px;opacity:.65}
-.google-signin{display:flex;justify-content:center;min-height:40px;margin-top:10px}
-.google-separator{margin-top:8px;font-size:13px;opacity:.7}
-.google-config-notice{margin:8px 0 0;color:#fca5a5;font-size:13px;line-height:1.6}
+.firebase-config-notice{margin:8px 0 0;color:#fca5a5;font-size:13px;line-height:1.6}
 .msg{min-height:22px;margin-bottom:10px;font-size:14px;color:#fca5a5}
 .msg.ok{color:#86efac}
 .hidden{display:none}
@@ -2003,14 +2001,8 @@ a{color:#fff;cursor:pointer}
       <div class="input-box anim" style="--d:.25s"><input type="email" id="email" placeholder="البريد الإلكتروني" autocomplete="email"></div>
       <div class="input-box anim" style="--d:.4s"><input type="password" id="password" placeholder="كلمة المرور" autocomplete="current-password"></div>
       <div class="input-box hidden anim" id="confirmBox" style="--d:.1s"><input type="password" id="confirm" placeholder="تأكيد كلمة المرور" autocomplete="new-password"></div>
-      <div class="input-box hidden" id="resetCodeBox"><input type="text" id="resetCode" placeholder="رمز التحقق من البريد" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>
-      <div class="input-box hidden" id="resetPasswordBox"><input type="password" id="resetPassword" placeholder="كلمة المرور الجديدة" autocomplete="new-password"></div>
-      <div class="input-box hidden" id="resetConfirmBox"><input type="password" id="resetConfirm" placeholder="تأكيد كلمة المرور الجديدة" autocomplete="new-password"></div>
       <button class="anim" id="submitBtn" style="--d:.55s">دخول</button>
-      <div class="google-separator hidden" id="googleSignInSeparator">أو</div>
-      <div class="google-signin hidden" id="googleSignIn" aria-label="تسجيل الدخول باستخدام Google"></div>
-      <p class="google-config-notice hidden" id="googleConfigNotice" role="status" aria-live="polite"></p>
-      <button class="anim hidden" id="resendVerificationBtn" type="button" style="--d:.62s">إعادة إرسال رسالة التحقق</button>
+      <p class="firebase-config-notice hidden" id="firebaseConfigNotice" role="status" aria-live="polite"></p>
       <p class="switch anim" id="switchText" style="--d:.7s">ما عندك حساب؟ <a id="switchLink">إنشاء حساب</a></p>
     </div>
   </div>
@@ -9965,12 +9957,11 @@ async function enter(email, uid, displayName, photoURL, provider = 'البريد
 
 /* ----- واجهة النموذج ----- */
 let mode = 'login';
-let googleAuthStatus = 'loading';
+let firebaseAuthStatus = 'loading';
 function setMode(m) {
   mode = m;
   const signup = m === 'signup';
   const resetting = m === 'reset';
-  $('resendVerificationBtn').classList.add('hidden');
   $('email').readOnly = resetting;
   $('password').parentElement.classList.toggle('hidden', resetting);
   $('title').textContent = signup
@@ -9978,42 +9969,39 @@ function setMode(m) {
     : resetting ? 'إعادة تعيين كلمة المرور' : 'تسجيل دخول';
   $('submitBtn').textContent = signup
     ? 'إنشاء الحساب'
-    : resetting ? 'تعيين كلمة المرور' : 'دخول';
+    : resetting ? 'إرسال رابط الاستعادة' : 'دخول';
   $('confirmBox').classList.toggle('hidden', !signup);
-  $('resetCodeBox').classList.toggle('hidden', !resetting);
-  $('resetPasswordBox').classList.toggle('hidden', !resetting);
-  $('resetConfirmBox').classList.toggle('hidden', !resetting);
-  $('googleSignInSeparator').classList.toggle('hidden', signup || resetting);
-  $('googleSignIn').classList.toggle('hidden', signup || resetting);
-  const googleNotice = $('googleConfigNotice');
-  const showGoogleNotice = !signup && !resetting && googleAuthStatus !== 'loading' && googleAuthStatus !== 'configured';
-  googleNotice.classList.toggle('hidden', !showGoogleNotice);
-  googleNotice.textContent = googleAuthStatus === 'not-configured'
-    ? 'تسجيل الدخول باستخدام Google غير مهيأ حالياً على الخادم.'
-    : 'تعذر الاتصال بخدمة تسجيل Google. حاول لاحقاً.';
-  $('resetCode').value = '';
-  $('resetPassword').value = '';
-  $('resetConfirm').value = '';
+  const firebaseNotice = $('firebaseConfigNotice');
+  firebaseNotice.classList.toggle('hidden', firebaseAuthStatus !== 'unavailable');
+  firebaseNotice.textContent = 'تعذر الاتصال بخدمة تسجيل الدخول. حاول لاحقاً.';
   $('switchText').innerHTML = signup
     ? 'عندك حساب؟ <a id="switchLink">تسجيل دخول</a>'
     : resetting
-      ? '<a id="switchLink">رجوع لتسجيل الدخول</a><span class="switch-separator" aria-hidden="true">·</span><button class="switch-link-button" id="resendPasswordResetBtn" type="button">إعادة إرسال الرمز</button>'
+      ? '<a id="switchLink">رجوع لتسجيل الدخول</a><span class="switch-separator" aria-hidden="true">·</span><button class="switch-link-button" id="resendPasswordResetBtn" type="button">إعادة إرسال الرابط</button>'
       : 'ما عندك حساب؟ <a id="switchLink">إنشاء حساب</a><span class="switch-separator" aria-hidden="true">·</span><button class="switch-link-button" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button>';
   say('');
 }
 function errText(e) {
   const m = {
     'invalid-email': 'البريد الإلكتروني غير صحيح',
-    'weak-password': 'كلمة المرور يجب أن تكون من 10 أحرف على الأقل',
+    'weak-password': 'كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.',
     'password-mismatch': 'كلمتا المرور غير متطابقتين',
-    'invalid-reset-code': 'رمز التحقق غير صحيح أو انتهت صلاحيته. اطلب رمزاً جديداً.',
-    'invalid-google-credential': 'تعذر التحقق من حساب Google. حاول تسجيل الدخول مرة أخرى.',
-    'google-auth-not-configured': 'تسجيل Google غير مهيأ في الخادم بعد.',
-    'google-auth-unavailable': 'تعذر الاتصال بخدمة تسجيل Google. حاول لاحقاً.',
+    'email-already-in-use': 'هذا البريد مسجّل مسبقاً. سجّل الدخول بدلاً من إنشاء حساب جديد.',
+    'invalid-credential': 'البريد أو كلمة المرور غير صحيحة.',
+    'user-not-found': 'لم يتم العثور على حساب بهذا البريد.',
+    'wrong-password': 'كلمة المرور غير صحيحة.',
+    'too-many-requests': 'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.',
+    'user-disabled': 'هذا الحساب معطّل. تواصل مع دعم الموقع.',
+    'network-request-failed': 'تعذر الاتصال بخدمة تسجيل الدخول. تحقق من الإنترنت.',
+    'operation-not-allowed': 'فعّل تسجيل الدخول بالبريد وكلمة المرور في إعدادات Firebase.',
+    'unauthorized-domain': 'أضف نطاق الموقع إلى النطاقات المصرح بها في Firebase.',
+    'invalid-api-key': 'إعداد Firebase غير صحيح. أبلغ مدير الموقع.',
+    'invalid-firebase-credential': 'تعذر التحقق من حسابك. سجّل الدخول مرة أخرى.',
+    'firebase-auth-not-configured': 'خدمة تسجيل الدخول غير مهيأة على الخادم.',
+    'firebase-auth-unavailable': 'تعذر التحقق من تسجيل الدخول الآن. حاول لاحقاً.',
     'invalid-credentials': 'البريد أو كلمة المرور غير صحيحة',
     'email-not-verified': 'أكد بريدك الإلكتروني من الرابط المرسل إليك قبل تسجيل الدخول.',
-    'email-service-not-configured': 'خدمة إرسال البريد غير مهيأة بعد. أبلغ مدير الموقع.',
-    'email-delivery-failed': 'تعذر إرسال الرسالة. انتقل لتسجيل الدخول واختر إعادة الإرسال بعد دقيقة.',
+    'unverified-email': 'أكد بريدك الإلكتروني من الرابط المرسل إليك قبل تسجيل الدخول.',
     'record-conflict': 'هذا البريد مسجّل مسبقًا',
     'authentication-required': 'انتهت صلاحية الجلسة. سجّل الدخول مجددًا.',
     'server-url-required': 'افتح الموقع من رابط الخادم على الجهاز المضيف، وليس من ملف HTML محلي.',
@@ -10022,62 +10010,85 @@ function errText(e) {
   return m[e.code] || 'حدث خطأ: ' + (e.code || e.message);
 }
 
-function loadGoogleIdentityScript() {
-  if (window.google && window.google.accounts && window.google.accounts.id) {
-    return Promise.resolve();
-  }
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.async = true;
-    script.onload = resolve;
-    script.onerror = () => reject(new Error('google-auth-unavailable'));
-    document.head.appendChild(script);
-  });
+const firebaseConfig = {
+  apiKey: 'AIzaSyDNJ030pGXmW5AhqoeMksspHGY8m9foUhw',
+  authDomain: 'toryak-wr-33c1b.firebaseapp.com',
+  projectId: 'toryak-wr-33c1b',
+  storageBucket: 'toryak-wr-33c1b.firebasestorage.app',
+  messagingSenderId: '436624929551',
+  appId: '1:436624929551:web:8af9fb8076ad4e13ee047a'
+};
+let firebaseSdk = null;
+let firebaseAuth = null;
+let firebaseSessionExchange = null;
+
+function firebaseError(error) {
+  const code = typeof error?.code === 'string'
+    ? error.code.replace(/^auth\//, '')
+    : 'network-error';
+  return { code, message: error?.message || '' };
 }
 
-async function initializeGoogleSignIn() {
+async function exchangeFirebaseSession(user) {
+  if (firebaseSessionExchange) return firebaseSessionExchange;
+  firebaseSessionExchange = (async () => {
+    const credential = await user.getIdToken();
+    const siteUser = await window.tgApiRequest('/auth/firebase', {
+      method: 'POST',
+      body: { credential }
+    });
+    window.__tgSessionUser = siteUser;
+    await enter(
+      siteUser.email,
+      user.uid,
+      user.displayName || siteUser.username,
+      user.photoURL || siteUser.photo || ''
+    );
+  })();
+  try {
+    await firebaseSessionExchange;
+  } finally {
+    firebaseSessionExchange = null;
+  }
+}
+
+async function initializeFirebaseAuth() {
   try {
     const config = await window.tgApiRequest('/auth/config');
-    if (!config.googleClientId) {
-      googleAuthStatus = 'not-configured';
-      setMode(mode);
-      return;
+    if (config.firebaseProjectId !== firebaseConfig.projectId) {
+      throw new Error('firebase-auth-not-configured');
     }
-    await loadGoogleIdentityScript();
-    const button = $('googleSignIn');
-    button.classList.remove('hidden');
-    window.google.accounts.id.initialize({
-      client_id: config.googleClientId,
-      callback: async response => {
-        if (!response.credential) return say(errText({ code: 'invalid-google-credential' }));
-        try {
-          const user = await window.tgApiRequest('/auth/google', {
-            method: 'POST',
-            body: { credential: response.credential }
-          });
-          window.__tgSessionUser = user;
-          await enter(user.email, String(user.id), user.username, user.photo || '', 'Google');
-        } catch (error) {
-          say(errText(error));
-        }
+    const [appModule, authModule] = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js')
+    ]);
+    const app = appModule.getApps().length
+      ? appModule.getApp()
+      : appModule.initializeApp(firebaseConfig);
+    firebaseSdk = authModule;
+    firebaseAuth = authModule.getAuth(app);
+    firebaseAuthStatus = 'configured';
+    setMode(mode);
+    authModule.onAuthStateChanged(firebaseAuth, async user => {
+      if (!user) {
+        window.__tgSessionUser = null;
+        showGate();
+        return;
+      }
+      if (!user.emailVerified) {
+        showGate();
+        return;
+      }
+      try {
+        await exchangeFirebaseSession(user);
+      } catch (error) {
+        showGate();
+        say(errText(error?.code ? error : firebaseError(error)));
       }
     });
-    window.google.accounts.id.renderButton(button, {
-      theme: 'outline',
-      size: 'large',
-      text: 'continue_with',
-      shape: 'rectangular',
-      locale: 'ar',
-      width: 300
-    });
-    googleAuthStatus = 'configured';
-    setMode(mode);
   } catch (error) {
-    console.error('Google sign-in initialization failed:', error);
-    googleAuthStatus = 'unavailable';
-    $('googleSignIn').classList.add('hidden');
-    $('googleSignInSeparator').classList.add('hidden');
+    console.error('Firebase sign-in initialization failed:', error);
+    firebaseAuthStatus = 'unavailable';
     setMode(mode);
   }
 }
@@ -10086,48 +10097,50 @@ let busy = false;
 async function submit() {
   if (busy) return;
   const email = $('email').value.trim();
-  const pass = mode === 'reset' ? $('resetPassword').value : $('password').value;
-  if (!email || !pass) return say('أدخل البريد وكلمة المرور');
+  const pass = $('password').value;
+  if (!email || (mode !== 'reset' && !pass)) {
+    return say(mode === 'reset' ? 'أدخل بريدك الإلكتروني' : 'أدخل البريد وكلمة المرور');
+  }
   busy = true; $('submitBtn').style.opacity = .6;
   try {
     if (!/^\S+@\S+\.\S+$/.test(email)) return say('البريد الإلكتروني غير صحيح');
+    if (!firebaseAuth || !firebaseSdk) {
+      return say('خدمة تسجيل الدخول غير متاحة حالياً. حاول لاحقاً.');
+    }
     if (mode === 'reset') {
-      const code = $('resetCode').value.trim();
-      const confirmation = $('resetConfirm').value;
-      if (!/^\d{6}$/.test(code)) return say('أدخل رمز التحقق المكوّن من 6 أرقام');
-      if (pass.length < 10) return say('كلمة المرور يجب أن تكون من 10 أحرف على الأقل');
-      if (pass !== confirmation) return say('كلمتا المرور غير متطابقتين');
-      await window.tgApiRequest('/auth/complete-password-reset', {
-        method: 'POST',
-        body: { email, code, password: pass, confirm: confirmation }
-      });
+      await firebaseSdk.sendPasswordResetEmail(firebaseAuth, email);
       setMode('login');
       $('email').value = email;
-      say('تم تحديث كلمة المرور. سجّل الدخول بها الآن.', true);
+      say('إذا كان الحساب موجوداً، أرسلنا رابط إعادة التعيين إلى بريدك.', true);
       return;
     }
     if (mode === 'signup') {
-      if (pass.length < 10) return say('كلمة المرور 10 أحرف على الأقل');
+      if (pass.length < 6) return say('كلمة المرور يجب أن تكون من 6 أحرف على الأقل');
       if (pass !== $('confirm').value) return say('كلمتا المرور غير متطابقتين');
-    }
-    const result = await window.tgApiRequest(
-      mode === 'signup' ? '/auth/register' : '/auth/login',
-      { method: 'POST', body: { email, password: pass } }
-    );
-    if (mode === 'signup' && result.verification_required) {
-      $('password').value = ''; $('confirm').value = '';
+      const credential = await firebaseSdk.createUserWithEmailAndPassword(
+        firebaseAuth, email, pass
+      );
+      await firebaseSdk.sendEmailVerification(credential.user);
+      await firebaseSdk.signOut(firebaseAuth);
       setMode('login');
       $('email').value = email;
-      say('حُفظت بيانات حسابك. افتح بريدك واضغط رابط التحقق، ثم سجّل الدخول.', true);
+      $('password').value = '';
+      $('confirm').value = '';
+      say('أرسلنا رسالة تأكيد إلى بريدك. افتحها ثم سجّل الدخول.', true);
       return;
     }
-    window.__tgSessionUser = result;
-    await enter(result.email, String(result.id), result.username, result.photo || '');
-  } catch (e) {
-    say(errText(e));
-    if (mode === 'login' && e.code === 'email-not-verified') {
-      $('resendVerificationBtn').classList.remove('hidden');
+    const credential = await firebaseSdk.signInWithEmailAndPassword(
+      firebaseAuth, email, pass
+    );
+    if (!credential.user.emailVerified) {
+      await firebaseSdk.sendEmailVerification(credential.user);
+      await firebaseSdk.signOut(firebaseAuth);
+      say('أكد بريدك من رسالة Firebase التي أعدنا إرسالها، ثم سجّل الدخول.');
+      return;
     }
+    await exchangeFirebaseSession(credential.user);
+  } catch (error) {
+    say(errText(error?.code ? error : firebaseError(error)));
   } finally {
     busy = false; $('submitBtn').style.opacity = 1;
   }
@@ -10148,60 +10161,38 @@ $('switchText').addEventListener('click', async event => {
   passwordResetBusy = true;
   target.disabled = true;
   try {
-    await window.tgApiRequest('/auth/request-password-reset', {
-      method: 'POST',
-      body: { email }
-    });
+    if (!firebaseAuth || !firebaseSdk) {
+      throw new Error('firebase-auth-unavailable');
+    }
+    await firebaseSdk.sendPasswordResetEmail(firebaseAuth, email);
     if (target.id === 'forgotPasswordBtn') setMode('reset');
-    say('إذا كان الحساب موجوداً، أرسلنا رمزاً إلى البريد. أدخله خلال 10 دقائق.', true);
-  } catch (e) {
-    say(errText(e));
+    say('إذا كان الحساب موجوداً، أرسلنا رابط إعادة التعيين إلى بريدك.', true);
+  } catch (error) {
+    say(errText(error?.code ? error : firebaseError(error)));
   } finally {
     passwordResetBusy = false;
     if (target.isConnected) target.disabled = false;
   }
 });
-let verificationResendBusy = false;
-$('resendVerificationBtn').onclick = async () => {
-  if (verificationResendBusy) return;
-  const email = $('email').value.trim();
-  if (!/^\S+@\S+\.\S+$/.test(email)) return say('أدخل بريدك الإلكتروني الصحيح أولاً');
-  verificationResendBusy = true;
-  $('resendVerificationBtn').disabled = true;
-  try {
-    await window.tgApiRequest('/auth/resend-verification', {
-      method: 'POST',
-      body: { email }
-    });
-    say('إذا كان الحساب بحاجة إلى التحقق، أرسلنا رسالة. افحص البريد والرسائل غير المرغوب فيها.', true);
-  } catch (e) {
-    say(errText(e));
-  } finally {
-    verificationResendBusy = false;
-    $('resendVerificationBtn').disabled = false;
-  }
-};
-['email', 'password', 'confirm', 'resetCode', 'resetPassword', 'resetConfirm'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') submit(); }));
+['email', 'password', 'confirm'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') submit(); }));
 
 /* تسجيل الخروج من قائمة الحساب في الموقع */
 window.addEventListener('toryak-logout', async () => {
   try { localStorage.removeItem('gateSession'); } catch (_) {}
   try { await window.tgApiRequest('/auth/logout', { method: 'POST', body: {} }); } catch (error) { console.warn('Logout request failed:', error); }
+  try {
+    if (firebaseAuth && firebaseSdk) await firebaseSdk.signOut(firebaseAuth);
+  } catch (error) {
+    console.warn('Firebase sign-out failed:', error);
+  }
   window.__tgSessionUser = null;
   setMode('login');
-  hideGate();
+  showGate();
 });
 
 /* ----- البداية ----- */
 setMode('login');
-void initializeGoogleSignIn();
-try {
-  const result = await window.tgApiRequest('/auth/me');
-  window.__tgSessionUser = result;
-  await enter(result.email, String(result.id), result.username, result.photo || '');
-} catch (_) {
-  hideGate();
-}
+void initializeFirebaseAuth();
 </script>
 
 

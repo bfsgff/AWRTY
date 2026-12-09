@@ -102,6 +102,9 @@ PASSWORD_RESET_CODE_DIGITS = 6
 PUBLIC_API_URL = os.environ.get(
     "TG_PUBLIC_API_URL", "https://awrty-production.up.railway.app"
 ).rstrip("/")
+FIREBASE_PROJECT_ID = os.environ.get(
+    "TG_FIREBASE_PROJECT_ID", "toryak-wr-33c1b"
+).strip()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
 
@@ -109,19 +112,21 @@ class EmailDeliveryError(Exception):
     pass
 
 
-class GoogleAuthUnavailable(Exception):
+class FirebaseAuthUnavailable(Exception):
     pass
 
 
-def _verify_google_id_token(credential: str, client_id: str) -> dict[str, Any] | None:
+def _verify_firebase_id_token(
+    credential: str, project_id: str
+) -> dict[str, Any] | None:
     try:
-        payload = google_id_token.verify_oauth2_token(
-            credential, GoogleAuthRequest(), client_id
+        payload = google_id_token.verify_firebase_token(
+            credential, GoogleAuthRequest(), project_id
         )
     except ValueError:
         return None
     except GoogleAuthError as error:
-        raise GoogleAuthUnavailable("google-auth-unavailable") from error
+        raise FirebaseAuthUnavailable("firebase-auth-unavailable") from error
     if (
         payload.get("email_verified") is not True
         or not isinstance(payload.get("email"), str)
@@ -606,9 +611,9 @@ class SiteHandler(BaseHTTPRequestHandler):
         if isinstance(error, EmailDeliveryError):
             status = HTTPStatus.SERVICE_UNAVAILABLE
             code = str(error) or "email-delivery-failed"
-        elif isinstance(error, GoogleAuthUnavailable):
+        elif isinstance(error, FirebaseAuthUnavailable):
             status = HTTPStatus.SERVICE_UNAVAILABLE
-            code = str(error) or "google-auth-unavailable"
+            code = str(error) or "firebase-auth-unavailable"
         elif isinstance(error, PermissionError):
             status = HTTPStatus.FORBIDDEN
             code = str(error) or "forbidden"
@@ -668,7 +673,7 @@ class SiteHandler(BaseHTTPRequestHandler):
             if path == "/api/auth/config":
                 self._send_json(
                     HTTPStatus.OK,
-                    {"googleClientId": os.environ.get("TG_GOOGLE_CLIENT_ID", "").strip()},
+                    {"firebaseProjectId": FIREBASE_PROJECT_ID},
                 )
                 return
             if path == "/api/auth/me":
@@ -963,37 +968,44 @@ class SiteHandler(BaseHTTPRequestHandler):
                     self._session_cookie(user["id"]),
                 )
                 return
-            if path == "/api/auth/google":
+            if path == "/api/auth/firebase":
                 body = self._read_json()
                 credential = body.get("credential")
-                client_id = os.environ.get("TG_GOOGLE_CLIENT_ID", "").strip()
-                if not client_id:
-                    raise GoogleAuthUnavailable("google-auth-not-configured")
+                if not FIREBASE_PROJECT_ID:
+                    raise FirebaseAuthUnavailable("firebase-auth-not-configured")
                 if (
                     not isinstance(credential, str)
                     or not credential
                     or len(credential) > 10000
                 ):
                     self._send_error(
-                        HTTPStatus.UNAUTHORIZED, "invalid-google-credential"
+                        HTTPStatus.UNAUTHORIZED, "invalid-firebase-credential"
                     )
                     return
-                identity = _verify_google_id_token(credential, client_id)
+                identity = _verify_firebase_id_token(
+                    credential, FIREBASE_PROJECT_ID
+                )
                 if identity is None:
                     self._send_error(
-                        HTTPStatus.UNAUTHORIZED, "invalid-google-credential"
+                        HTTPStatus.UNAUTHORIZED, "invalid-firebase-credential"
                     )
                     return
                 email = identity["email"].strip().lower()
-                if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+                firebase_uid = identity["sub"]
+                if (
+                    not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email)
+                    or len(firebase_uid) > 128
+                ):
                     self._send_error(
-                        HTTPStatus.UNAUTHORIZED, "invalid-google-credential"
+                        HTTPStatus.UNAUTHORIZED, "invalid-firebase-credential"
                     )
                     return
                 username_base = re.sub(
                     r"[^a-zA-Z0-9_-]", "", email.split("@")[0]
                 )[:20]
-                username = (username_base or "google-user") + "-" + secrets.token_hex(3)
+                username = (
+                    (username_base or "firebase-user") + "-" + secrets.token_hex(3)
+                )
                 photo = identity.get("picture")
                 if (
                     not isinstance(photo, str)
@@ -1001,7 +1013,8 @@ class SiteHandler(BaseHTTPRequestHandler):
                     or len(photo) > 60000
                 ):
                     photo = None
-                user = DATABASE.get_or_create_google_user(
+                user = DATABASE.get_or_create_firebase_user(
+                    firebase_uid,
                     username,
                     email,
                     _hash_password(secrets.token_urlsafe(32)),
