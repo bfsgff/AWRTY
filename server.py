@@ -732,6 +732,7 @@ class SiteHandler(BaseHTTPRequestHandler):
                 self.send_header("Content-Length", str(len(chunk)))
                 self.send_header("Cache-Control", "public, max-age=3600")
                 self.send_header("X-Content-Type-Options", "nosniff")
+                self._send_cors_headers()
                 self.end_headers()
                 self.wfile.write(chunk)
                 return
