@@ -9986,6 +9986,7 @@ function setMode(m) {
   say('');
 }
 function errText(e) {
+  const code = typeof e?.code === 'string' ? e.code.replace(/^auth\//, '') : '';
   const m = {
     'invalid-email': 'البريد الإلكتروني غير صحيح',
     'weak-password': 'كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.',
@@ -10011,7 +10012,7 @@ function errText(e) {
     'server-url-required': 'افتح الموقع من رابط الخادم على الجهاز المضيف، وليس من ملف HTML محلي.',
     'network-error': 'تعذر الاتصال بالخادم. تحقق من الرابط واتصال الشبكة ثم أعد المحاولة.'
   };
-  return m[e.code] || 'حدث خطأ: ' + (e.code || e.message);
+  return m[code] || 'حدث خطأ: ' + (code || e.message);
 }
 
 const firebaseConfig = {
@@ -10144,7 +10145,17 @@ async function submit() {
     }
     await exchangeFirebaseSession(credential.user);
   } catch (error) {
-    say(errText(error?.code ? error : firebaseError(error)));
+    const failure = firebaseError(error);
+    if (mode === 'signup' && failure.code === 'email-already-in-use') {
+      const currentEmail = $('email').value.trim();
+      setMode('login');
+      $('email').value = currentEmail;
+      $('password').value = '';
+      $('confirm').value = '';
+      say('هذا البريد لديه حساب بالفعل. سجّل الدخول بكلمة المرور الحالية أو اختر «نسيت كلمة المرور؟».');
+      return;
+    }
+    say(errText(failure));
   } finally {
     busy = false; $('submitBtn').style.opacity = 1;
   }
