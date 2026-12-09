@@ -9836,7 +9836,11 @@ const $ = id => root.getElementById(id);
 const gate = $('gate');
 
 window.__tgSessionUser = null;
-window.tgApiBaseUrl = location.hostname === 'bfsgff.github.io'
+const useSharedCloudApi = location.hostname === 'bfsgff.github.io'
+  || (location.protocol === 'http:'
+    && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+    && location.port === '5500');
+window.tgApiBaseUrl = useSharedCloudApi
   ? 'https://awrty-production.up.railway.app/api'
   : '/api';
 window.tgApiRequest = async function(path, options) {

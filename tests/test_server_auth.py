@@ -72,9 +72,16 @@ class ServerAuthTests(unittest.TestCase):
             message.get_content(),
         )
 
-    def request(self, method: str, path: str, body: bytes = b"", content_type: str = ""):
+    def request(
+        self,
+        method: str,
+        path: str,
+        body: bytes = b"",
+        content_type: str = "",
+        request_headers=None,
+    ):
         connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
-        headers = {}
+        headers = dict(request_headers or {})
         if content_type:
             headers["Content-Type"] = content_type
         connection.request(method, path, body=body, headers=headers)
@@ -83,6 +90,27 @@ class ServerAuthTests(unittest.TestCase):
         response_headers = dict(response.getheaders())
         connection.close()
         return response.status, response_headers, result
+
+    def test_local_live_server_origins_are_allowed_for_cors(self) -> None:
+        for origin in ("http://localhost:5500", "http://127.0.0.1:5500"):
+            with self.subTest(origin=origin):
+                status, headers, _ = self.request(
+                    "OPTIONS",
+                    "/api/auth/config",
+                    request_headers={"Origin": origin},
+                )
+
+                self.assertEqual(status, 204)
+                self.assertEqual(headers["Access-Control-Allow-Origin"], origin)
+                self.assertEqual(headers["Access-Control-Allow-Credentials"], "true")
+
+        status, _, body = self.request(
+            "OPTIONS",
+            "/api/auth/config",
+            request_headers={"Origin": "http://localhost:5501"},
+        )
+        self.assertEqual(status, 403)
+        self.assertEqual(json.loads(body)["error"], "origin-rejected")
 
     def test_auth_config_returns_firebase_project_id(self) -> None:
         status, _, body = self.request("GET", "/api/auth/config")

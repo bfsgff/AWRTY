@@ -91,7 +91,8 @@ ALLOWED_CATEGORIES = {"models", "games", "artIdeas"}
 ALLOWED_ORIGINS = {
     origin.strip().rstrip("/")
     for origin in os.environ.get(
-        "TG_ALLOWED_ORIGINS", "https://bfsgff.github.io"
+        "TG_ALLOWED_ORIGINS",
+        "https://bfsgff.github.io,http://localhost:5500,http://127.0.0.1:5500",
     ).split(",")
     if origin.strip()
 }
