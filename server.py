@@ -22,6 +22,10 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlencode, unquote, urlsplit
 
+from google.auth.exceptions import GoogleAuthError
+from google.auth.transport.requests import Request as GoogleAuthRequest
+from google.oauth2 import id_token as google_id_token
+
 from database import Database
 
 
@@ -75,6 +79,8 @@ ALLOWED_ORIGINS = {
 }
 PASSWORD_ITERATIONS = 310_000
 EMAIL_VERIFICATION_SECONDS = 24 * 60 * 60
+PASSWORD_RESET_SECONDS = 10 * 60
+PASSWORD_RESET_CODE_DIGITS = 6
 PUBLIC_API_URL = os.environ.get(
     "TG_PUBLIC_API_URL", "https://awrty-production.up.railway.app"
 ).rstrip("/")
@@ -83,6 +89,29 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 
 class EmailDeliveryError(Exception):
     pass
+
+
+class GoogleAuthUnavailable(Exception):
+    pass
+
+
+def _verify_google_id_token(credential: str, client_id: str) -> dict[str, Any] | None:
+    try:
+        payload = google_id_token.verify_oauth2_token(
+            credential, GoogleAuthRequest(), client_id
+        )
+    except ValueError:
+        return None
+    except GoogleAuthError as error:
+        raise GoogleAuthUnavailable("google-auth-unavailable") from error
+    if (
+        payload.get("email_verified") is not True
+        or not isinstance(payload.get("email"), str)
+        or not isinstance(payload.get("sub"), str)
+        or not payload["sub"]
+    ):
+        return None
+    return payload
 
 
 def _smtp_settings() -> tuple[str, int, str, str | None, str | None, str]:
@@ -158,21 +187,19 @@ def _send_verification_email(
 def _send_password_reset_email(
     email: str,
     username: str,
-    token: str,
+    code: str,
     settings: tuple[str, int, str, str | None, str | None, str],
 ) -> None:
-    reset_url = (
-        f"{PUBLIC_API_URL}/api/auth/reset-password?"
-        f"{urlencode({'token': token})}"
-    )
     message = EmailMessage()
     message["Subject"] = "إعادة تعيين كلمة المرور - TORYAK WR"
     message["To"] = email
     message.set_content(
         f"""مرحباً {username}،
 
-لإنشاء كلمة مرور جديدة لحسابك في TORYAK WR، افتح الرابط التالي خلال 24 ساعة:
-{reset_url}
+رمز إعادة تعيين كلمة المرور لحسابك في TORYAK WR هو:
+{code}
+
+أدخل الرمز في الموقع خلال 10 دقائق. لا تشاركه مع أحد.
 
 إذا لم تطلب إعادة التعيين، فتجاهل هذه الرسالة.
 """
@@ -251,6 +278,10 @@ def _verify_session(value: str) -> int | None:
 
 def _hash_verification_token(token: str) -> str:
     return hashlib.sha256(token.encode("ascii")).hexdigest()
+
+def _hash_password_reset_code(email: str, code: str) -> str:
+    payload = f"password-reset\0{email.strip().lower()}\0{code}".encode("utf-8")
+    return hmac.new(SESSION_SECRET, payload, hashlib.sha256).hexdigest()
 
 
 def _asset_specs(value: Any) -> list[dict[str, Any]]:
@@ -557,6 +588,9 @@ class SiteHandler(BaseHTTPRequestHandler):
         if isinstance(error, EmailDeliveryError):
             status = HTTPStatus.SERVICE_UNAVAILABLE
             code = str(error) or "email-delivery-failed"
+        elif isinstance(error, GoogleAuthUnavailable):
+            status = HTTPStatus.SERVICE_UNAVAILABLE
+            code = str(error) or "google-auth-unavailable"
         elif isinstance(error, PermissionError):
             status = HTTPStatus.FORBIDDEN
             code = str(error) or "forbidden"
@@ -603,6 +637,12 @@ class SiteHandler(BaseHTTPRequestHandler):
                 return
             if path == "/api/health":
                 self._send_json(HTTPStatus.OK, {"ok": True})
+                return
+            if path == "/api/auth/config":
+                self._send_json(
+                    HTTPStatus.OK,
+                    {"googleClientId": os.environ.get("TG_GOOGLE_CLIENT_ID", "").strip()},
+                )
                 return
             if path == "/api/auth/me":
                 user = self._session_user()
@@ -807,18 +847,50 @@ class SiteHandler(BaseHTTPRequestHandler):
                     r"[^\s@]+@[^\s@]+\.[^\s@]+", email.strip()
                 ):
                     raise ValueError("invalid-email")
+                email = email.strip().lower()
                 smtp_config = _smtp_settings()
-                token = secrets.token_urlsafe(32)
+                code = f"{secrets.randbelow(10 ** PASSWORD_RESET_CODE_DIGITS):0{PASSWORD_RESET_CODE_DIGITS}d}"
                 user = DATABASE.refresh_password_reset(
                     email,
-                    _hash_verification_token(token),
-                    int(time.time()) + EMAIL_VERIFICATION_SECONDS,
+                    _hash_password_reset_code(email, code),
+                    int(time.time()) + PASSWORD_RESET_SECONDS,
                 )
                 if user is not None:
                     _send_password_reset_email(
-                        user["email"], user["username"], token, smtp_config
+                        user["email"], user["username"], code, smtp_config
                     )
                 self._send_json(HTTPStatus.ACCEPTED, {"ok": True})
+                return
+            if path == "/api/auth/complete-password-reset":
+                body = self._read_json()
+                email = body.get("email")
+                code = body.get("code")
+                password = body.get("password")
+                confirmation = body.get("confirm")
+                if not isinstance(email, str) or not re.fullmatch(
+                    r"[^\s@]+@[^\s@]+\.[^\s@]+", email.strip()
+                ):
+                    raise ValueError("invalid-email")
+                if (
+                    not isinstance(code, str)
+                    or not re.fullmatch(
+                        rf"\d{{{PASSWORD_RESET_CODE_DIGITS}}}", code
+                    )
+                ):
+                    raise ValueError("invalid-reset-code")
+                if not isinstance(password, str) or not 10 <= len(password) <= 256:
+                    raise ValueError("weak-password")
+                if password != confirmation:
+                    raise ValueError("password-mismatch")
+                email = email.strip().lower()
+                reset = DATABASE.complete_password_reset_code(
+                    email,
+                    _hash_password_reset_code(email, code),
+                    _hash_password(password),
+                )
+                if not reset:
+                    raise ValueError("invalid-reset-code")
+                self._send_json(HTTPStatus.OK, {"ok": True})
                 return
             if path == "/api/auth/resend-verification":
                 body = self._read_json()
@@ -853,6 +925,61 @@ class SiteHandler(BaseHTTPRequestHandler):
                 if not user["is_active"]:
                     self._send_error(HTTPStatus.FORBIDDEN, "email-not-verified")
                     return
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "id": user["id"],
+                        "email": user["email"],
+                        "username": user["username"],
+                        "photo": user["profile_photo"] or "",
+                    },
+                    self._session_cookie(user["id"]),
+                )
+                return
+            if path == "/api/auth/google":
+                body = self._read_json()
+                credential = body.get("credential")
+                client_id = os.environ.get("TG_GOOGLE_CLIENT_ID", "").strip()
+                if not client_id:
+                    raise GoogleAuthUnavailable("google-auth-not-configured")
+                if (
+                    not isinstance(credential, str)
+                    or not credential
+                    or len(credential) > 10000
+                ):
+                    self._send_error(
+                        HTTPStatus.UNAUTHORIZED, "invalid-google-credential"
+                    )
+                    return
+                identity = _verify_google_id_token(credential, client_id)
+                if identity is None:
+                    self._send_error(
+                        HTTPStatus.UNAUTHORIZED, "invalid-google-credential"
+                    )
+                    return
+                email = identity["email"].strip().lower()
+                if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+                    self._send_error(
+                        HTTPStatus.UNAUTHORIZED, "invalid-google-credential"
+                    )
+                    return
+                username_base = re.sub(
+                    r"[^a-zA-Z0-9_-]", "", email.split("@")[0]
+                )[:20]
+                username = (username_base or "google-user") + "-" + secrets.token_hex(3)
+                photo = identity.get("picture")
+                if (
+                    not isinstance(photo, str)
+                    or not photo.startswith("https://")
+                    or len(photo) > 60000
+                ):
+                    photo = None
+                user = DATABASE.get_or_create_google_user(
+                    username,
+                    email,
+                    _hash_password(secrets.token_urlsafe(32)),
+                    photo,
+                )
                 self._send_json(
                     HTTPStatus.OK,
                     {

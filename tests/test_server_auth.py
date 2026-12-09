@@ -84,6 +84,89 @@ class ServerAuthTests(unittest.TestCase):
         connection.close()
         return response.status, response_headers, result
 
+    def test_google_auth_config_returns_public_client_id(self) -> None:
+        with patch.dict(server.os.environ, {"TG_GOOGLE_CLIENT_ID": "public-client-id"}):
+            status, _, body = self.request("GET", "/api/auth/config")
+
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body), {"googleClientId": "public-client-id"})
+
+    def test_google_token_verification_checks_verified_email_and_client_audience(self) -> None:
+        identity = {
+            "email": "google@example.com",
+            "email_verified": True,
+            "sub": "google-subject",
+        }
+        with patch.object(
+            server.google_id_token, "verify_oauth2_token", return_value=identity
+        ) as verify:
+            self.assertEqual(
+                server._verify_google_id_token("signed-token", "client-id"), identity
+            )
+        self.assertEqual(verify.call_args.args[0], "signed-token")
+        self.assertEqual(verify.call_args.args[2], "client-id")
+
+        identity["email_verified"] = False
+        with patch.object(
+            server.google_id_token, "verify_oauth2_token", return_value=identity
+        ):
+            self.assertIsNone(
+                server._verify_google_id_token("signed-token", "client-id")
+            )
+
+    def test_google_login_verifies_account_and_creates_sqlite_session(self) -> None:
+        identity = {
+            "email": "google@example.com",
+            "email_verified": True,
+            "sub": "google-subject",
+            "name": "Google User",
+            "picture": "https://example.com/google-user.png",
+        }
+        with (
+            patch.dict(server.os.environ, {"TG_GOOGLE_CLIENT_ID": "public-client-id"}),
+            patch.object(server, "_verify_google_id_token", return_value=identity) as verify,
+        ):
+            status, headers, body = self.request(
+                "POST",
+                "/api/auth/google",
+                json.dumps({"credential": "google-id-token"}).encode(),
+                "application/json",
+            )
+
+        self.assertEqual(status, 200)
+        verify.assert_called_once_with("google-id-token", "public-client-id")
+        self.assertIn("tg_session=", headers["Set-Cookie"])
+        user = json.loads(body)
+        self.assertEqual(user["email"], "google@example.com")
+        saved = server.DATABASE.get_user_by_email("google@example.com")
+        self.assertEqual(saved["id"], user["id"])
+        self.assertEqual(saved["is_active"], 1)
+        self.assertEqual(saved["profile_photo"], identity["picture"])
+
+    def test_google_login_rejects_unverified_credentials_and_missing_config(self) -> None:
+        with (
+            patch.dict(server.os.environ, {"TG_GOOGLE_CLIENT_ID": "public-client-id"}),
+            patch.object(server, "_verify_google_id_token", return_value=None),
+        ):
+            status, _, body = self.request(
+                "POST",
+                "/api/auth/google",
+                json.dumps({"credential": "invalid-token"}).encode(),
+                "application/json",
+            )
+        self.assertEqual(status, 401)
+        self.assertEqual(json.loads(body)["error"], "invalid-google-credential")
+
+        with patch.dict(server.os.environ, {"TG_GOOGLE_CLIENT_ID": ""}):
+            status, _, body = self.request(
+                "POST",
+                "/api/auth/google",
+                json.dumps({"credential": "google-id-token"}).encode(),
+                "application/json",
+            )
+        self.assertEqual(status, 503)
+        self.assertEqual(json.loads(body)["error"], "google-auth-not-configured")
+
     def test_registration_requires_email_confirmation_before_login(self) -> None:
         sent = []
 
@@ -156,14 +239,14 @@ class ServerAuthTests(unittest.TestCase):
         reopened = Database(server.DATABASE.path)
         self.assertEqual(reopened.get_user(user["id"])["is_active"], 1)
 
-    def test_imported_account_can_only_login_after_one_time_password_reset(self) -> None:
+    def test_imported_account_can_login_after_email_code_password_reset(self) -> None:
         user_id = server.DATABASE.create_imported_user(
             "legacy-user", "legacy@example.com", "unusable-password-hash"
         )
         sent = []
 
-        def capture_email(email, username, token, settings):
-            sent.append((email, username, token, settings))
+        def capture_email(email, username, code, settings):
+            sent.append((email, username, code, settings))
 
         request = json.dumps({"email": "legacy@example.com"}).encode()
         with (
@@ -180,39 +263,58 @@ class ServerAuthTests(unittest.TestCase):
         self.assertEqual(status, 202)
         self.assertEqual(json.loads(body), {"ok": True})
         self.assertEqual(len(sent), 1)
-        token = sent[0][2]
+        code = sent[0][2]
+        self.assertRegex(code, r"^\d{6}$")
         self.assertEqual(server.DATABASE.get_user(user_id)["is_active"], 0)
 
-        with self.assertLogs(level="INFO") as captured:
-            status, _, prompt = self.request(
-                "GET", "/api/auth/reset-password?" + urlencode({"token": token})
-            )
-        self.assertEqual(status, 200)
-        self.assertIn(b'name="password"', prompt)
-        self.assertNotIn(token, "\n".join(captured.output))
-        self.assertIn("[redacted]", "\n".join(captured.output))
+        status, _, body = self.request(
+            "POST",
+            "/api/auth/complete-password-reset",
+            json.dumps(
+                {
+                    "email": "legacy@example.com",
+                    "code": "000000" if code != "000000" else "000001",
+                    "password": "a-new-strong-password",
+                    "confirm": "a-new-strong-password",
+                }
+            ).encode(),
+            "application/json",
+        )
+        self.assertEqual(status, 400)
+        self.assertEqual(json.loads(body)["error"], "invalid-reset-code")
 
-        form = urlencode(
-            {"token": token, "password": "a-new-strong-password", "confirm": "a-new-strong-password"}
-        ).encode("ascii")
         status, _, result = self.request(
             "POST",
-            "/api/auth/reset-password",
-            form,
-            "application/x-www-form-urlencoded",
+            "/api/auth/complete-password-reset",
+            json.dumps(
+                {
+                    "email": "legacy@example.com",
+                    "code": code,
+                    "password": "a-new-strong-password",
+                    "confirm": "a-new-strong-password",
+                }
+            ).encode(),
+            "application/json",
         )
         self.assertEqual(status, 200)
-        self.assertIn("تم تحديث كلمة المرور", result.decode("utf-8"))
+        self.assertEqual(json.loads(result), {"ok": True})
         self.assertEqual(server.DATABASE.get_user(user_id)["is_active"], 1)
 
         status, _, result = self.request(
             "POST",
-            "/api/auth/reset-password",
-            form,
-            "application/x-www-form-urlencoded",
+            "/api/auth/complete-password-reset",
+            json.dumps(
+                {
+                    "email": "legacy@example.com",
+                    "code": code,
+                    "password": "another-strong-password",
+                    "confirm": "another-strong-password",
+                }
+            ).encode(),
+            "application/json",
         )
         self.assertEqual(status, 400)
-        self.assertIn("تعذر تحديث كلمة المرور", result.decode("utf-8"))
+        self.assertEqual(json.loads(result)["error"], "invalid-reset-code")
 
         login = json.dumps(
             {"email": "legacy@example.com", "password": "a-new-strong-password"}
@@ -224,20 +326,18 @@ class ServerAuthTests(unittest.TestCase):
         self.assertIn("tg_session=", headers["Set-Cookie"])
         self.assertEqual(json.loads(body)["id"], user_id)
 
-    def test_password_reset_email_contains_first_party_reset_link(self) -> None:
+    def test_password_reset_email_contains_one_time_code(self) -> None:
         with patch.object(server, "_send_email_message") as deliver:
             server._send_password_reset_email(
                 "person@example.com",
                 "person",
-                "single-use-token",
+                "123456",
                 ("smtp.example.com", 587, "site@example.com", None, None, "starttls"),
             )
         message = deliver.call_args.args[0]
         self.assertEqual(message["To"], "person@example.com")
-        self.assertIn(
-            "https://awrty-production.up.railway.app/api/auth/reset-password?token=single-use-token",
-            message.get_content(),
-        )
+        self.assertIn("123456", message.get_content())
+        self.assertIn("10 دقائق", message.get_content())
 
 
 if __name__ == "__main__":

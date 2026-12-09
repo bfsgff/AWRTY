@@ -45,6 +45,34 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual(projects[0]["category"], "games")
         self.assertEqual(projects[0]["status"], "draft")
 
+    def test_google_sign_in_activates_existing_email_or_creates_account_once(self) -> None:
+        linked = self.database.get_or_create_google_user(
+            "google-alice",
+            "ALICE@example.com",
+            "random-password-hash",
+            "https://example.com/alice.png",
+        )
+        self.assertEqual(linked["id"], self.user_id)
+        self.assertEqual(linked["username"], "alice")
+        self.assertEqual(linked["profile_photo"], "https://example.com/alice.png")
+
+        created = self.database.get_or_create_google_user(
+            "google-bob",
+            "bob@example.com",
+            "another-random-password-hash",
+            None,
+        )
+        self.assertEqual(created["username"], "google-bob")
+        self.assertEqual(created["is_active"], 1)
+        same_user = self.database.get_or_create_google_user(
+            "different-name",
+            "bob@example.com",
+            "unused-password-hash",
+            None,
+        )
+        self.assertEqual(same_user["id"], created["id"])
+        self.assertEqual(same_user["username"], "google-bob")
+
     def test_email_verification_is_one_time_and_expired_tokens_can_be_resent(self) -> None:
         token_hash = hashlib.sha256(b"first-token").hexdigest()
         user_id = self.database.create_pending_user(
@@ -149,6 +177,82 @@ class DatabaseTests(unittest.TestCase):
             )
         )
 
+    def test_password_reset_code_expires_and_locks_after_five_wrong_attempts(self) -> None:
+        user_id = self.database.create_imported_user(
+            "code-user", "code@example.com", "unusable-password-hash"
+        )
+        valid_hash = hashlib.sha256(b"valid-code").hexdigest()
+        self.database.refresh_password_reset(
+            "code@example.com", valid_hash, expires_at=2000, now=1000
+        )
+
+        for attempt in range(5):
+            with self.subTest(attempt=attempt + 1):
+                self.assertFalse(
+                    self.database.complete_password_reset_code(
+                        "code@example.com",
+                        hashlib.sha256(f"wrong-{attempt}".encode()).hexdigest(),
+                        "new-password-hash",
+                        now=1100,
+                    )
+                )
+        self.assertEqual(self.database.get_user(user_id)["is_active"], 0)
+        with self.database._connect() as connection:
+            self.assertIsNone(
+                connection.execute(
+                    "SELECT 1 FROM password_resets WHERE user_id = ?", (user_id,)
+                ).fetchone()
+            )
+
+        replacement_hash = hashlib.sha256(b"replacement-code").hexdigest()
+        self.database.refresh_password_reset(
+            "code@example.com", replacement_hash, expires_at=3000, now=1200
+        )
+        self.assertFalse(
+            self.database.complete_password_reset_code(
+                "code@example.com", replacement_hash, "new-password-hash", now=3000
+            )
+        )
+        self.assertEqual(self.database.get_user(user_id)["is_active"], 0)
+
+    def test_v7_database_migration_adds_reset_attempt_counter(self) -> None:
+        legacy_path = Path(self.temp_dir.name) / "v7.db"
+        connection = sqlite3.connect(legacy_path)
+        try:
+            connection.execute(
+                """
+                CREATE TABLE password_resets (
+                    user_id INTEGER PRIMARY KEY,
+                    token_hash TEXT NOT NULL UNIQUE,
+                    expires_at INTEGER NOT NULL,
+                    created_at INTEGER NOT NULL
+                )
+                """
+            )
+            connection.execute("PRAGMA user_version=7")
+            connection.commit()
+        finally:
+            connection.close()
+
+        migrated = Database(legacy_path)
+
+        connection = sqlite3.connect(legacy_path)
+        connection.row_factory = sqlite3.Row
+        try:
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 8)
+            self.assertIn(
+                "attempts",
+                {
+                    row["name"]
+                    for row in connection.execute("PRAGMA table_info(password_resets)")
+                },
+            )
+        finally:
+            connection.close()
+        self.assertEqual(
+            len(list(Path(self.temp_dir.name).glob("v7.db.pre-v8-*.bak"))), 1
+        )
+
     def test_v5_database_migrates_verification_table_without_losing_users(self) -> None:
         with self.database._connect() as connection:
             connection.execute("DROP TABLE email_verifications")
@@ -158,7 +262,7 @@ class DatabaseTests(unittest.TestCase):
 
         self.assertEqual(migrated.get_user(self.user_id)["email"], "alice@example.com")
         with migrated._connect() as connection:
-            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 7)
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 8)
             self.assertIsNotNone(
                 connection.execute(
                     "SELECT 1 FROM sqlite_master "
@@ -498,7 +602,7 @@ class DatabaseTests(unittest.TestCase):
         migrated = Database(legacy_path)
 
         with migrated._connect() as connection:
-            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 7)
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 8)
             self.assertIn(
                 "image",
                 {row["name"] for row in connection.execute("PRAGMA table_info(comments)")},
@@ -521,7 +625,7 @@ class DatabaseTests(unittest.TestCase):
         backups = list(Path(self.temp_dir.name).glob("v3.db.pre-v*-*.bak"))
         self.assertEqual(
             {path.name.split(".pre-v", 1)[1].split("-", 1)[0] for path in backups},
-            {"5", "6", "7"},
+            {"5", "6", "7", "8"},
         )
 
     def test_user_profile_updates_are_validated_and_persisted(self) -> None:

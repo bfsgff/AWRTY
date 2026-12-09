@@ -1980,6 +1980,8 @@ a{color:#fff;cursor:pointer}
 .switch .switch-link-button{display:inline;width:auto;padding:0;border:0;border-radius:0;background:none;color:#fff;font:inherit;text-decoration:underline;vertical-align:baseline}
 .switch .switch-link-button:hover{transform:none;opacity:.8}
 .switch .switch-separator{padding:0 6px;opacity:.65}
+.google-signin{display:flex;justify-content:center;min-height:40px;margin-top:10px}
+.google-separator{margin-top:8px;font-size:13px;opacity:.7}
 .msg{min-height:22px;margin-bottom:10px;font-size:14px;color:#fca5a5}
 .msg.ok{color:#86efac}
 .hidden{display:none}
@@ -2000,7 +2002,12 @@ a{color:#fff;cursor:pointer}
       <div class="input-box anim" style="--d:.25s"><input type="email" id="email" placeholder="البريد الإلكتروني" autocomplete="email"></div>
       <div class="input-box anim" style="--d:.4s"><input type="password" id="password" placeholder="كلمة المرور" autocomplete="current-password"></div>
       <div class="input-box hidden anim" id="confirmBox" style="--d:.1s"><input type="password" id="confirm" placeholder="تأكيد كلمة المرور" autocomplete="new-password"></div>
+      <div class="input-box hidden" id="resetCodeBox"><input type="text" id="resetCode" placeholder="رمز التحقق من البريد" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>
+      <div class="input-box hidden" id="resetPasswordBox"><input type="password" id="resetPassword" placeholder="كلمة المرور الجديدة" autocomplete="new-password"></div>
+      <div class="input-box hidden" id="resetConfirmBox"><input type="password" id="resetConfirm" placeholder="تأكيد كلمة المرور الجديدة" autocomplete="new-password"></div>
       <button class="anim" id="submitBtn" style="--d:.55s">دخول</button>
+      <div class="google-separator hidden" id="googleSignInSeparator">أو</div>
+      <div class="google-signin hidden" id="googleSignIn" aria-label="تسجيل الدخول باستخدام Google"></div>
       <button class="anim hidden" id="resendVerificationBtn" type="button" style="--d:.62s">إعادة إرسال رسالة التحقق</button>
       <p class="switch anim" id="switchText" style="--d:.7s">ما عندك حساب؟ <a id="switchLink">إنشاء حساب</a></p>
     </div>
@@ -9930,7 +9937,7 @@ function hideGate() {
 }
 
 /* الدخول للموقع: صورة الحساب تُؤخذ من الإيميل نفسه (Gravatar) أو من صورة الحساب إن وُجدت */
-async function enter(email, uid, displayName, photoURL) {
+async function enter(email, uid, displayName, photoURL, provider = 'البريد الإلكتروني') {
   let photo = photoURL || '';
   if (!photo) {
     const h = await sha(email.trim().toLowerCase());
@@ -9939,7 +9946,7 @@ async function enter(email, uid, displayName, photoURL) {
       if (await loadable(url)) photo = url;
     }
   }
-  const p = { id: 'email:' + uid, name: displayName || email.split('@')[0], provider: 'البريد الإلكتروني', photo, email };
+  const p = { id: 'email:' + uid, name: displayName || email.split('@')[0], provider, photo, email };
   try { const ed = (JSON.parse(localStorage.getItem('toryakProfileEdits') || '{}'))[p.id]; if (ed) { if (ed.name) p.name = ed.name; if (ed.photo) p.photo = ed.photo; } } catch (_) {}
   try {
     let old = {}; try { old = JSON.parse(localStorage.getItem('toryakAuth') || '{}'); } catch (_) {}
@@ -9959,19 +9966,41 @@ let mode = 'login';
 function setMode(m) {
   mode = m;
   const signup = m === 'signup';
+  const resetting = m === 'reset';
   $('resendVerificationBtn').classList.add('hidden');
-  $('title').textContent = signup ? 'إنشاء حساب' : 'تسجيل دخول';
-  $('submitBtn').textContent = signup ? 'إنشاء الحساب' : 'دخول';
+  $('email').readOnly = resetting;
+  $('password').parentElement.classList.toggle('hidden', resetting);
+  $('title').textContent = signup
+    ? 'إنشاء حساب'
+    : resetting ? 'إعادة تعيين كلمة المرور' : 'تسجيل دخول';
+  $('submitBtn').textContent = signup
+    ? 'إنشاء الحساب'
+    : resetting ? 'تعيين كلمة المرور' : 'دخول';
   $('confirmBox').classList.toggle('hidden', !signup);
+  $('resetCodeBox').classList.toggle('hidden', !resetting);
+  $('resetPasswordBox').classList.toggle('hidden', !resetting);
+  $('resetConfirmBox').classList.toggle('hidden', !resetting);
+  $('googleSignInSeparator').classList.toggle('hidden', signup || resetting);
+  $('googleSignIn').classList.toggle('hidden', signup || resetting);
+  $('resetCode').value = '';
+  $('resetPassword').value = '';
+  $('resetConfirm').value = '';
   $('switchText').innerHTML = signup
     ? 'عندك حساب؟ <a id="switchLink">تسجيل دخول</a>'
-    : 'ما عندك حساب؟ <a id="switchLink">إنشاء حساب</a><span class="switch-separator" aria-hidden="true">·</span><button class="switch-link-button" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button>';
+    : resetting
+      ? '<a id="switchLink">رجوع لتسجيل الدخول</a><span class="switch-separator" aria-hidden="true">·</span><button class="switch-link-button" id="resendPasswordResetBtn" type="button">إعادة إرسال الرمز</button>'
+      : 'ما عندك حساب؟ <a id="switchLink">إنشاء حساب</a><span class="switch-separator" aria-hidden="true">·</span><button class="switch-link-button" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button>';
   say('');
 }
 function errText(e) {
   const m = {
     'invalid-email': 'البريد الإلكتروني غير صحيح',
     'weak-password': 'كلمة المرور يجب أن تكون من 10 أحرف على الأقل',
+    'password-mismatch': 'كلمتا المرور غير متطابقتين',
+    'invalid-reset-code': 'رمز التحقق غير صحيح أو انتهت صلاحيته. اطلب رمزاً جديداً.',
+    'invalid-google-credential': 'تعذر التحقق من حساب Google. حاول تسجيل الدخول مرة أخرى.',
+    'google-auth-not-configured': 'تسجيل Google غير مهيأ في الخادم بعد.',
+    'google-auth-unavailable': 'تعذر الاتصال بخدمة تسجيل Google. حاول لاحقاً.',
     'invalid-credentials': 'البريد أو كلمة المرور غير صحيحة',
     'email-not-verified': 'أكد بريدك الإلكتروني من الرابط المرسل إليك قبل تسجيل الدخول.',
     'email-service-not-configured': 'خدمة إرسال البريد غير مهيأة بعد. أبلغ مدير الموقع.',
@@ -9984,15 +10013,82 @@ function errText(e) {
   return m[e.code] || 'حدث خطأ: ' + (e.code || e.message);
 }
 
+function loadGoogleIdentityScript() {
+  if (window.google && window.google.accounts && window.google.accounts.id) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error('google-auth-unavailable'));
+    document.head.appendChild(script);
+  });
+}
+
+async function initializeGoogleSignIn() {
+  try {
+    const config = await window.tgApiRequest('/auth/config');
+    if (!config.googleClientId) return;
+    await loadGoogleIdentityScript();
+    const button = $('googleSignIn');
+    button.classList.remove('hidden');
+    window.google.accounts.id.initialize({
+      client_id: config.googleClientId,
+      callback: async response => {
+        if (!response.credential) return say(errText({ code: 'invalid-google-credential' }));
+        try {
+          const user = await window.tgApiRequest('/auth/google', {
+            method: 'POST',
+            body: { credential: response.credential }
+          });
+          window.__tgSessionUser = user;
+          await enter(user.email, String(user.id), user.username, user.photo || '', 'Google');
+        } catch (error) {
+          say(errText(error));
+        }
+      }
+    });
+    window.google.accounts.id.renderButton(button, {
+      theme: 'outline',
+      size: 'large',
+      text: 'continue_with',
+      shape: 'rectangular',
+      locale: 'ar',
+      width: 300
+    });
+    setMode(mode);
+  } catch (error) {
+    console.error('Google sign-in initialization failed:', error);
+    say('تعذر تجهيز تسجيل الدخول بحساب Google. حاول لاحقاً.');
+  }
+}
+
 let busy = false;
 async function submit() {
   if (busy) return;
   const email = $('email').value.trim();
-  const pass = $('password').value;
+  const pass = mode === 'reset' ? $('resetPassword').value : $('password').value;
   if (!email || !pass) return say('أدخل البريد وكلمة المرور');
   busy = true; $('submitBtn').style.opacity = .6;
   try {
     if (!/^\S+@\S+\.\S+$/.test(email)) return say('البريد الإلكتروني غير صحيح');
+    if (mode === 'reset') {
+      const code = $('resetCode').value.trim();
+      const confirmation = $('resetConfirm').value;
+      if (!/^\d{6}$/.test(code)) return say('أدخل رمز التحقق المكوّن من 6 أرقام');
+      if (pass.length < 10) return say('كلمة المرور يجب أن تكون من 10 أحرف على الأقل');
+      if (pass !== confirmation) return say('كلمتا المرور غير متطابقتين');
+      await window.tgApiRequest('/auth/complete-password-reset', {
+        method: 'POST',
+        body: { email, code, password: pass, confirm: confirmation }
+      });
+      setMode('login');
+      $('email').value = email;
+      say('تم تحديث كلمة المرور. سجّل الدخول بها الآن.', true);
+      return;
+    }
     if (mode === 'signup') {
       if (pass.length < 10) return say('كلمة المرور 10 أحرف على الأقل');
       if (pass !== $('confirm').value) return say('كلمتا المرور غير متطابقتين');
@@ -10025,26 +10121,27 @@ $('switchText').addEventListener('click', async event => {
   const target = event.target;
   if (target.id === 'switchLink') {
     event.preventDefault();
-    setMode(mode === 'signup' ? 'login' : 'signup');
+    setMode(mode === 'signup' || mode === 'reset' ? 'login' : 'signup');
     return;
   }
-  if (target.id !== 'forgotPasswordBtn') return;
+  if (target.id !== 'forgotPasswordBtn' && target.id !== 'resendPasswordResetBtn') return;
   if (passwordResetBusy) return;
   const email = $('email').value.trim();
   if (!/^\S+@\S+\.\S+$/.test(email)) return say('أدخل بريدك الإلكتروني الصحيح أولاً');
   passwordResetBusy = true;
-  $('forgotPasswordBtn').disabled = true;
+  target.disabled = true;
   try {
     await window.tgApiRequest('/auth/request-password-reset', {
       method: 'POST',
       body: { email }
     });
-    say('إذا كان لهذا البريد حساب، أرسلنا رابط تعيين كلمة مرور جديدة. افحص البريد والرسائل غير المرغوب فيها.', true);
+    if (target.id === 'forgotPasswordBtn') setMode('reset');
+    say('إذا كان الحساب موجوداً، أرسلنا رمزاً إلى البريد. أدخله خلال 10 دقائق.', true);
   } catch (e) {
     say(errText(e));
   } finally {
     passwordResetBusy = false;
-    $('forgotPasswordBtn').disabled = false;
+    if (target.isConnected) target.disabled = false;
   }
 });
 let verificationResendBusy = false;
@@ -10067,7 +10164,7 @@ $('resendVerificationBtn').onclick = async () => {
     $('resendVerificationBtn').disabled = false;
   }
 };
-['email', 'password', 'confirm'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') submit(); }));
+['email', 'password', 'confirm', 'resetCode', 'resetPassword', 'resetConfirm'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') submit(); }));
 
 /* تسجيل الخروج من قائمة الحساب في الموقع */
 window.addEventListener('toryak-logout', async () => {
@@ -10080,6 +10177,7 @@ window.addEventListener('toryak-logout', async () => {
 
 /* ----- البداية ----- */
 setMode('login');
+void initializeGoogleSignIn();
 try {
   const result = await window.tgApiRequest('/auth/me');
   window.__tgSessionUser = result;
