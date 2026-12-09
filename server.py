@@ -55,6 +55,24 @@ def _database_path() -> str:
     return str(ROOT / "site_private.db")
 
 
+
+class _HeadersOnlyWriter:
+    """Passes the buffered response headers through and drops body writes."""
+
+    def __init__(self, raw: Any) -> None:
+        self._raw = raw
+        self._headers_sent = False
+
+    def write(self, data: bytes) -> int:
+        if not self._headers_sent:
+            self._headers_sent = True
+            self._raw.write(data)
+        return len(data)
+
+    def flush(self) -> None:
+        self._raw.flush()
+
+
 DATABASE = Database(_database_path())
 SITE_HTML = Path(
     os.environ.get(
@@ -608,6 +626,15 @@ class SiteHandler(BaseHTTPRequestHandler):
             status = HTTPStatus.INTERNAL_SERVER_ERROR
             code = "server-error"
         self._send_error(status, code)
+
+    def do_HEAD(self) -> None:
+        # Same status and headers as GET, without the body.
+        real_wfile = self.wfile
+        self.wfile = _HeadersOnlyWriter(real_wfile)
+        try:
+            self.do_GET()
+        finally:
+            self.wfile = real_wfile
 
     def do_GET(self) -> None:
         parsed = urlsplit(self.path)
