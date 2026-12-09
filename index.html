@@ -2169,8 +2169,8 @@ a{color:#fff;cursor:pointer}
                 <label>اسم الفكرة
                     <input id="toryakArtName" type="text" maxlength="90" required placeholder="اكتب اسم فكرتك">
                 </label>
-                <label>وصف الفكرة (اختياري)
-                    <textarea id="toryakArtDescription" rows="3" maxlength="800" placeholder="صف فكرتك الفنية"></textarea>
+                <label>وصف الفكرة
+                    <textarea id="toryakArtDescription" rows="3" maxlength="800" required placeholder="صف فكرتك الفنية"></textarea>
                 </label>
                 <label class="tg-plus-tile" for="toryakArtImages"><span class="tg-plus">+</span><span id="toryakArtImagesLabel">اختر صورًا لعرض فكرتك</span></label>
                 <input id="toryakArtImages" type="file" accept="image/*" multiple hidden>
@@ -2215,7 +2215,7 @@ a{color:#fff;cursor:pointer}
                     <input id="toryakGameName" type="text" maxlength="90" required placeholder="اكتب اسم اللعبة">
                 </label>
                 <label>مواصفات اللعبة
-                    <textarea id="toryakGameDescription" rows="4" maxlength="800" placeholder="اكتب وصفًا مختصرًا للعبة وطريقة اللعب"></textarea>
+                    <textarea id="toryakGameDescription" rows="4" maxlength="800" required placeholder="اكتب وصفًا مختصرًا للعبة وطريقة اللعب"></textarea>
                 </label>
                 <label>رابط اللعبة (اختياري)
                     <input id="toryakGameUrl" type="url" placeholder="https://example.com/game">
@@ -2276,7 +2276,7 @@ a{color:#fff;cursor:pointer}
                 <div id="tgTabComments" hidden>
                     <form class="tg-comment-form" id="tgCommentForm">
                         <input type="text" id="tgCName" maxlength="40" placeholder="اسمك (اختياري)">
-                        <textarea id="tgCText" rows="3" maxlength="600" placeholder="اكتب تعليقك..."></textarea>
+                        <textarea id="tgCText" rows="3" maxlength="500" required placeholder="اكتب تعليقك..."></textarea>
                         <div class="tg-comment-row"><label class="tg-attach" for="tgCImg">📷 إرفاق صورة للعبة</label><input type="file" id="tgCImg" accept="image/*" hidden><img class="tg-attach-prev" id="tgCPrev" alt="" hidden><button class="toryak-game-open" type="submit">نشر التعليق</button></div>
                     </form>
                     <div class="tg-cork" id="tgCork" title="اضغط لعرض كل التعليقات"></div><p class="tg-cork-tip">اضغط على لوحة الفلين لعرض كل التعليقات تحتها</p>
@@ -2419,15 +2419,14 @@ a{color:#fff;cursor:pointer}
         </div>
     </div>
 
-    <!-- نافذة منبثقة شفافة: تسجيل الدخول (جوجل ومايكروسوفت) -->
+    <!-- نافذة تسجيل الدخول البديلة -->
     <div class="auth-modal" id="authModal">
         <div class="auth-card">
             <div class="modal-header">
                 <div class="modal-title">تسجيل الدخول</div>
                 <button class="close-modal-btn" id="closeAuthModal">✕</button>
             </div>
-            <button class="auth-btn" id="googleLoginBtn" type="button">تسجيل الدخول عبر Google</button>
-            <button class="auth-btn" id="microsoftLoginBtn" type="button">تسجيل الدخول عبر Microsoft</button>
+            <p>استخدم حساب الموقع الخاص لتسجيل الدخول والنشر المشترك.</p>
         </div>
     </div>
 
@@ -2561,8 +2560,8 @@ a{color:#fff;cursor:pointer}
 
             <div class="tool-group">
                 <div class="project-meta-title">إنشاء مشروع 3D</div>
-                <input id="projectName" class="project-input" type="text" maxlength="80" placeholder="اكتب عنوان المشروع بحرية">
-                <textarea id="projectDescription" class="project-textarea" maxlength="500" placeholder="وصف المشروع (اختياري)"></textarea>
+                <input id="projectName" class="project-input" type="text" maxlength="90" required placeholder="اكتب عنوان المشروع بحرية">
+                <textarea id="projectDescription" class="project-textarea" maxlength="800" required placeholder="وصف المشروع"></textarea>
                 <label class="drop-zone" id="dropZone" for="fileInput">
                     <strong>اسحب ملف 3D هنا أو اضغط للاختيار</strong>
                     <small>الصيغ: GLB / GLTF / OBJ / FBX / STL / PLY / DAE / 3DS / 3MF / AMF / WRL / ZIP</small>
@@ -2575,7 +2574,7 @@ a{color:#fff;cursor:pointer}
                     <input id="remoteModelUrl" class="project-input" type="url" placeholder="رابط مباشر لملف 3D من الإنترنت (اختياري)" aria-label="رابط مباشر لملف مجسم">
                     <button class="action-btn" type="button" id="loadRemoteModelBtn">تحميل الرابط</button>
                 </div>
-                <small class="project-file-help">الأفضل من Blender: صدّر بصيغة GLB مع تفعيل تضمين الخامات والحركات. يمكنك رفع ملف واحد أو اختيار مجلد GLTF وخاماته. النشر الحالي يحفظ المشروع في هذا المتصفح فقط؛ النشر لكل زوار الموقع يحتاج خادمًا.</small>
+                <small class="project-file-help">الأفضل من Blender: صدّر بصيغة GLB مع تفعيل تضمين الخامات والحركات. يمكنك رفع ملف واحد أو اختيار مجلد GLTF وخاماته. انشر بعد تسجيل الدخول بحساب الموقع.</small>
                 <div class="project-actions">
                     <button class="action-btn" type="button" id="newProjectBtn">مشروع جديد</button>
                     <button class="action-btn publish-btn" type="button" id="publishProjectBtn">نشر المشروع </button>
@@ -2598,7 +2597,7 @@ a{color:#fff;cursor:pointer}
                     </div>
                     <div class="project-path-count" id="projectPathCount">الوضعيات المحفوظة: 0</div>
                 </div>
-                <div class="published-projects" id="publishedProjects">مشاريع محفوظة في هذا المتصفح: <b id="publishedProjectsCount">0</b><small>النشر العام لكل زوار الموقع يحتاج خادمًا أو قاعدة بيانات.</small></div>
+                <div class="published-projects" id="publishedProjects">المشاريع المنشورة: <b id="publishedProjectsCount">0</b><small>تظهر المشاريع للجميع بعد تسجيل الدخول واتصال الخادم المحلي.</small></div>
             </div>
 
             <div class="tool-group">
@@ -2702,7 +2701,10 @@ a{color:#fff;cursor:pointer}
         // تفاعل نافذة تسجيل الدخول والترجمة
         const authModal = document.getElementById('authModal');
         const translateModal = document.getElementById('translateModal');
-        document.getElementById('openAuthModalBtn').addEventListener('click', () => authModal.classList.add('active'));
+        document.getElementById('openAuthModalBtn').addEventListener('click', () => {
+            if (window.tgShowLogin) window.tgShowLogin();
+            else authModal.classList.add('active');
+        });
         document.getElementById('closeAuthModal').addEventListener('click', () => authModal.classList.remove('active'));
         document.getElementById('openTranslateModalBtn').addEventListener('click', () => translateModal.classList.add('active'));
         document.getElementById('closeTranslateModal').addEventListener('click', () => translateModal.classList.remove('active'));
@@ -4920,65 +4922,29 @@ a{color:#fff;cursor:pointer}
         }
 
         // ================= صلاحيات النشر =================
-        // في النسخة الثابتة من الموقع لا توجد خوادم مصادقة حقيقية؛ لذلك نستخدم جلسة محلية
-        // للتجربة. المستخدم العادي يحتاج لتسجيل الدخول، وصاحب الموقع يستطيع الدخول بوضع المالك.
-        const OWNER_ACCESS_CODE = 'TORYAK-OWNER-2026';
-
-        function getAuthState() {
-            try {
-                const state = JSON.parse(localStorage.getItem('toryakAuth') || 'null');
-                return state && typeof state === 'object' ? state : { loggedIn:false, role:'guest' };
-            } catch (_) {
-                return { loggedIn:false, role:'guest' };
-            }
-        }
-
-        function setAuthState(role, provider='local') {
-            const state = { loggedIn:true, role:role === 'owner' ? 'owner' : 'user', provider, at:new Date().toISOString() };
-            try { localStorage.setItem('toryakAuth', JSON.stringify(state)); } catch (_) {}
-            return state;
-        }
-
         function isAllowedToPublish() {
-            const state = getAuthState();
-            return state.role === 'owner' || state.loggedIn === true;
+            return !!window.__tgSessionUser;
         }
 
         function showAuthForPublish() {
-            const modal = document.getElementById('authModal');
-            if (modal) modal.classList.add('active');
-            projectToast('سجّل الدخول عبر Google أو Microsoft للنشر.');
+            projectToast('سجّل الدخول بحساب الموقع للنشر.');
+            if (window.tgShowLogin) window.tgShowLogin();
         }
 
         window.demoLogin = function(provider) {
-            setAuthState('user', provider);
-            document.getElementById('authModal')?.classList.remove('active');
-            updatePublishAccessUI?.();
-            projectToast(`تم تسجيل الدخول عبر ${provider}`);
+            showAuthForPublish();
         };
 
         window.ownerLogin = function() {
-            const code = window.prompt('أدخل رمز صاحب الموقع:');
-            if (code === null) return;
-            if (code !== OWNER_ACCESS_CODE) {
-                projectToast('رمز صاحب الموقع غير صحيح.');
-                return;
-            }
-            setAuthState('owner', 'owner');
-            document.getElementById('authModal')?.classList.remove('active');
-            updatePublishAccessUI?.();
-            projectToast('تم تفعيل صلاحية صاحب الموقع. يمكنك النشر بدون تسجيل دخول.');
+            showAuthForPublish();
         };
 
-        document.getElementById('googleLoginBtn')?.addEventListener('click', () => demoLogin('Google'));
-        document.getElementById('microsoftLoginBtn')?.addEventListener('click', () => demoLogin('Microsoft'));
-
         function updatePublishAccessUI() {
-            const state = getAuthState();
+            const loggedIn = isAllowedToPublish();
             const buttons = [publishProjectBtn, publishProjectTopBtn].filter(Boolean);
             buttons.forEach(btn => {
-                btn.dataset.authRequired = state.role === 'owner' || state.loggedIn ? '0' : '1';
-                btn.title = state.role === 'owner' ? 'صاحب الموقع: النشر متاح' : (state.loggedIn ? 'النشر متاح بعد تسجيل الدخول' : 'تسجيل الدخول مطلوب للنشر');
+                btn.dataset.authRequired = loggedIn ? '0' : '1';
+                btn.title = loggedIn ? 'النشر متاح بعد تسجيل الدخول' : 'تسجيل الدخول مطلوب للنشر';
             });
         }
         updatePublishAccessUI();
@@ -4987,16 +4953,40 @@ a{color:#fff;cursor:pointer}
             try { const mb = document.getElementById('modelsSearchBox'); if (typeof filterModels === 'function' && mb) filterModels(mb.value); } catch (_) {}
             try { const mm = document.getElementById('mainSearchBox'), pn = document.getElementById('mainSearchSuggestions'); if (mm && mm.value.trim() && pn && pn.classList.contains('active') && typeof renderMainSearchSuggestions === 'function') renderMainSearchSuggestions(mm.value); } catch (_) {}
         };
+        let publishingProject=false;
         async function publishProject() {
+            if (publishingProject) return;
             if (!isAllowedToPublish()) {
                 showAuthForPublish();
                 return;
             }
+            publishingProject=true;
+            const buttons=[publishProjectBtn,publishProjectTopBtn].filter(Boolean);
+            buttons.forEach(button=>button.disabled=true);
+            try { await publishProjectRequest(); }
+            catch(error) {
+                console.error('Project publish failed:',error);
+                const message=window.tgCloudErrorMessage?window.tgCloudErrorMessage(error):'تعذر نشر المشروع. تحقق من الاتصال وحاول مجددًا.';
+                projectToast(message);
+                const status=document.getElementById('aiStatus');
+                if(status)status.textContent=message;
+            }
+            finally {
+                publishingProject=false;
+                buttons.forEach(button=>button.disabled=false);
+            }
+        }
+        async function publishProjectRequest() {
             const name = (projectNameInput?.value || '').trim();
             const description = (projectDescriptionInput?.value || '').trim();
-            if (!name) {
+            if (!name || name.length>90) {
                 projectNameInput?.focus();
-                projectToast('اكتب اسم المشروع أولاً');
+                projectToast('اكتب عنوانًا من حرف إلى 90 حرفًا.');
+                return;
+            }
+            if (!description || description.length>800) {
+                projectDescriptionInput?.focus();
+                projectToast('اكتب وصفًا من حرف إلى 800 حرف.');
                 return;
             }
             if (!currentModel) {
@@ -5004,7 +4994,6 @@ a{color:#fff;cursor:pointer}
                 return;
             }
 
-            if (window.tgNameTaken && await window.tgNameTaken(name, null)) { projectNameInput?.focus(); projectToast('⚠ هذا الاسم مطابق لاسم لعبة أو مجسم موجود. اختر اسمًا آخر.'); return; }
             const id = Date.now();
             currentStudioProjectId = id;
             let modelBlob = null;
@@ -5043,22 +5032,30 @@ a{color:#fff;cursor:pointer}
             projects.unshift({id,name,description,fileName:record.fileName,createdAt:record.createdAt,hasModel:savedFullProject,animationFrames:record.animationFrames,owner:record.owner,ownerName:record.ownerName,ownerPhoto:record.ownerPhoto});
             try { localStorage.setItem('toryakProjects', JSON.stringify(projects.slice(0, 50))); }
             catch (storageError) { console.warn('Could not update project search index', storageError); projectToast('حُفظ المجسم في قاعدة البيانات المحلية، لكن تعذّر تحديث فهرس البحث بسبب مساحة التخزين.'); }
+            let sharedErrorMessage='';
+            let sharedSuccess=false;
+            let sharedCleanupIncomplete=false;
             if (window.tgCloud && savedFullProject) {
+                const slowTimer=setTimeout(()=>projectToast('ما زال الاتصال بخادم الموقع جاريًا؛ انتظر قليلًا ولا تغلق الصفحة...'),1200);
                 try {
                     if (await window.tgCloud.ok()) {
                         projectToast('جارٍ نشر المجسم للجميع...');
-                        await window.tgCloud.putModel(record);
+                        const cloudResult=await window.tgCloud.putModel(record);
+                        sharedSuccess=true;
+                        sharedCleanupIncomplete=!!cloudResult.cleanupIncomplete;
                         const ps = getPublishedProjects(); const pi = ps.find(p => Number(p.id) === Number(id));
                         if (pi) { pi.cloudSynced = true; try { localStorage.setItem('toryakProjects', JSON.stringify(ps)); } catch (_) {} }
                     }
-                } catch (ce) { console.warn('cloud publish', ce); projectToast(ce && ce.message === 'name-taken' ? '⚠ هذا الاسم مطابق لاسم موجود.' : 'حُفظ المجسم على جهازك فقط، تعذر النشر للجميع ['+((ce&&(ce.code||ce.message))||'')+']'); }
+                } catch (ce) { console.warn('cloud publish', ce); sharedErrorMessage=ce&&ce.message==='name-taken'?'⚠ هذا الاسم مطابق لاسم موجود.':(window.tgCloudErrorMessage?window.tgCloudErrorMessage(ce):'تعذر نشر المشروع للجميع.')+' حُفظ على هذا الجهاز فقط.'; }
+                finally { clearTimeout(slowTimer); }
             }
             notifyModelReleased(name, id);
             renderPublishedProjects();
             updatePublishedProjectsCount();
             if (typeof filterModels === 'function' && document.getElementById('modelsSearchBox')) filterModels(document.getElementById('modelsSearchBox').value);
-            projectToast(savedFullProject ? `تم حفظ مشروع «${name}» محلياً، وأضيف إلى بحث النماذج في هذا المتصفح.` : `حُفظ اسم مشروع «${name}» محلياً، لكن ملف المجسم لم يُحفظ بالكامل.`);
-            document.getElementById('aiStatus').innerText = savedFullProject ? `المشروع «${name}» محفوظ ويمكن تحميله` : `المشروع «${name}» منشور محلياً`;
+            const publishMessage=sharedErrorMessage||(sharedSuccess?`تم نشر مشروع «${name}» للجميع.${sharedCleanupIncomplete?' تعذر تنظيف الملف القديم.':''}`:savedFullProject ? `تم حفظ مشروع «${name}» على هذا الجهاز فقط.` : `حُفظ اسم مشروع «${name}» محلياً، لكن ملف المجسم لم يُحفظ بالكامل.`);
+            projectToast(publishMessage);
+            document.getElementById('aiStatus').innerText = publishMessage;
         }
 
 
@@ -5291,7 +5288,21 @@ a{color:#fff;cursor:pointer}
             document.getElementById('aiStatus').innerText = 'مشروع جديد جاهز — يتم تحميل مجسم حقيقي من مكتبة الموقع، ويمكنك استبداله بملفك.';
         }
 
+        let deletingCurrentProject=false;
         async function deleteCurrentProject() {
+            if (deletingCurrentProject) return;
+            deletingCurrentProject=true;
+            if(deleteProjectBtn)deleteProjectBtn.disabled=true;
+            try { await deleteCurrentProjectRequest(); }
+            catch(error) {
+                console.error('Project deletion failed:',error);
+                projectToast(window.tgCloudErrorMessage?window.tgCloudErrorMessage(error):'تعذر حذف المشروع. حاول مجددًا.');
+            } finally {
+                deletingCurrentProject=false;
+                if(deleteProjectBtn)deleteProjectBtn.disabled=false;
+            }
+        }
+        async function deleteCurrentProjectRequest() {
             if (!currentStudioProjectId) {
                 projectToast('افتح مشروعاً منشوراً أولاً أو انشر المشروع ثم احذفه.');
                 return;
@@ -5302,7 +5313,20 @@ a{color:#fff;cursor:pointer}
                 projectToast('لم يتم العثور على المشروع.');
                 return;
             }
-            if (!(await window.__askConfirm(`هل تريد حذف المشروع «${project.name || 'بدون اسم'}» نهائياً من هذا المتصفح؟`))) return;
+            const deleteScope=project.cloudSynced?'من الموقع':'من هذا الجهاز';
+            if (!(await window.__askConfirm(`هل تريد حذف المشروع «${project.name || 'بدون اسم'}» نهائياً ${deleteScope}؟`))) return;
+            let cleanupIncomplete=false;
+            try {
+                if (project.cloudSynced) {
+                    if (!window.tgCloudDeleteModel) throw new Error('no-cloud');
+                    const result=await window.tgCloudDeleteModel(currentStudioProjectId);
+                    cleanupIncomplete=!!(result&&result.cleanupIncomplete);
+                }
+            } catch (err) {
+                console.error('Could not delete shared project', err);
+                projectToast(window.tgCloudErrorMessage ? window.tgCloudErrorMessage(err) : 'تعذر حذف المشروع المشترك. لم تُحذف بياناته.');
+                return;
+            }
             try {
                 const db = await openProjectDB();
                 await new Promise((resolve, reject) => {
@@ -5314,19 +5338,21 @@ a{color:#fff;cursor:pointer}
                 });
                 db.close();
             } catch (err) {
+                cleanupIncomplete=true;
                 console.warn('Could not delete project blob from IndexedDB', err);
             }
             const remaining = projects.filter(p => Number(p.id) !== Number(currentStudioProjectId));
-            localStorage.setItem('toryakProjects', JSON.stringify(remaining));
-            try { window.tgCloudDeleteModel && window.tgCloudDeleteModel(currentStudioProjectId); } catch (_) {}
+            try{localStorage.setItem('toryakProjects', JSON.stringify(remaining));}
+            catch(error){cleanupIncomplete=true;console.error('Local project index cleanup failed:',error);}
             try { localStorage.removeItem('toryakReviews_published:' + currentStudioProjectId); } catch (_) {}
             const deletedId = currentStudioProjectId;
             currentStudioProjectId = null;
             resetProjectForm();
             renderPublishedProjects();
             updatePublishedProjectsCount();
-            projectToast(`تم حذف المشروع «${project.name || 'المشروع'}»`);
-            document.getElementById('aiStatus').innerText = 'تم حذف المشروع';
+            const deleteMessage=cleanupIncomplete?(window.tgCloudErrorMessage?window.tgCloudErrorMessage(new Error('project-deleted-cleanup-failed')):'حُذف المشروع لكن تعذر تنظيف بعض ملفاته القديمة.'):`تم حذف المشروع «${project.name || 'المشروع'}»`;
+            projectToast(deleteMessage);
+            document.getElementById('aiStatus').innerText = deleteMessage;
             // If the project detail viewer happens to be open, close it too.
             try {
                 const overlay = document.getElementById('projectDetailOverlay');
@@ -6268,7 +6294,7 @@ a{color:#fff;cursor:pointer}
   }
   function buildReviewPanel(){
     if(reviewPanel)return;
-    reviewPanel=document.createElement('div');reviewPanel.id='exploreReviewPanel';reviewPanel.className='explore-review-panel';reviewPanel.innerHTML=`<div class="explore-review-title"></div><div class="explore-review-rating"></div><div class="explore-review-summary"></div><div class="explore-review-section-title"></div><textarea class="explore-review-input" maxlength="800"></textarea><button type="button" class="explore-review-post"></button><div class="explore-review-list"></div>`;box.appendChild(reviewPanel);
+    reviewPanel=document.createElement('div');reviewPanel.id='exploreReviewPanel';reviewPanel.className='explore-review-panel';reviewPanel.innerHTML=`<div class="explore-review-title"></div><div class="explore-review-rating"></div><div class="explore-review-summary"></div><div class="explore-review-section-title"></div><textarea class="explore-review-input" maxlength="500"></textarea><button type="button" class="explore-review-post"></button><div class="explore-review-status" role="status" aria-live="polite"></div><div class="explore-review-list"></div>`;box.appendChild(reviewPanel);
     reviewPanel.querySelector('.explore-review-post').addEventListener('click',postComment);renderReviews();setReviewLabels();
   }
   function buildLightPanel(){
@@ -6283,10 +6309,50 @@ a{color:#fff;cursor:pointer}
   function reviewKey(){return currentRecord?.builtIn?`builtin:${currentBuiltInKey}`:(currentId?`published:${currentId}`:(currentRecord?.id||'unknown'));}
   function getReviews(){try{return JSON.parse(localStorage.getItem('toryakReviews_'+reviewKey())||'{"ratings":[],"comments":[]}');}catch(_){return{ratings:[],comments:[]};}}
   function saveReviews(v){try{localStorage.setItem('toryakReviews_'+reviewKey(),JSON.stringify(v));}catch(_){} }
+  let cloudReviewLoadedKey='',cloudReviewLoadingKey='';
+  function loadPublishedModelComments(){
+    const key=reviewKey();
+    if(!reviewPanel||!currentId||currentRecord?.builtIn||!window.tgCloud||cloudReviewLoadedKey===key||cloudReviewLoadingKey===key)return;
+    cloudReviewLoadingKey=key;
+    const status=reviewPanel.querySelector('.explore-review-status');
+    status.textContent='جار تحميل التعليقات...';
+    window.tgCloud.getComments(currentId,'model').then(remote=>{
+      if(reviewKey()!==key)return;
+      const data=getReviews(),merged=new Map();
+      (data.comments||[]).filter(comment=>!comment.cloud).forEach((comment,index)=>merged.set('local:'+index,comment));
+      (remote||[]).forEach(comment=>merged.set('cloud:'+comment.id,{id:comment.id,author:comment.name||'مستخدم',text:comment.text||'',at:comment.createdAt,cloud:true}));
+      data.comments=Array.from(merged.values());saveReviews(data);cloudReviewLoadedKey=key;
+      status.textContent='';renderReviews();
+    }).catch(error=>{
+      if(reviewKey()===key)status.textContent=window.tgCloudErrorMessage?window.tgCloudErrorMessage(error):'تعذر تحميل التعليقات. حاول مجددًا.';
+    }).finally(()=>{if(cloudReviewLoadingKey===key)cloudReviewLoadingKey='';});
+  }
   function renderReviews(){
     if(!reviewPanel)return;setReviewLabels();const data=getReviews();const ratings=data.ratings.map(Number).filter(n=>n>=1&&n<=5);const avg=ratings.length?ratings.reduce((a,b)=>a+b,0)/ratings.length:0;const rating=reviewPanel.querySelector('.explore-review-rating');rating.innerHTML='';let last=ratings.at(-1)||0;for(let i=1;i<=5;i++){const b=document.createElement('button');b.type='button';b.className='explore-review-star'+(i<=last?' active':'');b.textContent='★';b.addEventListener('click',()=>{const x=getReviews();x.ratings.push(i);saveReviews(x);renderReviews();});rating.appendChild(b);}reviewPanel.querySelector('.explore-review-summary').textContent=ratings.length?`${avg.toFixed(1)} / 5 • ${ratings.length}`:tt('noRating');const list=reviewPanel.querySelector('.explore-review-list');list.innerHTML='';if(!data.comments.length){const n=document.createElement('div');n.className='explore-review-empty';n.textContent=tt('none');list.appendChild(n);}else{data.comments.slice().reverse().forEach(c=>{const item=document.createElement('div');item.className='explore-review-comment';item.innerHTML=`<div class="explore-review-comment-head"><span></span><span></span></div><div class="explore-review-comment-body"></div>`;item.querySelector('.explore-review-comment-head span').textContent=c.author||'Guest';item.querySelectorAll('.explore-review-comment-head span')[1].textContent=c.at?new Date(c.at).toLocaleString():'';item.querySelector('.explore-review-comment-body').textContent=c.text||'';list.appendChild(item);});}
+    loadPublishedModelComments();
   }
-  function postComment(){if(!reviewPanel)return;const input=reviewPanel.querySelector('.explore-review-input');const text=String(input.value||'').trim();if(!text)return;const x=getReviews();let author='Guest';try{const a=window.getAuthState?.();if(a?.loggedIn)author=a.provider||'User';}catch(_){}x.comments.push({author,text,at:new Date().toISOString()});saveReviews(x);input.value='';renderReviews();}
+  async function postComment(){
+    if(!reviewPanel)return;
+    const input=reviewPanel.querySelector('.explore-review-input'),button=reviewPanel.querySelector('.explore-review-post'),status=reviewPanel.querySelector('.explore-review-status'),text=String(input.value||'').trim();
+    if(!text){input.focus();status.textContent='اكتب تعليقًا من حرف إلى 500 حرف.';return;}
+    if(text.length>500){status.textContent='التعليق أطول من الحد المسموح (500 حرف).';return;}
+    let author='Guest';try{const me=window.__me&&window.__me();if(me&&me.name)author=me.name;}catch(_){}
+    if(currentId&&!currentRecord?.builtIn){
+      button.disabled=true;status.textContent='جار إرسال التعليق...';
+      const slowTimer=setTimeout(()=>{status.textContent='ما زال الاتصال بخادم الموقع جاريًا؛ انتظر قليلًا ولا تغلق الصفحة...';},1200);
+      try{
+        if(!window.tgCloud)throw new Error('no-cloud');
+        const id='comment-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),at=new Date().toISOString();
+        await window.tgCloud.putComment({id,modelId:currentId,name:author,text,createdAt:at});
+        const data=getReviews();data.comments.push({id,author,text,at,cloud:true});saveReviews(data);
+        cloudReviewLoadedKey=reviewKey();input.value='';status.textContent='تم نشر التعليق.';
+        renderReviews();
+      }catch(error){status.textContent=window.tgCloudErrorMessage?window.tgCloudErrorMessage(error):'تعذر إرسال التعليق. حاول مجددًا.';}
+      finally{clearTimeout(slowTimer);button.disabled=false;}
+      return;
+    }
+    const data=getReviews();data.comments.push({author,text,at:new Date().toISOString()});saveReviews(data);input.value='';status.textContent='';renderReviews();
+  }
 
   // Use this exact viewer for both built-in models and user-published projects.
   window.openExploreModal=openViewer;
@@ -6549,7 +6615,7 @@ a{color:#fff;cursor:pointer}
     'اعرض فكرتك':'Show your idea',
     'اسم الفكرة':'Idea title',
     'اكتب اسم فكرتك':'Enter your idea title',
-    'وصف الفكرة (اختياري)':'Idea description (optional)',
+    'وصف الفكرة':'Idea description',
     'صف فكرتك الفنية':'Describe your art idea',
     'اختر صورًا لعرض فكرتك':'Choose images for your idea',
     'الحد الأقصى 25 MB لكل صورة. يمكنك اختيار عدة صور.':'Maximum 25 MB per image. You can select multiple images.',
@@ -6646,7 +6712,7 @@ a{color:#fff;cursor:pointer}
     'الاستوديو جاهز':'Studio ready',
     'عنوان المشروع...':'Project title...',
     'اكتب عنوان المشروع بحرية':'Enter project title',
-    'وصف المشروع (اختياري)':'Project description (optional)',
+    'وصف المشروع':'Project description',
     'مسدس pistol مسدس خدمة':'Service Pistol pistol',
     'بحث عن نموذج ثلاثي الأبعاد...':'Search for a 3D model...',
     'حدث خطأ أثناء تجهيز النموذج.':'An error occurred while preparing the model.',
@@ -6666,7 +6732,7 @@ a{color:#fff;cursor:pointer}
     'الصفحة الرئيسية':'首页','تسجيل الدخول':'登录','الترجمة':'语言','إنشاء مشروع (3D)':'创建 3D 项目',
     'لعبة إكس - أو':'井字棋','تفادي السيارات':'躲避汽车','مختبر الفن':'艺术实验室',
     'ابحث عن فكرة فنية...':'搜索艺术创意...','خيارات مختبر الفن':'艺术实验室选项','اعرض فكرتك':'展示你的创意',
-    'اسم الفكرة':'创意名称','اكتب اسم فكرتك':'输入创意名称','وصف الفكرة (اختياري)':'创意描述（可选）',
+    'اسم الفكرة':'创意名称','اكتب اسم فكرتك':'输入创意名称','وصف الفكرة':'创意描述',
     'صف فكرتك الفنية':'描述你的艺术创意','اختر صورًا لعرض فكرتك':'选择创意图片','نشر الفكرة':'发布创意',
     'اكتب اسم النموذج واضغط Enter للانتقال إلى صفحة النماذج ثلاثية الأبعاد':'输入模型名称并按 Enter 打开 3D 模型页面',
     'ابحث عن نموذج ثلاثي الأبعاد...':'搜索 3D 模型...','نماذج ثلاثية الأبعاد':'3D 模型','رجوع':'返回',
@@ -6689,7 +6755,7 @@ a{color:#fff;cursor:pointer}
     'المشاريع المنشورة محلياً:':'本地发布项目：','خاصية التفكيك (Explode):':'爆炸分解：','تفكيك / تجميع المجسم':'分解 / 组合模型',
     'تلوين المجسم:':'模型颜色：','الحجم:':'大小：','تكبير (+)':'放大 (+)','تصغير (-)':'缩小 (-)','شدة إضاءة الاستوديو:':'工作室灯光强度：',
     'الحركة:':'动作：','تشغيل / إيقاف الدوران':'切换旋转','الاستوديو جاهز':'工作室已准备好','عنوان المشروع...':'项目标题...','اكتب عنوان المشروع بحرية':'输入项目标题',
-    'وصف المشروع (اختياري)':'项目描述（可选）','حدث خطأ أثناء تجهيز النموذج.':'准备模型时发生错误。','تعذر قراءة ملف المجسم. جرّب إغلاق النافذة وفتحها من جديد.':'无法读取模型文件。请关闭并重新打开窗口。',
+    'وصف المشروع':'项目描述','حدث خطأ أثناء تجهيز النموذج.':'准备模型时发生错误。','تعذر قراءة ملف المجسم. جرّب إغلاق النافذة وفتحها من جديد.':'无法读取模型文件。请关闭并重新打开窗口。',
     'تعذر تحميل المجسم':'无法下载模型','بدأ تحميل المجسم':'已开始下载模型','حدث خطأ أثناء تجهيز النموذج.':'准备模型时发生错误。'
   }
   ;
@@ -6698,7 +6764,7 @@ a{color:#fff;cursor:pointer}
   const ur = {
     'الصفحة الرئيسية':'ہوم','تسجيل الدخول':'سائن اِن','الترجمة':'زبان','إنشاء مشروع (3D)':'3D پروجیکٹ بنائیں','لعبة إكس - أو':'ٹک ٹیک ٹو',
     'تفادي السيارات':'گاڑیوں سے بچیں','مختبر الفن':'آرٹ لیب','ابحث عن فكرة فنية...':'آرٹ کا خیال تلاش کریں...','خيارات مختبر الفن':'آرٹ لیب کے اختیارات','اعرض فكرتك':'اپنا خیال دکھائیں',
-    'اسم الفكرة':'خیال کا عنوان','اكتب اسم فكرتك':'اپنے خیال کا عنوان لکھیں','وصف الفكرة (اختياري)':'خیال کی تفصیل (اختیاری)',
+    'اسم الفكرة':'خیال کا عنوان','اكتب اسم فكرتك':'اپنے خیال کا عنوان لکھیں','وصف الفكرة':'خیال کی تفصیل',
     'صف فكرتك الفنية':'اپنے فن کے خیال کی وضاحت کریں','اختر صورًا لعرض فكرتك':'اپنے خیال کی تصاویر منتخب کریں','نشر الفكرة':'خیال شائع کریں',
     'اكتب اسم النموذج واضغط Enter للانتقال إلى صفحة النماذج ثلاثية الأبعاد':'ماڈل کا نام لکھیں اور 3D ماڈلز کا صفحہ کھولنے کے لیے Enter دبائیں',
     'ابحث عن نموذج ثلاثي الأبعاد...':'3D ماڈل تلاش کریں...','نماذج ثلاثية الأبعاد':'3D ماڈلز','رجوع':'واپس','مسدس خدمة':'سروس پستول','نموذج ثلاثي الأبعاد مرفق بالموقع':'ویب سائٹ میں شامل 3D ماڈل','استكشاف':'دریافت',
@@ -6710,14 +6776,14 @@ a{color:#fff;cursor:pointer}
     'الخامة الأصلية':'اصل میٹیریل','المعدن والخشونة':'دھات اور کھردرا پن','ألوان':'رنگ','▶ تشغيل':'▶ چلائیں','⏸ إيقاف':'⏸ روکیں','لون المجسم':'ماڈل کا رنگ','استوديو التحكم بالمجسمات':'3D ماڈل اسٹوڈیو','تحميل المشروع':'پروجیکٹ ڈاؤن لوڈ کریں','إغلاق الاستوديو':'اسٹوڈیو بند کریں',
     'نماذج سريعة للبحث:':'فوری ماڈل تلاش:','أجهزة:':'آلات:','ساعة، هاتف، سماعة':'گھڑی، فون، ہیڈسیٹ','أخرى:':'دیگر:','روبوت، خوذة':'روبوٹ، ہیلمٹ','أشكال هندسية:':'ہندسی اشکال:','مكعب، هرم، كرة':'مکعب، اہرام، کرہ',
     'إنشاء مشروع 3D':'3D پروجیکٹ بنائیں','اسحب ملف 3D هنا أو اضغط للاختيار':'3D فائل یہاں گھسیٹیں یا منتخب کرنے کے لیے کلک کریں','المدعوم: GLB / GLTF / OBJ':'سپورٹ: GLB / GLTF / OBJ','لم يتم اختيار ملف بعد':'ابھی کوئی فائل منتخب نہیں ہوئی','مشروع جديد':'نیا پروجیکٹ','نشر المشروع ':'پروجیکٹ شائع کریں ','أنيميشن وتحريك المجسم':'ماڈل اینیمیشن','↻ دوران':'↻ گھمائیں','↻ دوران':'↻ گھمائیں','↕ طفو':'↕ تیرنا','◌ عرض':'◌ معائنہ','المشاريع المنشورة محلياً: 0':'مقامی طور پر شائع شدہ پروجیکٹس: 0','المشاريع المنشورة محلياً:':'مقامی طور پر شائع شدہ پروجیکٹس:','خاصية التفكيك (Explode):':'ماڈل الگ کرنا:','تفكيك / تجميع المجسم':'ماڈل الگ / جوڑیں',
-    'تلوين المجسم:':'ماڈل کا رنگ:','الحجم:':'سائز:','تكبير (+)':'بڑا کریں (+)','تصغير (-)':'چھوٹا کریں (-)','شدة إضاءة الاستوديو:':'اسٹوڈیو لائٹنگ:','الحركة:':'حرکت:','تشغيل / إيقاف الدوران':'گردش آن / آف','الاستوديو جاهز':'اسٹوڈیو تیار ہے','عنوان المشروع...':'پروجیکٹ کا عنوان...','اكتب عنوان المشروع بحرية':'پروجیکٹ کا عنوان لکھیں','وصف المشروع (اختياري)':'پروجیکٹ کی تفصیل (اختیاری)',
+    'تلوين المجسم:':'ماڈل کا رنگ:','الحجم:':'سائز:','تكبير (+)':'بڑا کریں (+)','تصغير (-)':'چھوٹا کریں (-)','شدة إضاءة الاستوديو:':'اسٹوڈیو لائٹنگ:','الحركة:':'حرکت:','تشغيل / إيقاف الدوران':'گردش آن / آف','الاستوديو جاهز':'اسٹوڈیو تیار ہے','عنوان المشروع...':'پروجیکٹ کا عنوان...','اكتب عنوان المشروع بحرية':'پروجیکٹ کا عنوان لکھیں','وصف المشروع':'پروجیکٹ کی تفصیل',
     'حدث خطأ أثناء تجهيز النموذج.':'ماڈل تیار کرتے وقت خرابی ہوئی۔','تعذر قراءة ملف المجسم. جرّب إغلاق النافذة وفتحها من جديد.':'ماڈل فائل نہیں پڑھی جا سکی۔ ونڈو بند کرکے دوبارہ کھولیں۔','تعذر تحميل المجسم':'ماڈل ڈاؤن لوڈ نہیں ہو سکا','بدأ تحميل المجسم':'ماڈل ڈاؤن لوڈ شروع ہوگیا','حدث خطأ أثناء تجهيز النموذج.':'ماڈل تیار کرتے وقت خرابی ہوئی۔'
   };
 
   // French
   const fr = {
     'الصفحة الرئيسية':'Accueil','تسجيل الدخول':'Se connecter','الترجمة':'Langue','إنشاء مشروع (3D)':'Créer un projet 3D','مختبر الفن':'Laboratoire d’art','ابحث عن فكرة فنية...':'Rechercher une idée artistique...','خيارات مختبر الفن':'Options du laboratoire d’art','اعرض فكرتك':'Présentez votre idée',
-    'اسم الفكرة':'Titre de l’idée','اكتب اسم فكرتك':'Saisissez le titre de votre idée','وصف الفكرة (اختياري)':'Description de l’idée (facultatif)',
+    'اسم الفكرة':'Titre de l’idée','اكتب اسم فكرتك':'Saisissez le titre de votre idée','وصف الفكرة':'Description de l’idée',
     'صف فكرتك الفنية':'Décrivez votre idée artistique','اختر صورًا لعرض فكرتك':'Choisissez des images pour votre idée','نشر الفكرة':'Publier l’idée',
     'لعبة إكس - أو':'Morpion','تفادي السيارات':'Éviter les voitures',
     'اكتب اسم النموذج واضغط Enter للانتقال إلى صفحة النماذج ثلاثية الأبعاد':'Saisissez un nom de modèle puis appuyez sur Entrée pour ouvrir les modèles 3D','ابحث عن نموذج ثلاثي الأبعاد...':'Rechercher un modèle 3D...','نماذج ثلاثية الأبعاد':'Modèles 3D','رجوع':'Retour',
@@ -6727,7 +6793,7 @@ a{color:#fff;cursor:pointer}
     'تحميل المجسم':'Télécharger le modèle','إغلاق':'Fermer','جارٍ تجهيز المجسم...':'Préparation du modèle...','اسحب بالماوس يمين/يسار وفوق/تحت لتدوير المجسم • عجلة الماوس للتكبير والتصغير':'Faites glisser la souris pour faire pivoter • Utilisez la molette pour zoomer','الخامة الأصلية':'Matériau d’origine','المعدن والخشونة':'Métal et rugosité','ألوان':'Couleurs','▶ تشغيل':'▶ Lire','⏸ إيقاف':'⏸ Pause','لون المجسم':'Couleur du modèle',
     'استوديو التحكم بالمجسمات':'Studio de modèles 3D','تحميل المشروع':'Télécharger le projet','إغلاق الاستوديو':'Fermer le studio','نماذج سريعة للبحث:':'Recherche rapide de modèles :','أجهزة:':'Appareils :','ساعة، هاتف، سماعة':'Montre, téléphone, casque audio','أخرى:':'Autres :','روبوت، خوذة':'Robot, casque','أشكال هندسية:':'Formes géométriques :','مكعب، هرم، كرة':'Cube, pyramide, sphère',
     'إنشاء مشروع 3D':'Créer un projet 3D','اسحب ملف 3D هنا أو اضغط للاختيار':'Faites glisser un fichier 3D ici ou cliquez pour choisir','المدعوم: GLB / GLTF / OBJ':'Pris en charge : GLB / GLTF / OBJ','لم يتم اختيار ملف بعد':'Aucun fichier sélectionné','مشروع جديد':'Nouveau projet','نشر المشروع ':'Publier le projet ','أنيميشن وتحريك المجسم':'Animation du modèle','↻ دوران':'↻ Rotation','↕ طفو':'↕ Flottement','◌ عرض':'◌ Inspection','المشاريع المنشورة محلياً: 0':'Projets publiés localement : 0','المشاريع المنشورة محلياً:':'Projets publiés localement :','خاصية التفكيك (Explode):':'Explosion :','تفكيك / تجميع المجسم':'Dissocier / assembler le modèle',
-    'تلوين المجسم:':'Couleur du modèle :','الحجم:':'Taille :','تكبير (+)':'Agrandir (+)','تصغير (-)':'Réduire (-)','شدة إضاءة الاستوديو:':'Intensité lumineuse du studio :','الحركة:':'Mouvement :','تشغيل / إيقاف الدوران':'Activer / désactiver la rotation','الاستوديو جاهز':'Studio prêt','عنوان المشروع...':'Titre du projet...','اكتب عنوان المشروع بحرية':'Saisissez librement le titre du projet','وصف المشروع (اختياري)':'Description du projet (facultatif)',
+    'تلوين المجسم:':'Couleur du modèle :','الحجم:':'Taille :','تكبير (+)':'Agrandir (+)','تصغير (-)':'Réduire (-)','شدة إضاءة الاستوديو:':'Intensité lumineuse du studio :','الحركة:':'Mouvement :','تشغيل / إيقاف الدوران':'Activer / désactiver la rotation','الاستوديو جاهز':'Studio prêt','عنوان المشروع...':'Titre du projet...','اكتب عنوان المشروع بحرية':'Saisissez librement le titre du projet','وصف المشروع':'Description du projet',
     'حدث خطأ أثناء تجهيز النموذج.':'Une erreur s’est produite pendant la préparation du modèle.','تعذر قراءة ملف المجسم. جرّب إغلاق النافذة وفتحها من جديد.':'Impossible de lire le fichier du modèle. Fermez puis rouvrez la fenêtre.','تعذر تحميل المجسم':'Impossible de télécharger le modèle','بدأ تحميل المجسم':'Téléchargement du modèle démarré','حدث خطأ أثناء تجهيز النموذج.':'Une erreur s’est produite pendant la préparation du modèle.'
   };
 
@@ -7507,6 +7573,7 @@ const TORYAK_ASSET_GLB_WATCH='';
       viewButton.focus({preventScroll:true});
     });
   }
+  let handlingModelPublish=false;
   window.addEventListener('message',async event=>{
     if(event.source!==frame.contentWindow)return;
     const data=event.data||{};
@@ -7529,21 +7596,21 @@ const TORYAK_ASSET_GLB_WATCH='';
     }
     if(data.type!=='TORYAK_PUBLISH_MODEL')return;
     const reply=(payload)=>frame.contentWindow?.postMessage({type:'TORYAK_PUBLISH_RESULT',...payload},'*');
+    if(handlingModelPublish){reply({success:false,message:'جارٍ حفظ المجسم بالفعل.'});return;}
     if(!data.modelBlob||typeof data.modelBlob.arrayBuffer!=='function'||!data.modelBlob.size){reply({success:false,message:'ملف المجسم غير صالح.'});return;}
     if(typeof isAllowedToPublish==='function'&&!isAllowedToPublish()){
       if(typeof showAuthForPublish==='function')showAuthForPublish();
       reply({success:false,message:'سجّل الدخول من الموقع أولاً.'});return;
     }
     const name=String(data.name||'').trim();
-    if(!name){reply({success:false,message:'اكتب اسم المجسم.'});return;}
+    const description=String(data.description||'').trim();
+    if(!name||name.length>90||!description||description.length>800){reply({success:false,message:'اكتب عنوانًا ووصفًا؛ العنوان حتى 90 حرفًا والوصف حتى 800 حرف.'});return;}
     const id=Date.now()+Math.floor(Math.random()*1000),safeName=name.replace(/[\\/:*?"<>|]+/g,'_')||'3d-model';
     const fileName=safeName+'.glb',createdAt=new Date().toISOString();
     const me=(window.__me&&window.__me())||{};
-    const record={id,name,description:String(data.description||''),fileName,modelExt:'glb',modelBlob:data.modelBlob,animationFrames:[],isCharacter:!!data.isCharacter,createdAt,owner:me.id||'',ownerName:me.name||'',ownerPhoto:me.photo||''};
+    const record={id,name,description,fileName,modelExt:'glb',modelBlob:data.modelBlob,animationFrames:[],isCharacter:!!data.isCharacter,createdAt,owner:me.id||'',ownerName:me.name||'',ownerPhoto:me.photo||''};
+    handlingModelPublish=true;
     try{
-      if(typeof window.tgNameTaken==='function'&&await window.tgNameTaken(name,null)){
-        throw new Error('هذا الاسم مطابق لاسم لعبة أو مجسم موجود.');
-      }
       const saved=await saveProjectRecord(record);
       if(!saved)throw new Error('تعذر حفظ ملف المجسم في قاعدة بيانات المتصفح.');
       const projects=typeof getPublishedProjects==='function'?getPublishedProjects():[];
@@ -7554,11 +7621,13 @@ const TORYAK_ASSET_GLB_WATCH='';
         localStorage.setItem('toryakProjects',JSON.stringify(compact));
       }
       let cloudSynced=false;
+      let cleanupIncomplete=false;
       if(window.tgCloud&&typeof window.tgCloud.ok==='function'){
         try{
           if(await window.tgCloud.ok()){
-            await window.tgCloud.putModel(record);
+            const result=await window.tgCloud.putModel(record);
             cloudSynced=true;
+            cleanupIncomplete=!!result.cleanupIncomplete;
             const ps=getPublishedProjects(),pi=ps.find(p=>Number(p.id)===Number(id));
             if(pi){
               pi.cloudSynced=true;
@@ -7577,12 +7646,13 @@ const TORYAK_ASSET_GLB_WATCH='';
       // The editor closes back into the model gallery after a successful publish.
       returnToModels=true;
       showPublishedModelSuccess(name,id,cloudSynced);
-      reply({success:true,name});
+      if(cleanupIncomplete&&typeof projectToast==='function')projectToast('تم النشر، لكن تعذر تنظيف الملف القديم.');
+      reply({success:true,name,cloudSynced,cleanupIncomplete});
     }catch(err){
       console.error('Scientist studio publish failed',err);
       if(typeof projectToast==='function')projectToast('تعذر حفظ المجسم: '+(err?.message||err));
       reply({success:false,message:err?.message||'تعذر حفظ المجسم.'});
-    }
+    }finally{handlingModelPublish=false;}
   });
   // The iframe shares the site's origin so the model loaders can fetch same-site assets normally.
   const binary=atob('PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImFyIiBkaXI9InJ0bCI+CjxoZWFkPgo8bWV0YSBjaGFyc2V0PSJVVEYtOCI+CjxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsIGluaXRpYWwtc2NhbGU9MSwgdmlld3BvcnQtZml0PWNvdmVyIj4KPHRpdGxlPlNjaWVudGlzdCAzRCBTdHVkaW88L3RpdGxlPgo8c2NyaXB0IHNyYz0iaHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvdGhyZWUuanMvcjEyOC90aHJlZS5taW4uanMiPjwvc2NyaXB0Pgo8c2NyaXB0IHNyYz0iaHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS90aHJlZUAwLjEyOC4wL2V4YW1wbGVzL2pzL2NvbnRyb2xzL09yYml0Q29udHJvbHMuanMiPjwvc2NyaXB0Pgo8c2NyaXB0IHNyYz0iaHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS90aHJlZUAwLjEyOC4wL2V4YW1wbGVzL2pzL2xvYWRlcnMvR0xURkxvYWRlci5qcyI+PC9zY3JpcHQ+CjxzY3JpcHQgc3JjPSJodHRwczovL2Nkbi5qc2RlbGl2ci5uZXQvbnBtL3RocmVlQDAuMTI4LjAvZXhhbXBsZXMvanMvZXhwb3J0ZXJzL0dMVEZFeHBvcnRlci5qcyI+PC9zY3JpcHQ+PHNjcmlwdD4oZnVuY3Rpb24oKXt0cnl7dmFyIEU9VEhSRUUuR0xURkV4cG9ydGVyO2lmKCFFfHxFLnByb3RvdHlwZS5fX3RnRml4KXJldHVybjt2YXIgbz1FLnByb3RvdHlwZS5wYXJzZTtFLnByb3RvdHlwZS5wYXJzZT1mdW5jdGlvbihpLGQsYSxiKXt2YXIgb3B0cz1hLGVyPW51bGw7aWYodHlwZW9mIGE9PT0nZnVuY3Rpb24nKXtlcj1hO29wdHM9Yjt9dHJ5e3JldHVybiBvLmNhbGwodGhpcyxpLGQsb3B0c3x8e30pO31jYXRjaChlKXtpZihlcillcihlKTtlbHNlIHRocm93IGU7fX07RS5wcm90b3R5cGUuX190Z0ZpeD0xO31jYXRjaChfKXt9fSkoKTs8L3NjcmlwdD4KPHNjcmlwdCBzcmM9Imh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9ucG0vdGhyZWVAMC4xMjguMC9leGFtcGxlcy9qcy9leHBvcnRlcnMvT0JKRXhwb3J0ZXIuanMiPjwvc2NyaXB0Pgo8c2NyaXB0IHNyYz0iaHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS90aHJlZUAwLjEyOC4wL2V4YW1wbGVzL2pzL2V4cG9ydGVycy9TVExFeHBvcnRlci5qcyI+PC9zY3JpcHQ+CjxzY3JpcHQgc3JjPSJodHRwczovL2Nkbi5qc2RlbGl2ci5uZXQvbnBtL3RocmVlQDAuMTI4LjAvZXhhbXBsZXMvanMvbGlicy9mZmxhdGUubWluLmpzIj48L3NjcmlwdD4KPHNjcmlwdCBzcmM9Imh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9ucG0vdGhyZWVAMC4xMjguMC9leGFtcGxlcy9qcy9sb2FkZXJzL0ZCWExvYWRlci5qcyI+PC9zY3JpcHQ+CjxzY3JpcHQgc3JjPSJodHRwczovL2Nkbi5qc2RlbGl2ci5uZXQvbnBtL3RocmVlQDAuMTI4LjAvZXhhbXBsZXMvanMvbG9hZGVycy9PQkpMb2FkZXIuanMiPjwvc2NyaXB0Pgo8c2NyaXB0IHNyYz0iaHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS90aHJlZUAwLjEyOC4wL2V4YW1wbGVzL2pzL2xvYWRlcnMvTVRMTG9hZGVyLmpzIj48L3NjcmlwdD4KPHNjcmlwdCBzcmM9Imh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9ucG0vdGhyZWVAMC4xMjguMC9leGFtcGxlcy9qcy9sb2FkZXJzL1NUTExvYWRlci5qcyI+PC9zY3JpcHQ+CjxzY3JpcHQgc3JjPSJodHRwczovL2Nkbi5qc2RlbGl2ci5uZXQvbnBtL3RocmVlQDAuMTI4LjAvZXhhbXBsZXMvanMvbG9hZGVycy9QTFlMb2FkZXIuanMiPjwvc2NyaXB0Pgo8c2NyaXB0IHNyYz0iaHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS90aHJlZUAwLjEyOC4wL2V4YW1wbGVzL2pzL2xvYWRlcnMvQ29sbGFkYUxvYWRlci5qcyI+PC9zY3JpcHQ+CjxzY3JpcHQgc3JjPSJodHRwczovL2Nkbi5qc2RlbGl2ci5uZXQvbnBtL3RocmVlQDAuMTI4LjAvZXhhbXBsZXMvanMvbG9hZGVycy9URFNMb2FkZXIuanMiPjwvc2NyaXB0Pgo8c2NyaXB0IHNyYz0iaHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS90aHJlZUAwLjEyOC4wL2V4YW1wbGVzL2pzL2xvYWRlcnMvRFJBQ09Mb2FkZXIuanMiPjwvc2NyaXB0Pgo8c2NyaXB0IHNyYz0iaHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS90aHJlZUAwLjEyOC4wL2V4YW1wbGVzL2pzL2xvYWRlcnMvM01GTG9hZGVyLmpzIj48L3NjcmlwdD4KPHNjcmlwdCBzcmM9Imh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9ucG0vdGhyZWVAMC4xMjguMC9leGFtcGxlcy9qcy9sb2FkZXJzL0FNRkxvYWRlci5qcyI+PC9zY3JpcHQ+CjxzY3JpcHQgc3JjPSJodHRwczovL2Nkbi5qc2RlbGl2ci5uZXQvbnBtL3RocmVlQDAuMTI4LjAvZXhhbXBsZXMvanMvbG9hZGVycy9WUk1MTG9hZGVyLmpzIj48L3NjcmlwdD4KPHNjcmlwdCBzcmM9Imh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9ucG0vanN6aXBAMy4xMC4xL2Rpc3QvanN6aXAubWluLmpzIj48L3NjcmlwdD4KPHN0eWxlPgo6cm9vdHstLWJnOiMwNTA1MDU7LS1mZzojZmZmOy0tZ2xhc3M6cmdiYSgyNTUsMjU1LDI1NSwuMDcpOy0tbGluZTpyZ2JhKDI1NSwyNTUsMjU1LC4yMik7LS1zb2Z0OnJnYmEoMjU1LDI1NSwyNTUsLjU1KTtjb2xvci1zY2hlbWU6ZGFya30KQG1lZGlhKHByZWZlcnMtY29sb3Itc2NoZW1lOmxpZ2h0KXs6cm9vdHstLWJnOiNmMmYyZjI7LS1mZzojMDAwOy0tZ2xhc3M6cmdiYSgwLDAsMCwuMDUpOy0tbGluZTpyZ2JhKDAsMCwwLC4yMik7LS1zb2Z0OnJnYmEoMCwwLDAsLjU1KTtjb2xvci1zY2hlbWU6bGlnaHR9fQoqe2JveC1zaXppbmc6Ym9yZGVyLWJveDttYXJnaW46MDtwYWRkaW5nOjA7Zm9udC1mYW1pbHk6J1NlZ29lIFVJJyxUYWhvbWEsQXJpYWwsc2Fucy1zZXJpZn0KOnJvb3R7Ym94LXNpemluZzpib3JkZXItYm94O3BhZGRpbmctdG9wOmVudihzYWZlLWFyZWEtaW5zZXQtdG9wLDBweCk7cGFkZGluZy1ib3R0b206ZW52KHNhZmUtYXJlYS1pbnNldC1ib3R0b20sMHB4KX0KaHRtbCxib2R5e2hlaWdodDoxMDAlO2JhY2tncm91bmQ6cmFkaWFsLWdyYWRpZW50KGNpcmNsZSBhdCA0MCUgNDUlLHZhcigtLWdsYXNzKSx2YXIoLS1iZykgNzAlKSB2YXIoLS1iZyk7Y29sb3I6dmFyKC0tZmcpO292ZXJmbG93OmhpZGRlbn0KY2FudmFzI2N7cG9zaXRpb246Zml4ZWQ7aW5zZXQ6MDt3aWR0aDoxMDAlO2hlaWdodDoxMDAlO2Rpc3BsYXk6YmxvY2s7dG91Y2gtYWN0aW9uOm5vbmV9Ci5nbGFzc3tiYWNrZ3JvdW5kOnZhcigtLWdsYXNzKTtib3JkZXI6MXB4IHNvbGlkIHZhcigtLWxpbmUpO2JvcmRlci1yYWRpdXM6MThweDtiYWNrZHJvcC1maWx0ZXI6Ymx1cigxNHB4KTstd2Via2l0LWJhY2tkcm9wLWZpbHRlcjpibHVyKDE0cHgpfQojdG9we3Bvc2l0aW9uOmZpeGVkO3RvcDpjYWxjKDEycHggKyBlbnYoc2FmZS1hcmVhLWluc2V0LXRvcCwwcHgpKTtsZWZ0OjEycHg7cGFkZGluZzoxMHB4IDE2cHg7ZGlzcGxheTpmbGV4O2dhcDoxMHB4O2FsaWduLWl0ZW1zOmNlbnRlcjt6LWluZGV4OjU7Zm9udC1zaXplOi44NXJlbX0KI3NpZGV7cG9zaXRpb246Zml4ZWQ7dG9wOmNhbGMoMTJweCArIGVudihzYWZlLWFyZWEtaW5zZXQtdG9wLDBweCkpO3JpZ2h0OjEycHg7d2lkdGg6MzMwcHg7Ym90dG9tOjEycHg7b3ZlcmZsb3c6YXV0bztkaXNwbGF5OmZsZXg7ZmxleC1kaXJlY3Rpb246Y29sdW1uO2dhcDoxMHB4O3otaW5kZXg6NX0KLmNhcmR7cGFkZGluZzoxMnB4fQouY2FyZCBoM3tmb250LXNpemU6Ljk1cmVtO21hcmdpbi1ib3R0b206OHB4O2Rpc3BsYXk6ZmxleDtqdXN0aWZ5LWNvbnRlbnQ6c3BhY2UtYmV0d2Vlbn0KLmNhcmQgaDMgc21hbGx7Y29sb3I6dmFyKC0tc29mdCk7Zm9udC13ZWlnaHQ6NDAwfQoucm93e2Rpc3BsYXk6ZmxleDtnYXA6NnB4O2ZsZXgtd3JhcDp3cmFwO21hcmdpbi10b3A6NnB4fQpidXR0b24sc2VsZWN0LGlucHV0W3R5cGU9dGV4dF17Zm9udDppbmhlcml0O2ZvbnQtc2l6ZTouNzhyZW07Y29sb3I6dmFyKC0tZmcpO2JhY2tncm91bmQ6dHJhbnNwYXJlbnQ7Ym9yZGVyOjFweCBzb2xpZCB2YXIoLS1saW5lKTtib3JkZXItcmFkaXVzOjk5OXB4O3BhZGRpbmc6NnB4IDExcHg7Y3Vyc29yOnBvaW50ZXJ9CmlucHV0W3R5cGU9dGV4dF17d2lkdGg6MTAwJTtib3JkZXItcmFkaXVzOjEycHg7Y3Vyc29yOnRleHR9CmJ1dHRvbjpob3ZlcntiYWNrZ3JvdW5kOnZhcigtLWdsYXNzKX0KLm9ue2JhY2tncm91bmQ6dmFyKC0tZmcpIWltcG9ydGFudDtjb2xvcjp2YXIoLS1iZykhaW1wb3J0YW50fQouYmlne3dpZHRoOjEwMCU7YmFja2dyb3VuZDp2YXIoLS1mZyk7Y29sb3I6dmFyKC0tYmcpO2ZvbnQtd2VpZ2h0OjcwMDtwYWRkaW5nOjlweH0KLnN3e3dpZHRoOjI2cHg7aGVpZ2h0OjI2cHg7cGFkZGluZzowO2JvcmRlci1yYWRpdXM6NTAlfQppbnB1dFt0eXBlPWNvbG9yXXt3aWR0aDozMHB4O2hlaWdodDoyNnB4O2JvcmRlcjoxcHggc29saWQgdmFyKC0tbGluZSk7YmFja2dyb3VuZDpub25lO2JvcmRlci1yYWRpdXM6OHB4O3BhZGRpbmc6MH0KaW5wdXRbdHlwZT1yYW5nZV17ZmxleDoxO2FjY2VudC1jb2xvcjp2YXIoLS1mZyl9Ci5zdHtmb250LXNpemU6LjcycmVtO2NvbG9yOnZhcigtLXNvZnQpO21hcmdpbi10b3A6NnB4O2xpbmUtaGVpZ2h0OjEuNTttaW4taGVpZ2h0OjEuMWVtfQouZHJvcHt3aWR0aDoxMDRweDtoZWlnaHQ6MTA0cHg7ZmxleDowIDAgMTA0cHg7Ym9yZGVyOjFweCBkYXNoZWQgdmFyKC0tbGluZSk7Ym9yZGVyLXJhZGl1czoxNHB4O2Rpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7anVzdGlmeS1jb250ZW50OmNlbnRlcjtmb250LXNpemU6LjdyZW07Y29sb3I6dmFyKC0tc29mdCk7dGV4dC1hbGlnbjpjZW50ZXI7Y3Vyc29yOnBvaW50ZXI7b3ZlcmZsb3c6aGlkZGVuO2JhY2tncm91bmQ6dmFyKC0tZ2xhc3MpO2xpbmUtaGVpZ2h0OjEuNX0KLmRyb3AgaW1ne3dpZHRoOjEwMCU7aGVpZ2h0OjEwMCU7b2JqZWN0LWZpdDpjb3Zlcn0KLmxpYntkaXNwbGF5OmdyaWQ7Z3JpZC10ZW1wbGF0ZS1jb2x1bW5zOjFmciAxZnI7Z2FwOjhweDttYXJnaW4tdG9wOjhweH0KLmFje2JvcmRlcjoxcHggc29saWQgdmFyKC0tbGluZSk7Ym9yZGVyLXJhZGl1czoxMnB4O292ZXJmbG93OmhpZGRlbjtjdXJzb3I6cG9pbnRlcjtiYWNrZ3JvdW5kOnZhcigtLWdsYXNzKX0KLmFjLm9ue291dGxpbmU6MnB4IHNvbGlkIHZhcigtLWZnKX0KLmFjIC5wdnthc3BlY3QtcmF0aW86MS8xO2JhY2tncm91bmQ6bGluZWFyLWdyYWRpZW50KHZhcigtLWdsYXNzKSx0cmFuc3BhcmVudCk7ZGlzcGxheTpmbGV4O2FsaWduLWl0ZW1zOmZsZXgtZW5kO3BhZGRpbmc6NnB4O2ZvbnQtc2l6ZToxLjFyZW19Ci5hYyAubm17cGFkZGluZzo2cHggOHB4O2ZvbnQtc2l6ZTouNzRyZW07Ym9yZGVyLXRvcDoxcHggc29saWQgdmFyKC0tbGluZSl9Ci5tcntkaXNwbGF5OmZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2dhcDo2cHg7bWFyZ2luLXRvcDo2cHg7Zm9udC1zaXplOi43MnJlbX0ubXIgc3BhbntmbGV4OjE7b3ZlcmZsb3c6aGlkZGVuO3RleHQtb3ZlcmZsb3c6ZWxsaXBzaXM7d2hpdGUtc3BhY2U6bm93cmFwfQpAbWVkaWEobWF4LXdpZHRoOjgyMHB4KXsjc2lkZXt0b3A6YXV0bztsZWZ0OjhweDtyaWdodDo4cHg7d2lkdGg6YXV0bzttYXgtaGVpZ2h0OjQ2dmg7Ym90dG9tOmNhbGMoOHB4ICsgZW52KHNhZmUtYXJlYS1pbnNldC1ib3R0b20sMHB4KSl9I3RvcHtsZWZ0OjhweDt0b3A6Y2FsYyg4cHggKyBlbnYoc2FmZS1hcmVhLWluc2V0LXRvcCwwcHgpKX19Cjwvc3R5bGU+CjwvaGVhZD4KPGJvZHk+CjxjYW52YXMgaWQ9ImMiPjwvY2FudmFzPgo8ZGl2IGlkPSJ0b3AiIGNsYXNzPSJnbGFzcyI+PGI+U0NJRU5USVNUIDNEPC9iPjxzcGFuIHN0eWxlPSJjb2xvcjp2YXIoLS1zb2Z0KSI+QUkgwrcgNEvigJM4Szwvc3Bhbj48YnV0dG9uIHR5cGU9ImJ1dHRvbiIgaWQ9ImJhY2tUb1NpdGVCdG4iIGNsYXNzPSJiaWciIHN0eWxlPSJ3aWR0aDphdXRvO3BhZGRpbmc6N3B4IDEycHgiPtin2YTYudmI2K/YqSDZhNmE2YXZiNmC2Lk8L2J1dHRvbj48L2Rpdj4KPGFzaWRlIGlkPSJzaWRlIj4KIDxzZWN0aW9uIGNsYXNzPSJjYXJkIGdsYXNzIj48aDM+R2VvbWV0cnkgPHNtYWxsPtiw2YPYp9ihINin2LXYt9mG2KfYudmKPC9zbWFsbD48L2gzPgogIDxkaXYgY2xhc3M9InJvdyIgc3R5bGU9ImZsZXgtd3JhcDpub3dyYXA7YWxpZ24taXRlbXM6c3RyZXRjaCI+PGRpdiBjbGFzcz0iZHJvcCIgaWQ9ImRyb3AiIHRpdGxlPSLYtti5INin2YTYtdmI2LHYqSDZh9mG2KciPjxzcGFuPtin2LPYrdioINi12YjYsdipINmH2YbYpzxicj7Yo9mIINin2LbYuti3PC9zcGFuPjwvZGl2PjxkaXYgc3R5bGU9ImZsZXg6MTtkaXNwbGF5OmZsZXg7ZmxleC1kaXJlY3Rpb246Y29sdW1uO2dhcDo2cHgiPjxpbnB1dCB0eXBlPSJ0ZXh0IiBpZD0icHJvbXB0IiBwbGFjZWhvbGRlcj0i2YjYtdmBINin2YTZhdis2LPZhSAo2KfYrtiq2YrYp9ix2YopIj48YnV0dG9uIGlkPSJiYWNrIj7Zhdiz2K0g2KfZhNmF2KzYs9mFPC9idXR0b24+PC9kaXY+PGlucHV0IHR5cGU9ImZpbGUiIGlkPSJpbWciIGFjY2VwdD0iaW1hZ2UvKiIgaGlkZGVuPjwvZGl2PgogIDxkaXYgY2xhc3M9InJvdyI+PGJ1dHRvbiBjbGFzcz0iYmlnIiBpZD0iZ2VuIj7YrdmI2ZHZhCDYp9mE2LXZiNix2Kkg2KXZhNmJINmF2KzYs9mFINmI2KfZgti52Yo8L2J1dHRvbj48L2Rpdj4KICA8ZGl2IGNsYXNzPSJzdCIgaWQ9ImFpU3QiPjwvZGl2Pjwvc2VjdGlvbj4KIDxzZWN0aW9uIGNsYXNzPSJjYXJkIGdsYXNzIj48aDM+TWF0ZXJpYWwgPHNtYWxsPtin2YTYqtmE2YjZitmGPC9zbWFsbD48L2gzPgogIDxkaXYgY2xhc3M9InJvdyIgaWQ9Im1vZGVzIj48YnV0dG9uIGRhdGEtbT0ib3JiaXQiIGNsYXNzPSJvbiI+2KrYr9mI2YrYsTwvYnV0dG9uPjxidXR0b24gZGF0YS1tPSJwZW4iPuKcjiDZgtmE2YU8L2J1dHRvbj48YnV0dG9uIGRhdGEtbT0iZmlsbCI+2KrYudio2KbYqSDYrNiy2KE8L2J1dHRvbj48YnV0dG9uIGlkPSJhbGwiPtmE2YjZkdmGINin2YTZg9mEPC9idXR0b24+PC9kaXY+CiAgPGRpdiBjbGFzcz0icm93IiBpZD0ic3dzIj48L2Rpdj4KICA8ZGl2IGNsYXNzPSJyb3ciIHN0eWxlPSJhbGlnbi1pdGVtczpjZW50ZXIiPjxpbnB1dCB0eXBlPSJjb2xvciIgaWQ9ImNvbCIgdmFsdWU9IiNmZjNiMzAiPjxzcGFuIHN0eWxlPSJmb250LXNpemU6LjcycmVtO2NvbG9yOnZhcigtLXNvZnQpIj7Yrdis2YUg2KfZhNmC2YTZhTwvc3Bhbj48aW5wdXQgdHlwZT0icmFuZ2UiIGlkPSJzaXplIiBtaW49IjQiIG1heD0iNjAiIHZhbHVlPSIyMiI+PC9kaXY+CiAgPGRpdiBjbGFzcz0icm93IiBpZD0iZ3NoYXBlIiBzdHlsZT0iYWxpZ24taXRlbXM6Y2VudGVyIj48c3BhbiBzdHlsZT0iZm9udC1zaXplOi43MnJlbTtjb2xvcjp2YXIoLS1zb2Z0KSI+2KfZhNij2LHYttmK2KkgKNin2YTYtNmD2YQg2YjYp9mE2YTZiNmGKTwvc3Bhbj48YnV0dG9uIGRhdGEtZz0iY2lyY2xlIiBjbGFzcz0ib24iPtiv2KfYptix2Kk8L2J1dHRvbj48YnV0dG9uIGRhdGEtZz0ic3F1YXJlIj7Zhdix2KjYuTwvYnV0dG9uPjxidXR0b24gZGF0YS1nPSJoZXgiPtiz2K/Yp9iz2Yo8L2J1dHRvbj48YnV0dG9uIGRhdGEtZz0ibm9uZSI+2KjYr9mI2YY8L2J1dHRvbj48aW5wdXQgdHlwZT0iY29sb3IiIGlkPSJnY29sIiB2YWx1ZT0iI2JkYmRiZCIgc3R5bGU9IndpZHRoOjQ0cHg7aGVpZ2h0OjMwcHgiPjwvZGl2PgogIDxkaXYgY2xhc3M9InN0IiBzdHlsZT0ibWFyZ2luLXRvcDoxMHB4Ij7Yo9mE2YjYp9mGINij2KzYstin2KEg2KfZhNi02K7YtdmK2Kk8L2Rpdj48ZGl2IGlkPSJtYXRMaXN0Ij48L2Rpdj48L3NlY3Rpb24+CiA8c2VjdGlvbiBjbGFzcz0iY2FyZCBnbGFzcyI+PGgzPkFuaW1hdGlvbiA8c21hbGw+2KfZhNit2LHZg9ipPC9zbWFsbD48L2gzPgogIDxkaXYgY2xhc3M9InN0Ij7Yp9mE2LTYrti12YrYp9iqINin2YTYqNi02LHZitipOiDYrdmF2ZHZhCDYrdix2YPYp9iqIE1peGFtbyAoV2Fsa2luZywgUnVubmluZywgSnVtcC4uLikg2KjYtdmK2LrYqSBGQlgg2YjYp9iz2K3YqNmH2Kcg2YHZiiDYp9mE2YXYsdio2Lkg2KPYr9mG2KfZhyDZgdiq2LjZh9ixINmD2KjYt9in2YLYp9iqLiDYp9mE2KPYtNmK2KfYoSDZiNin2YTYo9ir2KfYqzog2YTYpyDYqtmI2KzYryDYrdix2YPYqdiMINin2LPYqtiu2K/ZhSDYp9mE2KrZgdmD2YrZgy48L2Rpdj48ZGl2IGNsYXNzPSJyb3ciIGlkPSJleFJvdyIgc3R5bGU9ImRpc3BsYXk6bm9uZTthbGlnbi1pdGVtczpjZW50ZXIiPjxzcGFuIHN0eWxlPSJmb250LXNpemU6LjcycmVtO2NvbG9yOnZhcigtLXNvZnQpIj7YqtmB2YPZitmDPC9zcGFuPjxpbnB1dCB0eXBlPSJyYW5nZSIgaWQ9ImV4cyIgbWluPSIwIiBtYXg9IjEiIHN0ZXA9IjAuMDEiIHZhbHVlPSIwIj48L2Rpdj4KICA8ZGl2IGNsYXNzPSJyb3ciIHN0eWxlPSJhbGlnbi1pdGVtczpjZW50ZXIiPjxzcGFuIHN0eWxlPSJmb250LXNpemU6LjcycmVtO2NvbG9yOnZhcigtLXNvZnQpIj7Yp9mE2LPYsdi52Kk8L3NwYW4+PGlucHV0IHR5cGU9InJhbmdlIiBpZD0ic3BkIiBtaW49IjAuMyIgbWF4PSIyLjUiIHN0ZXA9IjAuMSIgdmFsdWU9IjEiPjwvZGl2PgogIDxkaXYgY2xhc3M9InN0IiBzdHlsZT0ibWFyZ2luLXRvcDoxMHB4Ij7ZhdmD2KrYqNipINin2YTYrdix2YPYp9iqIChNaXhhbW8pPC9kaXY+PGRpdiBjbGFzcz0ibGliIiBpZD0ibGliIj48L2Rpdj4KICA8ZGl2IGNsYXNzPSJkcm9wIiBpZD0iZmJ4RHJvcCIgc3R5bGU9IndpZHRoOjEwMCU7aGVpZ2h0OjU2cHg7ZmxleDpub25lO21hcmdpbi10b3A6OHB4Ij48c3Bhbj7Yp9iz2K3YqCDYo9mKINmF2YTZgSAzRCDZh9mG2KcgKEZCWCwgR0xCLCBHTFRGLCBPQkosIFNUTCwgUExZLCBEQUUsIDNEUywgM01GLCBBTUYsIFdSTCwgWklQKTwvc3Bhbj48L2Rpdj4KICA8ZGl2IGNsYXNzPSJyb3ciPjxidXR0b24gdHlwZT0iYnV0dG9uIiBjbGFzcz0iYmlnIiBpZD0iZm9sZGVyUGlja0J0biI+2KfYrtiq2YrYp9ixINmF2KzZhNivINmF2LTYsdmI2LkgM0Q8L2J1dHRvbj48L2Rpdj4KICA8aW5wdXQgdHlwZT0iZmlsZSIgaWQ9ImZieCIgbXVsdGlwbGUgaGlkZGVuPgogIDxpbnB1dCB0eXBlPSJmaWxlIiBpZD0iZm9sZGVySW5wdXQiIHdlYmtpdGRpcmVjdG9yeSBkaXJlY3RvcnkgbXVsdGlwbGUgaGlkZGVuPgogIDxsYWJlbCBjbGFzcz0icm93IiBzdHlsZT0iYWxpZ24taXRlbXM6Y2VudGVyO2dhcDo2cHg7Zm9udC1zaXplOi43MnJlbSI+PGlucHV0IHR5cGU9ImNoZWNrYm94IiBpZD0iaW5wbCIgY2hlY2tlZD48c3Bhbj7Yp9mE2K3YsdmD2Kkg2YHZiiDYp9mE2YXZg9in2YYgKNio2K/ZiNmGINin2YbYqtmC2KfZhCk8L3NwYW4+PC9sYWJlbD48ZGl2IGNsYXNzPSJzdCIgaWQ9ImFuaW1TdCI+PC9kaXY+PC9zZWN0aW9uPgogPHNlY3Rpb24gY2xhc3M9ImNhcmQgZ2xhc3MiPjxoMz5QYWNrIDxzbWFsbD7Yp9mE2KrYrdmF2YrZhDwvc21hbGw+PC9oMz4KICA8ZGl2IGNsYXNzPSJyb3ciIGlkPSJmbXRzIj48YnV0dG9uIGRhdGEtZj0iZ2xiIiBjbGFzcz0ib24iPi5nbGI8L2J1dHRvbj48YnV0dG9uIGRhdGEtZj0ib2JqIj4ub2JqPC9idXR0b24+PGJ1dHRvbiBkYXRhLWY9InN0bCI+LnN0bDwvYnV0dG9uPjwvZGl2PgogIDxkaXYgY2xhc3M9InJvdyIgaWQ9InJlc3MiPjxidXR0b24gZGF0YS1yPSI0SyIgY2xhc3M9Im9uIj40SzwvYnV0dG9uPjxidXR0b24gZGF0YS1yPSI2SyI+Nks8L2J1dHRvbj48YnV0dG9uIGRhdGEtcj0iOEsiPjhLPC9idXR0b24+PC9kaXY+CiAgPGRpdiBjbGFzcz0icm93Ij48YnV0dG9uIGNsYXNzPSJiaWciIGlkPSJkbCI+2KrYrdmF2YrZhCDYp9mE2YXYrNiz2YU8L2J1dHRvbj48L2Rpdj4KICA8ZGl2IGNsYXNzPSJyb3ciPjxidXR0b24gY2xhc3M9ImJpZyIgaWQ9InBuZyI+2KrYrdmF2YrZhCDYtdmI2LHYqSBQTkcg2KjYp9mE2K/ZgtipINin2YTZhdiu2KrYp9ix2Kk8L2J1dHRvbj48L2Rpdj4KICA8ZGl2IHN0eWxlPSJtYXJnaW4tdG9wOjEwcHg7Ym9yZGVyLXRvcDoxcHggc29saWQgdmFyKC0tbGluZSk7cGFkZGluZy10b3A6MTBweCI+CiAgIDxkaXYgY2xhc3M9InN0IiBzdHlsZT0ibWFyZ2luOjAgMCA2cHgiPtmG2LTYsSDYp9mE2YXYrNiz2YUg2YHZiiDYp9mE2YXZiNmC2Lk8L2Rpdj4KICAgPGlucHV0IHR5cGU9InRleHQiIGlkPSJwdWJsaXNoTmFtZSIgbWF4bGVuZ3RoPSI4MCIgcGxhY2Vob2xkZXI9Itin2LPZhSDYp9mE2YXYrNiz2YUg2KfZhNiw2Yog2LPZiti42YfYsSDZgdmKINin2YTYqNit2KsiPgogICA8aW5wdXQgdHlwZT0idGV4dCIgaWQ9InB1Ymxpc2hEZXNjcmlwdGlvbiIgbWF4bGVuZ3RoPSIzMDAiIHBsYWNlaG9sZGVyPSLZiNi12YEg2KfZhNmF2KzYs9mFICjYp9iu2KrZitin2LHZiikiIHN0eWxlPSJtYXJnaW4tdG9wOjZweCI+CiAgIDxkaXYgY2xhc3M9InJvdyI+PGJ1dHRvbiBjbGFzcz0iYmlnIiBpZD0icHVibGlzaE1vZGVsQnRuIj7Zhti02LEg2KfZhNmF2KzYs9mFINmB2Yog2KfZhNmF2YjZgti5PC9idXR0b24+PC9kaXY+CiAgPC9kaXY+CiAgPGRpdiBjbGFzcz0ic3QiIGlkPSJwa1N0Ij7Yp9mE2K/ZgtipINiq2K7YtSDYp9mE2LXZiNix2Kkg2KfZhNmF2LXYr9mR2LHYqS4g2YXZhNmBIE9CSiDZiFNUTCDYqNmE2Kcg2KPZhNmI2KfZhi48L2Rpdj48L3NlY3Rpb24+CjwvYXNpZGU+CjxzY3JpcHQ+CndpbmRvdy5BSV8zRF9FTkRQT0lOVCA9IHdpbmRvdy5BSV8zRF9FTkRQT0lOVCB8fCAnJzsgLy8g2LHYp9io2Lcg2K7Yp9iv2YXZgzog2YrYs9iq2YLYqNmEIGltYWdlINmIcHJvbXB0INmI2YrYsdis2LkgR0xCCmNvbnN0IFQ9VEhSRUUsICQ9aWQ9PmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKGlkKSwgY3Y9JCgnYycpOwpjb25zdCByZW49bmV3IFQuV2ViR0xSZW5kZXJlcih7Y2FudmFzOmN2LGFudGlhbGlhczp0cnVlLGFscGhhOnRydWUscHJlc2VydmVEcmF3aW5nQnVmZmVyOnRydWV9KTsKcmVuLm91dHB1dEVuY29kaW5nPVQuc1JHQkVuY29kaW5nOyByZW4uc2hhZG93TWFwLmVuYWJsZWQ9dHJ1ZTsgcmVuLnNoYWRvd01hcC50eXBlPVQuUENGU29mdFNoYWRvd01hcDsKY29uc3Qgc2NlbmU9bmV3IFQuU2NlbmUoKSwgY2FtPW5ldyBULlBlcnNwZWN0aXZlQ2FtZXJhKDM4LDEsLjEsMTAwKTsgY2FtLnBvc2l0aW9uLnNldCgwLDEuNSw2LjIpOwpzY2VuZS5hZGQobmV3IFQuSGVtaXNwaGVyZUxpZ2h0KDB4ZmZmZmZmLDB4NTU1NTU1LDEuMSkpOwpjb25zdCBrZXk9bmV3IFQuRGlyZWN0aW9uYWxMaWdodCgweGZmZmZmZiwxLjcpOyBrZXkucG9zaXRpb24uc2V0KDMsNSw0KTsga2V5LmNhc3RTaGFkb3c9dHJ1ZTsga2V5LnNoYWRvdy5tYXBTaXplLnNldCgyMDQ4LDIwNDgpOyBPYmplY3QuYXNzaWduKGtleS5zaGFkb3cuY2FtZXJhLHtsZWZ0Oi0zLHJpZ2h0OjMsdG9wOjQsYm90dG9tOi0yLG5lYXI6LjUsZmFyOjIwfSk7IGtleS5zaGFkb3cuYmlhcz0tMC4wMDA1OyBzY2VuZS5hZGQoa2V5KTsKY29uc3QgcmltPW5ldyBULkRpcmVjdGlvbmFsTGlnaHQoMHhmZmZmZmYsLjgpOyByaW0ucG9zaXRpb24uc2V0KC00LDMsLTMpOyBzY2VuZS5hZGQocmltKTsKY29uc3QgY3RsPW5ldyBULk9yYml0Q29udHJvbHMoY2FtLGN2KTsgY3RsLnRhcmdldC5zZXQoMCwxLjEsMCk7IGN0bC5lbmFibGVEYW1waW5nPXRydWU7IGN0bC5lbmFibGVSb3RhdGU9ZmFsc2U7IGN0bC5lbmFibGVQYW49ZmFsc2U7IGN0bC5taW5EaXN0YW5jZT0yLjU7IGN0bC5tYXhEaXN0YW5jZT0xMjsKY29uc3Qgc3Bpbj1uZXcgVC5Hcm91cCgpOyBzY2VuZS5hZGQoc3Bpbik7IGNvbnN0IHJvb3Q9bmV3IFQuR3JvdXAoKTsgc3Bpbi5hZGQocm9vdCk7CmNvbnN0IGdyb3VuZD1uZXcgVC5NZXNoKG5ldyBULkN5bGluZGVyR2VvbWV0cnkoMS4yNSwxLjI1LC4xLDY0KSxuZXcgVC5NZXNoU3RhbmRhcmRNYXRlcmlhbCh7Y29sb3I6MHhiZGJkYmQscm91Z2huZXNzOi43fSkpOyBncm91bmQucG9zaXRpb24ueT0tLjA1OyBncm91bmQucmVjZWl2ZVNoYWRvdz10cnVlOyBzY2VuZS5hZGQoZ3JvdW5kKTsKY29uc3QgY2F0Y2hlcj1uZXcgVC5NZXNoKG5ldyBULlBsYW5lR2VvbWV0cnkoNDAsNDApLG5ldyBULlNoYWRvd01hdGVyaWFsKHtvcGFjaXR5Oi40fSkpOyBjYXRjaGVyLnJvdGF0aW9uLng9LU1hdGguUEkvMjsgY2F0Y2hlci5wb3NpdGlvbi55PS4wMDE7IGNhdGNoZXIucmVjZWl2ZVNoYWRvdz10cnVlOyBzY2VuZS5hZGQoY2F0Y2hlcik7CmxldCBwYXJ0cz1bXSwgY3VzdG9tPW51bGwsIG1peGVyPW51bGw7CmZ1bmN0aW9uIG1rKGdlbyxjb2xvcixwLHBhcil7CiAgY29uc3QgYz1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCdjYW52YXMnKTsgYy53aWR0aD1jLmhlaWdodD01MTI7IGNvbnN0IHg9Yy5nZXRDb250ZXh0KCcyZCcpOyB4LmZpbGxTdHlsZT1jb2xvcjsgeC5maWxsUmVjdCgwLDAsNTEyLDUxMik7CiAgY29uc3QgdGV4PW5ldyBULkNhbnZhc1RleHR1cmUoYyk7IHRleC5lbmNvZGluZz1ULnNSR0JFbmNvZGluZzsKICBjb25zdCBtPW5ldyBULk1lc2goZ2VvLG5ldyBULk1lc2hTdGFuZGFyZE1hdGVyaWFsKHttYXA6dGV4LHJvdWdobmVzczouNixtZXRhbG5lc3M6LjA1fSkpOwogIG0udXNlckRhdGE9e2N0eDp4LHRleH07IGlmKHApbS5wb3NpdGlvbi5zZXQoLi4ucCk7IChwYXJ8fHJvb3QpLmFkZChtKTsgcGFydHMucHVzaChtKTsgcmV0dXJuIG07Cn0KY29uc3QgaGlwcz1uZXcgVC5Hcm91cCgpLGFybUw9aGlwcyxhcm1SPWhpcHMsbGVnTD1oaXBzLGxlZ1I9aGlwczsgLy8g2YTYpyDZitmI2KzYryDZhdis2LPZhSDYp9mB2KrYsdin2LbZijog2KfZhNi02K7YtdmK2Kkg2KrYo9iq2Yog2YXZhiDZhdmE2YEgRkJYCi8vID09PT09INin2YTYrdix2YPYqSA9PT09PQpsZXQgYW5pbT0naWRsZScsc3BkPTEsdD0wLGJ1c3k9ZmFsc2U7CmZ1bmN0aW9uIHBvc2UoZHQpewogIHQrPWR0KnNwZDsgY29uc3Qgcz1NYXRoLnNpbjsKICBpZihjdXN0b20pewogICAgaWYobWl4ZXIpe21peGVyLnVwZGF0ZShkdCpzcGQpO3JldHVybjt9CiAgICBjdXN0b20ucG9zaXRpb24ueT1jdXN0b20udXNlckRhdGEueTA7IGN1c3RvbS5yb3RhdGlvbi56PTA7CiAgICBpZihhbmltPT09J3dhbGsnKXtjb25zdCB3PXQqNjtjdXN0b20ucG9zaXRpb24ueSs9TWF0aC5hYnMocyh3KSkqLjA2O2N1c3RvbS5yb3RhdGlvbi56PXModykqLjA2O30KICAgIGVsc2UgaWYoYW5pbT09PSdqdW1wJyl7Y3VzdG9tLnBvc2l0aW9uLnkrPU1hdGgubWF4KDAscygodCoxLjYlMSkqTWF0aC5QSSkpKjEuMDt9CiAgICBlbHNlIGlmKGFuaW09PT0nd2F2ZSd8fGFuaW09PT0nZGFuY2UnKXtjdXN0b20ucm90YXRpb24ueSs9ZHQqc3BkKjEuNTt9CiAgICByZXR1cm47CiAgfQogIGhpcHMucG9zaXRpb24ueT0xLjE7IGhpcHMucm90YXRpb24uc2V0KDAsMCwwKTsKICBbYXJtTCxhcm1SLGxlZ0wsbGVnUl0uZm9yRWFjaChsPT5sLnJvdGF0aW9uLnNldCgwLDAsMCkpOwogIGlmKGFuaW09PT0naWRsZScpe2hpcHMucG9zaXRpb24ueSs9cyh0KjIpKi4wMTI7YXJtTC5yb3RhdGlvbi56PS0uMDY7YXJtUi5yb3RhdGlvbi56PS4wNjt9CiAgZWxzZSBpZihhbmltPT09J3dhbGsnKXtjb25zdCB3PXQqNjtsZWdMLnJvdGF0aW9uLng9cyh3KSouNztsZWdSLnJvdGF0aW9uLng9LXModykqLjc7YXJtTC5yb3RhdGlvbi54PS1zKHcpKi42O2FybVIucm90YXRpb24ueD1zKHcpKi42O2hpcHMucG9zaXRpb24ueSs9TWF0aC5hYnMocyh3KSkqLjA2O2hpcHMucm90YXRpb24ueT1zKHcpKi4xO30KICBlbHNlIGlmKGFuaW09PT0nanVtcCcpe2NvbnN0IHA9KHQqMS42KSUxLGM9cDwuMj9zKHAvLjIqTWF0aC5QSSkqLjI6MCxoPXA+PS4yP3MoKHAtLjIpLy44Kk1hdGguUEkpOjA7aGlwcy5wb3NpdGlvbi55Kz1oKjEuMC1jO2FybUwucm90YXRpb24uej0taCoyLjY7YXJtUi5yb3RhdGlvbi56PWgqMi42O2xlZ0wucm90YXRpb24ueD0taCouNTtsZWdSLnJvdGF0aW9uLng9LWgqLjU7fQogIGVsc2UgaWYoYW5pbT09PSd3YXZlJyl7YXJtUi5yb3RhdGlvbi56PTIuNitzKHQqOCkqLjM7YXJtTC5yb3RhdGlvbi56PS0uMDY7fQogIGVsc2UgaWYoYW5pbT09PSdkYW5jZScpe2NvbnN0IHc9dCo1O2hpcHMucm90YXRpb24ueT1zKHcpKi40O2hpcHMucG9zaXRpb24ueSs9TWF0aC5hYnMocyh3KSkqLjA4O2FybUwucm90YXRpb24uej0tMS42K3ModykqLjU7YXJtUi5yb3RhdGlvbi56PTEuNi1zKHcpKi41O2xlZ0wucm90YXRpb24ueD1zKHcpKi40O2xlZ1Iucm90YXRpb24ueD0tcyh3KSouNDt9Cn0KLy8gPT09PT0g2KfZhNiq2YTZiNmK2YYgPT09PT0KbGV0IG1vZGU9J29yYml0Jyxjb2w9JyNmZjNiMzAnLHNpemU9MjIsZG93bj1mYWxzZTsKY29uc3QgcmF5PW5ldyBULlJheWNhc3RlcigpLHYyPW5ldyBULlZlY3RvcjIoKTsKZnVuY3Rpb24gZW5zdXJlQ3YobSl7CiAgaWYobS51c2VyRGF0YS5jdilyZXR1cm4gbS51c2VyRGF0YS5jdjsKICBjb25zdCBpbT1tLm1hcCYmbS5tYXAuaW1hZ2UsVz1pbSYmaW0ud2lkdGg/TWF0aC5taW4oaW0ud2lkdGgsMjA0OCk6MTAyNCxIPWltJiZpbS5oZWlnaHQ/TWF0aC5taW4oaW0uaGVpZ2h0LDIwNDgpOlc7CiAgY29uc3QgYz1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCdjYW52YXMnKTtjLndpZHRoPVc7Yy5oZWlnaHQ9SDtjb25zdCB4PWMuZ2V0Q29udGV4dCgnMmQnKTsKICBpZihpbSl7dHJ5e3guZHJhd0ltYWdlKGltLDAsMCxXLEgpO31jYXRjaChlKXt4LmZpbGxTdHlsZT0nIycrbS5jb2xvci5nZXRIZXhTdHJpbmcoKTt4LmZpbGxSZWN0KDAsMCxXLEgpO319CiAgZWxzZXt4LmZpbGxTdHlsZT0nIycrbS5jb2xvci5nZXRIZXhTdHJpbmcoKTt4LmZpbGxSZWN0KDAsMCxXLEgpO30KICBjb25zdCB0ZXg9bmV3IFQuQ2FudmFzVGV4dHVyZShjKTt0ZXguZW5jb2Rpbmc9VC5zUkdCRW5jb2Rpbmc7dGV4LmZsaXBZPW0ubWFwP20ubWFwLmZsaXBZOnRydWU7CiAgaWYobS5tYXApe3RleC53cmFwUz1tLm1hcC53cmFwUzt0ZXgud3JhcFQ9bS5tYXAud3JhcFQ7fQogIG0ubWFwPXRleDttLmNvbG9yLnNldCgweGZmZmZmZik7bS5uZWVkc1VwZGF0ZT10cnVlOwogIHJldHVybiBtLnVzZXJEYXRhLmN2PXtjLHgsdGV4LFcsSCxmbGlwOnRleC5mbGlwWX07Cn0KZnVuY3Rpb24gcGFpbnQoZSl7CiAgY29uc3Qgcj1jdi5nZXRCb3VuZGluZ0NsaWVudFJlY3QoKTsgdjIuc2V0KChlLmNsaWVudFgtci5sZWZ0KS9yLndpZHRoKjItMSwtKGUuY2xpZW50WS1yLnRvcCkvci5oZWlnaHQqMisxKTsgcmF5LnNldEZyb21DYW1lcmEodjIsY2FtKTsKICBjb25zdCBoPXJheS5pbnRlcnNlY3RPYmplY3RzKHBhcnRzLGZhbHNlKVswXTsgaWYoIWgpcmV0dXJuOwogIGNvbnN0IG1zPWgub2JqZWN0Lm1hdGVyaWFsLG09QXJyYXkuaXNBcnJheShtcyk/KG1zW2guZmFjZT9oLmZhY2UubWF0ZXJpYWxJbmRleDowXXx8bXNbMF0pOm1zOyBpZighbS5jb2xvcilyZXR1cm47CiAgaWYoIWgudXYpe20uY29sb3Iuc2V0KGNvbCk7bS5uZWVkc1VwZGF0ZT10cnVlO3JldHVybjt9CiAgY29uc3QgdT1lbnN1cmVDdihtKTsgdS54LmZpbGxTdHlsZT1jb2w7CiAgaWYobW9kZT09PSdmaWxsJyl1LnguZmlsbFJlY3QoMCwwLHUuVyx1LkgpOwogIGVsc2V7dS54LmJlZ2luUGF0aCgpO3UueC5hcmMoaC51di54KnUuVywodS5mbGlwPzEtaC51di55OmgudXYueSkqdS5ILHNpemUqdS5XLzUxMiwwLDcpO3UueC5maWxsKCk7fQogIHUudGV4Lm5lZWRzVXBkYXRlPXRydWU7Cn0KbGV0IGx4PTAsc3Bpbm5pbmc9ZmFsc2UsYXV0b1JvdGF0ZT10cnVlOwpjdi5hZGRFdmVudExpc3RlbmVyKCdwb2ludGVyZG93bicsZT0+e2lmKG1vZGU9PT0nb3JiaXQnKXtzcGlubmluZz10cnVlO2x4PWUuY2xpZW50WDtyZXR1cm47fWRvd249dHJ1ZTtwYWludChlKTtpZihtb2RlPT09J2ZpbGwnKWRvd249ZmFsc2U7fSk7CmN2LmFkZEV2ZW50TGlzdGVuZXIoJ3BvaW50ZXJtb3ZlJyxlPT57aWYoc3Bpbm5pbmcpe3NwaW4ucm90YXRpb24ueSs9KGUuY2xpZW50WC1seCkqLjAxO2x4PWUuY2xpZW50WDt9aWYoZG93biYmbW9kZT09PSdwZW4nKXBhaW50KGUpO30pOwphZGRFdmVudExpc3RlbmVyKCdwb2ludGVydXAnLCgpPT57ZG93bj1mYWxzZTtzcGlubmluZz1mYWxzZTt9KTsKZnVuY3Rpb24gZ3JvdXAoaWQsYXR0cixmbil7JChpZCkuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLGU9Pntjb25zdCBiPWUudGFyZ2V0LmNsb3Nlc3QoJ2J1dHRvbltkYXRhLScrYXR0cisnXScpO2lmKCFiKXJldHVybjskKGlkKS5xdWVyeVNlbGVjdG9yQWxsKCdidXR0b24nKS5mb3JFYWNoKHg9PnguY2xhc3NMaXN0LnJlbW92ZSgnb24nKSk7Yi5jbGFzc0xpc3QuYWRkKCdvbicpO2ZuKGIuZGF0YXNldFthdHRyXSk7fSk7fQpncm91cCgnbW9kZXMnLCdtJyxtPT57bW9kZT1tO2N0bC5lbmFibGVkPW09PT0nb3JiaXQnO2lmKG0hPT0nb3JiaXQnJiZtaXhlcil7bWl4ZXIuc3RvcEFsbEFjdGlvbigpO2FjdD1udWxsO2xpYlNlbD0tMTtjdXN0b20udHJhdmVyc2Uobz0+e2lmKG8uaXNTa2lubmVkTWVzaClvLnNrZWxldG9uLnBvc2UoKTt9KTtkcmF3TGliKCk7JCgnYW5pbVN0JykudGV4dENvbnRlbnQ9J9mI2LbYuSDYp9mE2KrZhNmI2YrZhjog2KfZhNi02K7YtdmK2Kkg2KjYp9mE2YjZgtmI2YEg2KfZhNij2LPYp9iz2Yog2YTYr9mC2Kkg2KfZhNix2LPZhS4g2KfYrtiq2LEg2K3YsdmD2Kkg2YTYqti52YjYry4nO319KTsKCmxldCBmbXQ9J2dsYicscmVzPSc0Syc7IGdyb3VwKCdmbXRzJywnZicsZj0+Zm10PWYpOyBncm91cCgncmVzcycsJ3InLHI9PnJlcz1yKTsKWycjZmZmZmZmJywnIzExMTExMScsJyNmZjNiMzAnLCcjZmY5ZjBhJywnI2ZmZDYwYScsJyMzNGM3NTknLCcjMGE4NGZmJywnI2JmNWFmMiddLmZvckVhY2goYz0+e2NvbnN0IGI9ZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnYnV0dG9uJyk7Yi5jbGFzc05hbWU9J3N3JztiLnN0eWxlLmJhY2tncm91bmQ9YztiLm9uY2xpY2s9KCk9Pntjb2w9YzskKCdjb2wnKS52YWx1ZT1jO307JCgnc3dzJykuYXBwZW5kQ2hpbGQoYik7fSk7CiQoJ2NvbCcpLm9uaW5wdXQ9ZT0+Y29sPWUudGFyZ2V0LnZhbHVlOwpncm91cCgnZ3NoYXBlJywnZycsZz0+e2dyb3VuZC52aXNpYmxlPWchPT0nbm9uZSc7aWYoZz09PSdub25lJylyZXR1cm47Z3JvdW5kLmdlb21ldHJ5LmRpc3Bvc2UoKTtncm91bmQuZ2VvbWV0cnk9Zz09PSdzcXVhcmUnP25ldyBULkJveEdlb21ldHJ5KDIuNCwuMSwyLjQpOm5ldyBULkN5bGluZGVyR2VvbWV0cnkoZz09PSdoZXgnPzEuMzU6MS4yNSxnPT09J2hleCc/MS4zNToxLjI1LC4xLGc9PT0naGV4Jz82OjY0KTt9KTsKJCgnZ2NvbCcpLm9uaW5wdXQ9ZT0+Z3JvdW5kLm1hdGVyaWFsLmNvbG9yLnNldChlLnRhcmdldC52YWx1ZSk7ICQoJ3NpemUnKS5vbmlucHV0PWU9PnNpemU9K2UudGFyZ2V0LnZhbHVlOyAkKCdzcGQnKS5vbmlucHV0PWU9PnNwZD0rZS50YXJnZXQudmFsdWU7CiQoJ2FsbCcpLm9uY2xpY2s9KCk9Pntjb25zdCBzZWVuPW5ldyBTZXQoKTtwYXJ0cy5mb3JFYWNoKG89Pm1hdHMobykuZm9yRWFjaChtPT57aWYoc2Vlbi5oYXMobSl8fCFtLmNvbG9yKXJldHVybjtzZWVuLmFkZChtKTtjb25zdCB1PWVuc3VyZUN2KG0pO3UueC5maWxsU3R5bGU9Y29sO3UueC5maWxsUmVjdCgwLDAsdS5XLHUuSCk7dS50ZXgubmVlZHNVcGRhdGU9dHJ1ZTt9KSk7fTsKLy8gPT09PT0g2KfZhNiw2YPYp9ihINin2YTYp9i12LfZhtin2LnZiiA9PT09PQpjb25zdCBzYXk9dD0+JCgnYWlTdCcpLnRleHRDb250ZW50PXQ7CmxldCBpc1JpZz1mYWxzZSxleFNpemU9MSx0cmlNb2RlPWZhbHNlOwpjb25zdCBtYXRzPW09PkFycmF5LmlzQXJyYXkobS5tYXRlcmlhbCk/bS5tYXRlcmlhbDpbbS5tYXRlcmlhbF07CmxldCBhY3Q9bnVsbCxMSUI9W10sbGliU2VsPS0xOwpmdW5jdGlvbiBwbGF5Q2xpcChjKXtpZighbWl4ZXIpcmV0dXJuO2NvbnN0IGE9bWl4ZXIuY2xpcEFjdGlvbihjKTtpZihhY3QmJmFjdCE9PWEpYWN0LmZhZGVPdXQoLjI1KTthLnJlc2V0KCkuZmFkZUluKC4yNSkucGxheSgpO2FjdD1hO30KZnVuY3Rpb24gYnVpbGRNYXRMaXN0KCl7CiAgY29uc3QgYm94PSQoJ21hdExpc3QnKTtib3guaW5uZXJIVE1MPScnO2NvbnN0IHNlZW49bmV3IFNldCgpOwogIHBhcnRzLmZvckVhY2gocD0+bWF0cyhwKS5mb3JFYWNoKG09PntpZihzZWVuLmhhcyhtKXx8IW0uY29sb3IpcmV0dXJuO3NlZW4uYWRkKG0pOwogICAgY29uc3Qgbz17YzptLmNvbG9yLmNsb25lKCksbWFwOm0ubWFwfSxyPWRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO3IuY2xhc3NOYW1lPSdtcic7CiAgICBjb25zdCBzPWRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ3NwYW4nKTtzLnRleHRDb250ZW50PW0ubmFtZXx8KCfYrNiy2KEgJytzZWVuLnNpemUpOwogICAgY29uc3QgaW5wPWRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2lucHV0Jyk7aW5wLnR5cGU9J2NvbG9yJztpbnAudmFsdWU9JyMnK20uY29sb3IuZ2V0SGV4U3RyaW5nKCk7CiAgICBpbnAub25pbnB1dD0oKT0+e20ubWFwPW51bGw7bS5jb2xvci5zZXQoaW5wLnZhbHVlKTttLm5lZWRzVXBkYXRlPXRydWU7fTsKICAgIGNvbnN0IGI9ZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnYnV0dG9uJyk7Yi50ZXh0Q29udGVudD0n4oa6JztiLm9uY2xpY2s9KCk9PnttLm1hcD1vLm1hcDttLmNvbG9yLmNvcHkoby5jKTtpbnAudmFsdWU9JyMnK28uYy5nZXRIZXhTdHJpbmcoKTttLm5lZWRzVXBkYXRlPXRydWU7fTsKICAgIHIuYXBwZW5kKHMsaW5wLGIpO2JveC5hcHBlbmRDaGlsZChyKTt9KSk7Cn0KY29uc3QgaXBEb25lPW5ldyBXZWFrU2V0KCk7ZnVuY3Rpb24gaW5QbGFjZShjKXtpZihpcERvbmUuaGFzKGMpKXJldHVybjtpcERvbmUuYWRkKGMpO2MudHJhY2tzLmZvckVhY2godHI9PntpZigvSGlwc1wucG9zaXRpb24kLy50ZXN0KHRyLm5hbWUpKXtjb25zdCB2PXRyLnZhbHVlcyx4PXZbMF0sej12WzJdO2ZvcihsZXQgaT0wO2k8di5sZW5ndGg7aSs9Myl7dltpXS09eDt2W2krMl0tPXo7fX19KTt9CmZ1bmN0aW9uIHByZXBUcmkobyl7CiAgbGV0IGc9by5nZW9tZXRyeTsgaWYoIWd8fCFnLmF0dHJpYnV0ZXMucG9zaXRpb24pcmV0dXJuOwogIGc9Zy5pbmRleD9nLnRvTm9uSW5kZXhlZCgpOmc7IG8uZ2VvbWV0cnk9ZzsKICBjb25zdCBwPWcuYXR0cmlidXRlcy5wb3NpdGlvbixuPXAuY291bnQsZmM9bmV3IEZsb2F0MzJBcnJheShuKjMpOwogIGcuY29tcHV0ZUJvdW5kaW5nQm94KCk7IGNvbnN0IGM9Zy5ib3VuZGluZ0JveC5nZXRDZW50ZXIobmV3IFQuVmVjdG9yMygpKSxzaXplPWcuYm91bmRpbmdCb3guZ2V0U2l6ZShuZXcgVC5WZWN0b3IzKCkpLmxlbmd0aCgpOwogIGZvcihsZXQgaT0wO2krMjxuO2krPTMpe2NvbnN0IHg9KHAuZ2V0WChpKStwLmdldFgoaSsxKStwLmdldFgoaSsyKSkvMyx5PShwLmdldFkoaSkrcC5nZXRZKGkrMSkrcC5nZXRZKGkrMikpLzMsej0ocC5nZXRaKGkpK3AuZ2V0WihpKzEpK3AuZ2V0WihpKzIpKS8zOwogICAgZm9yKGxldCBrPTA7azwzO2srKyl7ZmNbKGkraykqM109eDtmY1soaStrKSozKzFdPXk7ZmNbKGkraykqMysyXT16O319CiAgZy5zZXRBdHRyaWJ1dGUoJ2ZjJyxuZXcgVC5CdWZmZXJBdHRyaWJ1dGUoZmMsMykpOwogIGNvbnN0IHU9e3VFeDp7dmFsdWU6MH0sdUM6e3ZhbHVlOmN9LHVTOnt2YWx1ZTpzaXplKi41fX07IG8udXNlckRhdGEuZXhVPXU7CiAgbWF0cyhvKS5mb3JFYWNoKG09PnttLm9uQmVmb3JlQ29tcGlsZT1zaD0+e09iamVjdC5hc3NpZ24oc2gudW5pZm9ybXMsdSk7CiAgICBzaC52ZXJ0ZXhTaGFkZXI9c2gudmVydGV4U2hhZGVyLnJlcGxhY2UoJyNpbmNsdWRlIDxjb21tb24+JywnI2luY2x1ZGUgPGNvbW1vbj5cbmF0dHJpYnV0ZSB2ZWMzIGZjO3VuaWZvcm0gZmxvYXQgdUV4O3VuaWZvcm0gdmVjMyB1Qzt1bmlmb3JtIGZsb2F0IHVTOycpCiAgICAgIC5yZXBsYWNlKCcjaW5jbHVkZSA8YmVnaW5fdmVydGV4PicsJyNpbmNsdWRlIDxiZWdpbl92ZXJ0ZXg+XG52ZWMzIGV4ZD1mYy11QzsgaWYobGVuZ3RoKGV4ZCk8MWUtNikgZXhkPXZlYzMoMC4sMS4sMC4pOyB0cmFuc2Zvcm1lZCs9bm9ybWFsaXplKGV4ZCkqdUV4KnVTOycpO307bS5uZWVkc1VwZGF0ZT10cnVlO30pOwp9CmZ1bmN0aW9uIHByZXBFeHBsb2RlKCl7CiAgaWYoaXNSaWcpcmV0dXJuOwogIHRyaU1vZGU9cGFydHMubGVuZ3RoPDM7CiAgaWYodHJpTW9kZSl7cGFydHMuZm9yRWFjaChwcmVwVHJpKTtyZXR1cm47fQogIHNwaW4udXBkYXRlTWF0cml4V29ybGQodHJ1ZSk7CiAgY29uc3QgYmI9bmV3IFQuQm94MygpLnNldEZyb21PYmplY3QoY3VzdG9tKSxDPXNwaW4ud29ybGRUb0xvY2FsKGJiLmdldENlbnRlcihuZXcgVC5WZWN0b3IzKCkpKTsKICBleFNpemU9c3Bpbi53b3JsZFRvTG9jYWwoYmIubWF4LmNsb25lKCkpLmRpc3RhbmNlVG8oc3Bpbi53b3JsZFRvTG9jYWwoYmIubWluLmNsb25lKCkpKTsKICBwYXJ0cy5mb3JFYWNoKG89Pntjb25zdCBtYz1zcGluLndvcmxkVG9Mb2NhbChuZXcgVC5Cb3gzKCkuc2V0RnJvbU9iamVjdChvKS5nZXRDZW50ZXIobmV3IFQuVmVjdG9yMygpKSk7CiAgICBjb25zdCB3PXNwaW4ud29ybGRUb0xvY2FsKG8uZ2V0V29ybGRQb3NpdGlvbihuZXcgVC5WZWN0b3IzKCkpKTsKICAgIGNvbnN0IGQ9bWMuY2xvbmUoKS5zdWIoQyk7IGlmKGQubGVuZ3RoU3EoKTwxZS04KWQuc2V0KDAsMSwwKTsgZC5ub3JtYWxpemUoKTsgby51c2VyRGF0YS5leD17dyxkfTt9KTsKfQpmdW5jdGlvbiBzZXRFeHBsb2RlKGYpewogIGlmKCFjdXN0b20pcmV0dXJuOwogIGlmKHRyaU1vZGUpe3BhcnRzLmZvckVhY2gobz0+e2lmKG8udXNlckRhdGEuZXhVKW8udXNlckRhdGEuZXhVLnVFeC52YWx1ZT1mO30pO3JldHVybjt9CiAgc3Bpbi51cGRhdGVNYXRyaXhXb3JsZCh0cnVlKTsKICBwYXJ0cy5mb3JFYWNoKG89Pntjb25zdCBlPW8udXNlckRhdGEuZXg7aWYoIWV8fCFvLnBhcmVudClyZXR1cm47by5wYXJlbnQudXBkYXRlV29ybGRNYXRyaXgodHJ1ZSxmYWxzZSk7CiAgICBvLnBvc2l0aW9uLmNvcHkoby5wYXJlbnQud29ybGRUb0xvY2FsKHNwaW4ubG9jYWxUb1dvcmxkKGUudy5jbG9uZSgpLmFkZFNjYWxlZFZlY3RvcihlLmQsZipleFNpemUqLjUpKSkpO30pOwp9CiQoJ2V4cycpLm9uaW5wdXQ9ZT0+c2V0RXhwbG9kZSgrZS50YXJnZXQudmFsdWUpOwpmdW5jdGlvbiBkcmF3TGliKCl7Y29uc3QgTD0kKCdsaWInKTtMLmlubmVySFRNTD0nJztMSUIuZm9yRWFjaCgoYyxpKT0+e2NvbnN0IGQ9ZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7ZC5jbGFzc05hbWU9J2FjJysoaT09PWxpYlNlbD8nIG9uJzonJyk7ZC5pbm5lckhUTUw9JzxkaXYgY2xhc3M9InB2Ij7wn4+DPC9kaXY+PGRpdiBjbGFzcz0ibm0iPjwvZGl2Pic7ZC5xdWVyeVNlbGVjdG9yKCcubm0nKS50ZXh0Q29udGVudD1jLm5hbWUucmVwbGFjZSgvXi4qXHwvLCcnKXx8KCdBbmltICcrKGkrMSkpO2Qub25jbGljaz0oKT0+e2lmKCFjdXN0b218fCFtaXhlcil7JCgnYW5pbVN0JykudGV4dENvbnRlbnQ9J9it2YXZkdmEINi02K7YtdmK2KkgRkJYINij2YjZhNin2YsgKNin2LPYrdioINmF2YTZgdmH2Kcg2YHZiiDYp9mE2YXYsdio2LkpLic7cmV0dXJuO31saWJTZWw9aTtwbGF5Q2xpcChjKTtkcmF3TGliKCk7fTtMLmFwcGVuZENoaWxkKGQpO30pO30KZnVuY3Rpb24gZmluaXNoTG9hZChvYmosY2xpcHMsbmFtZSl7CiAgbGV0IGhhc01lc2g9ZmFsc2U7b2JqLnRyYXZlcnNlKG89PntpZihvLmlzTWVzaCloYXNNZXNoPXRydWU7fSk7CiAgY2xpcHM9QXJyYXkuaXNBcnJheShjbGlwcyk/Y2xpcHM6W107CiAgY2xpcHMuZm9yRWFjaChjPT57aWYoIWMubmFtZXx8Yy5uYW1lPT09J21peGFtby5jb20nKWMubmFtZT1TdHJpbmcobmFtZXx8J0FuaW1hdGlvbicpLnJlcGxhY2UoL1wuW14uXSskLywnJyk7aWYoJCgnaW5wbCcpLmNoZWNrZWQpaW5QbGFjZShjKTt9KTsKICBpZihoYXNNZXNoKXtMSUI9W107dXNlQ3VzdG9tKG9iaixjbGlwcyk7fQogIGNsaXBzLmZvckVhY2goYz0+e2lmKCFMSUIuaW5jbHVkZXMoYykpTElCLnB1c2goYyk7fSk7CiAgZHJhd0xpYigpOyQoJ2FuaW1TdCcpLnRleHRDb250ZW50PWhhc01lc2g/KCfYqtmFINiq2K3ZhdmK2YQg2KfZhNmF2KzYs9mFOiAnK25hbWUrKGlzUmlnPycnOicgKNmK2YXZg9mGINin2LPYqtiu2K/Yp9mFINin2YTYqtmB2YPZitmDKScpKTon2KPYttmK2YHYqiDYp9mE2K3YsdmD2Kk6ICcrbmFtZTsKfQpjb25zdCBFWFRfT1JERVI9WydnbGInLCdnbHRmJywnZmJ4Jywnb2JqJywnZGFlJywnM21mJywnYW1mJywnd3JsJywndnJtbCcsJ3N0bCcsJ3BseScsJzNkcyddOwpjb25zdCBleHRPZj1uPT4oU3RyaW5nKG58fCcnKS5zcGxpdCgnLicpLnBvcCgpfHwnJykudG9Mb3dlckNhc2UoKTsKY29uc3Qgbm9ybWFsaXplQXNzZXRQYXRoPXZhbHVlPT57bGV0IHY9U3RyaW5nKHZhbHVlfHwnJykuc3BsaXQoJz8nKVswXS5zcGxpdCgnIycpWzBdO3RyeXt2PWRlY29kZVVSSUNvbXBvbmVudCh2KTt9Y2F0Y2goXyl7fXJldHVybiB2LnJlcGxhY2UoL1xcL2csJy8nKS5yZXBsYWNlKC9eXC5cLy8sJycpLnJlcGxhY2UoL15cLy8sJycpLnRvTG93ZXJDYXNlKCk7fTsKZnVuY3Rpb24gbWFrZUdMVEZMb2FkZXIobWFuYWdlcil7CiAgY29uc3QgbG9hZGVyPW5ldyBULkdMVEZMb2FkZXIobWFuYWdlcik7CiAgaWYoVC5EUkFDT0xvYWRlcil7CiAgICB0cnl7CiAgICAgIGNvbnN0IGRyYWNvPW5ldyBULkRSQUNPTG9hZGVyKG1hbmFnZXIpOwogICAgICBkcmFjby5zZXREZWNvZGVyUGF0aCgnaHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS90aHJlZUAwLjEyOC4wL2V4YW1wbGVzL2pzL2xpYnMvZHJhY28vJyk7CiAgICAgIGxvYWRlci5zZXREUkFDT0xvYWRlcihkcmFjbyk7CiAgICB9Y2F0Y2goZXJyKXtjb25zb2xlLndhcm4oJ0RSQUNPIGRlY29kZXIgdW5hdmFpbGFibGU7IG9yZGluYXJ5IEdMQi9HTFRGIGZpbGVzIHdpbGwgc3RpbGwgbG9hZC4nLGVycik7fQogIH0KICByZXR1cm4gbG9hZGVyOwp9CmFzeW5jIGZ1bmN0aW9uIGV4cGFuZElucHV0RmlsZXMoZmlsZXMpewogIGNvbnN0IG91dD1bXTsKICBmb3IoY29uc3QgZiBvZiBbLi4uKGZpbGVzfHxbXSldKXsKICAgIGlmKGV4dE9mKGYubmFtZSkhPT0nemlwJyl7b3V0LnB1c2goZik7Y29udGludWU7fQogICAgaWYoIXdpbmRvdy5KU1ppcCl0aHJvdyBuZXcgRXJyb3IoJ9mF2YPYqtio2KkgWklQINmE2YUg2KrZj9it2YXZkdmELiDYrNix2ZHYqCDYsdmB2Lkg2YXZhNmB2KfYqiDYp9mE2YXYrNiz2YUg2YXYqNin2LTYsdipLicpOwogICAgY29uc3QgYXJjaGl2ZT1hd2FpdCB3aW5kb3cuSlNaaXAubG9hZEFzeW5jKGYpOwogICAgY29uc3QgZW50cmllcz1PYmplY3QudmFsdWVzKGFyY2hpdmUuZmlsZXMpLmZpbHRlcihlbnRyeT0+IWVudHJ5LmRpcik7CiAgICBmb3IoY29uc3QgZW50cnkgb2YgZW50cmllcyl7CiAgICAgIGNvbnN0IGJsb2I9YXdhaXQgZW50cnkuYXN5bmMoJ2Jsb2InKTsKICAgICAgY29uc3QgYmFzZW5hbWU9ZW50cnkubmFtZS5zcGxpdCgnLycpLnBvcCgpOwogICAgICBjb25zdCB1bnBhY2tlZD1uZXcgRmlsZShbYmxvYl0sYmFzZW5hbWUse3R5cGU6YmxvYi50eXBlfHwnYXBwbGljYXRpb24vb2N0ZXQtc3RyZWFtJ30pOwogICAgICB0cnl7T2JqZWN0LmRlZmluZVByb3BlcnR5KHVucGFja2VkLCd3ZWJraXRSZWxhdGl2ZVBhdGgnLHt2YWx1ZTplbnRyeS5uYW1lLGNvbmZpZ3VyYWJsZTp0cnVlfSk7fWNhdGNoKF8pe3VucGFja2VkLnJlbGF0aXZlUGF0aD1lbnRyeS5uYW1lO30KICAgICAgb3V0LnB1c2godW5wYWNrZWQpOwogICAgfQogIH0KICByZXR1cm4gb3V0Owp9CmFzeW5jIGZ1bmN0aW9uIGxvYWRGaWxlcyhmaWxlcyl7CiAgY29uc3Qgc3Q9JCgnYW5pbVN0Jyk7CiAgaWYoIWZpbGVzfHwhZmlsZXMubGVuZ3RoKXJldHVybjsKICBzdC50ZXh0Q29udGVudD0n2KzYp9ix2Yog2YLYsdin2KHYqSDZhdmE2YHYp9iqINin2YTZhdis2LPZheKApic7CiAgY29uc3Qgb2JqZWN0VXJscz1bXTsKICB0cnl7CiAgICBjb25zdCBsaXN0PWF3YWl0IGV4cGFuZElucHV0RmlsZXMoZmlsZXMpOwogICAgaWYoIWxpc3QubGVuZ3RoKXRocm93IG5ldyBFcnJvcign2KfZhNmF2KzZhNivINmE2Kcg2YrYrdiq2YjZiiDZhdmE2YHYp9iqINmF2KzYs9mFLicpOwogICAgY29uc3QgZmlsZU1hcD1uZXcgTWFwKCk7CiAgICBsaXN0LmZvckVhY2goZj0+ewogICAgICBjb25zdCB1cmw9VVJMLmNyZWF0ZU9iamVjdFVSTChmKTtvYmplY3RVcmxzLnB1c2godXJsKTsKICAgICAgY29uc3QgZnVsbD1ub3JtYWxpemVBc3NldFBhdGgoZi53ZWJraXRSZWxhdGl2ZVBhdGh8fGYucmVsYXRpdmVQYXRofHxmLm5hbWUpOwogICAgICBjb25zdCBiYXNlPW5vcm1hbGl6ZUFzc2V0UGF0aChmLm5hbWUpOwogICAgICBmaWxlTWFwLnNldChmdWxsLHVybCk7CiAgICAgIGlmKCFmaWxlTWFwLmhhcyhiYXNlKSlmaWxlTWFwLnNldChiYXNlLHVybCk7CiAgICB9KTsKICAgIGNvbnN0IG1ncj1uZXcgVC5Mb2FkaW5nTWFuYWdlcigpOwogICAgbWdyLnNldFVSTE1vZGlmaWVyKHVybD0+ewogICAgICBjb25zdCBub3JtYWxpemVkPW5vcm1hbGl6ZUFzc2V0UGF0aCh1cmwpOwogICAgICBjb25zdCBkaXJlY3Q9ZmlsZU1hcC5nZXQobm9ybWFsaXplZCk7CiAgICAgIGlmKGRpcmVjdClyZXR1cm4gZGlyZWN0OwogICAgICBjb25zdCBiYXNlbmFtZT1ub3JtYWxpemVkLnNwbGl0KCcvJykucG9wKCk7CiAgICAgIHJldHVybiBmaWxlTWFwLmdldChiYXNlbmFtZSl8fHVybDsKICAgIH0pOwogICAgY29uc3QgbWFpbj1FWFRfT1JERVIubWFwKGV4dD0+bGlzdC5maW5kKGY9PmV4dE9mKGYubmFtZSk9PT1leHQpKS5maW5kKEJvb2xlYW4pOwogICAgaWYoIW1haW4pewogICAgICBpZihsaXN0LnNvbWUoZj0+ZXh0T2YoZi5uYW1lKT09PSdibGVuZCcpKXRocm93IG5ldyBFcnJvcign2YXZhNmBIEJsZW5kZXIg2KjYtdmK2LrYqSAuYmxlbmQg2YTYpyDZiti52YXZhCDZhdio2KfYtNix2Kkg2YHZiiDYp9mE2YXYqti12YHYrS4g2YXZhiBCbGVuZGVyINin2K7YqtixIEZpbGUg4oaQIEV4cG9ydCDihpAgZ2xURiAyLjAg2KvZhSBHTELYjCDZiNin2LHZgdi5INmF2YTZgSBHTEIg2KfZhNmG2KfYqtisLicpOwogICAgICB0aHJvdyBuZXcgRXJyb3IoJ9mE2YUg2KPYrNivINmF2YTZgSDZhdis2LPZhSDZhdiv2LnZiNmF2KfZiy4g2KfZhNi12YrYujogR0xCLCBHTFRGLCBGQlgsIE9CSiwgREFFLCBTVEwsIFBMWSwgM0RTLCAzTUYsIEFNRiwgV1JMINij2YggWklQLicpOwogICAgfQogICAgaWYoZXh0T2YobWFpbi5uYW1lKT09PSdibGVuZCcpdGhyb3cgbmV3IEVycm9yKCfYtdiv2ZHYsSDZhdi02LHZiNi5IEJsZW5kZXIg2KXZhNmJIEdMQiDYo9mIIEdMVEYg2KPZiNmE2KfZiy4nKTsKICAgIGNvbnN0IGV4dD1leHRPZihtYWluLm5hbWUpLG5hbWU9bWFpbi53ZWJraXRSZWxhdGl2ZVBhdGh8fG1haW4ubmFtZTsKICAgIGxldCBvYmo9bnVsbCxjbGlwcz1bXTsKICAgIGlmKGV4dD09PSdnbGInfHxleHQ9PT0nZ2x0ZicpewogICAgICBjb25zdCBkYXRhPWV4dD09PSdnbGInP2F3YWl0IG1haW4uYXJyYXlCdWZmZXIoKTphd2FpdCBtYWluLnRleHQoKTsKICAgICAgY29uc3QgZ2x0ZkxvYWRlcj1tYWtlR0xURkxvYWRlcihtZ3IpOwogICAgICBjb25zdCBnbHRmPWF3YWl0IG5ldyBQcm9taXNlKChyZXNvbHZlLHJlamVjdCk9PmdsdGZMb2FkZXIucGFyc2UoZGF0YSwnJyxyZXNvbHZlLHJlamVjdCkpOwogICAgICBvYmo9Z2x0Zi5zY2VuZXx8Z2x0Zi5zY2VuZXM/LlswXTtjbGlwcz1nbHRmLmFuaW1hdGlvbnN8fFtdOwogICAgfWVsc2UgaWYoZXh0PT09J2ZieCcpewogICAgICBpZighVC5GQlhMb2FkZXIpdGhyb3cgbmV3IEVycm9yKCdGQlhMb2FkZXIg2YTZhSDZitmP2K3ZhdmR2YQuINij2LnYryDYqtit2YXZitmEINin2YTYtdmB2K3YqSDZiNiq2K3ZgtmCINmF2YYg2KfYqti12KfZhCDYp9mE2KXZhtiq2LHZhtiqLicpOwogICAgICBvYmo9bmV3IFQuRkJYTG9hZGVyKG1ncikucGFyc2UoYXdhaXQgbWFpbi5hcnJheUJ1ZmZlcigpLCcnKTtjbGlwcz1vYmouYW5pbWF0aW9uc3x8W107CiAgICB9ZWxzZSBpZihleHQ9PT0nb2JqJyl7CiAgICAgIGNvbnN0IG9sPW5ldyBULk9CSkxvYWRlcihtZ3IpLG1mPWxpc3QuZmluZChmPT5leHRPZihmLm5hbWUpPT09J210bCcpOwogICAgICBpZihtZiYmVC5NVExMb2FkZXIpe2NvbnN0IG1jPW5ldyBULk1UTExvYWRlcihtZ3IpLnBhcnNlKGF3YWl0IG1mLnRleHQoKSwnJyk7bWMucHJlbG9hZCgpO29sLnNldE1hdGVyaWFscyhtYyk7fQogICAgICBvYmo9b2wucGFyc2UoYXdhaXQgbWFpbi50ZXh0KCkpOwogICAgfWVsc2UgaWYoZXh0PT09J2RhZScpewogICAgICBjb25zdCByZXN1bHQ9bmV3IFQuQ29sbGFkYUxvYWRlcihtZ3IpLnBhcnNlKGF3YWl0IG1haW4udGV4dCgpLCcnKTtvYmo9cmVzdWx0LnNjZW5lfHxyZXN1bHQ7Y2xpcHM9cmVzdWx0LmFuaW1hdGlvbnN8fFtdOwogICAgfWVsc2UgaWYoZXh0PT09JzNkcycpewogICAgICBvYmo9bmV3IFQuVERTTG9hZGVyKG1ncikucGFyc2UoYXdhaXQgbWFpbi5hcnJheUJ1ZmZlcigpLCcnKTsKICAgIH1lbHNlIGlmKGV4dD09PSczbWYnKXsKICAgICAgaWYoIVQuVGhyZWVNRkxvYWRlcil0aHJvdyBuZXcgRXJyb3IoJzNNRkxvYWRlciDYutmK2LEg2YXYqtmI2YHYsSDZgdmKINin2YTZhdmD2KrYqNipINin2YTYrdin2YTZitipLicpOwogICAgICBvYmo9bmV3IFQuVGhyZWVNRkxvYWRlcihtZ3IpLnBhcnNlKGF3YWl0IG1haW4uYXJyYXlCdWZmZXIoKSk7CiAgICB9ZWxzZSBpZihleHQ9PT0nYW1mJyl7CiAgICAgIGlmKCFULkFNRkxvYWRlcil0aHJvdyBuZXcgRXJyb3IoJ0FNRkxvYWRlciDYutmK2LEg2YXYqtmI2YHYsSDZgdmKINin2YTZhdmD2KrYqNipINin2YTYrdin2YTZitipLicpOwogICAgICBvYmo9bmV3IFQuQU1GTG9hZGVyKG1ncikucGFyc2UoYXdhaXQgbWFpbi5hcnJheUJ1ZmZlcigpKTsKICAgIH1lbHNlIGlmKGV4dD09PSd3cmwnfHxleHQ9PT0ndnJtbCcpewogICAgICBpZighVC5WUk1MTG9hZGVyKXRocm93IG5ldyBFcnJvcignVlJNTExvYWRlciDYutmK2LEg2YXYqtmI2YHYsSDZgdmKINin2YTZhdmD2KrYqNipINin2YTYrdin2YTZitipLicpOwogICAgICBvYmo9bmV3IFQuVlJNTExvYWRlcihtZ3IpLnBhcnNlKGF3YWl0IG1haW4udGV4dCgpLCcnKTsKICAgIH1lbHNlIGlmKGV4dD09PSdzdGwnfHxleHQ9PT0ncGx5Jyl7CiAgICAgIGNvbnN0IGdlb21ldHJ5PWV4dD09PSdzdGwnP25ldyBULlNUTExvYWRlcihtZ3IpLnBhcnNlKGF3YWl0IG1haW4uYXJyYXlCdWZmZXIoKSk6bmV3IFQuUExZTG9hZGVyKG1ncikucGFyc2UoYXdhaXQgbWFpbi5hcnJheUJ1ZmZlcigpKTsKICAgICAgaWYoIWdlb21ldHJ5LmF0dHJpYnV0ZXMubm9ybWFsKWdlb21ldHJ5LmNvbXB1dGVWZXJ0ZXhOb3JtYWxzKCk7CiAgICAgIG9iaj1uZXcgVC5NZXNoKGdlb21ldHJ5LG5ldyBULk1lc2hTdGFuZGFyZE1hdGVyaWFsKHtjb2xvcjoweGNjY2NjYyxyb3VnaG5lc3M6LjYsbWV0YWxuZXNzOi4xLHZlcnRleENvbG9yczohIWdlb21ldHJ5LmF0dHJpYnV0ZXMuY29sb3J9KSk7CiAgICB9CiAgICBpZighb2JqKXRocm93IG5ldyBFcnJvcign2YTZhSDZitiq2YUg2KfZhNi52KvZiNixINi52YTZiSDZhdis2LPZhSDYr9in2K7ZhCDYp9mE2YXZhNmBLicpOwogICAgbGV0IGhhc01lc2g9ZmFsc2U7b2JqLnRyYXZlcnNlKG5vZGU9PntpZihub2RlLmlzTWVzaCloYXNNZXNoPXRydWU7fSk7CiAgICBpZighaGFzTWVzaCl0aHJvdyBuZXcgRXJyb3IoJ9in2YTZhdmE2YEg2YTYpyDZitit2KrZiNmKINij2KzYstin2KEg2YfZhtiv2LPZitipINmC2KfYqNmE2Kkg2YTZhNi52LHYti4g2KrYo9mD2K8g2YXZhiDYqti12K/ZitixINin2YTZhdis2LPZhSDZhtmB2LPZhyDZiNmE2YrYsyDZhdmE2YEg2KfZhNmF2LTYsdmI2Lkg2KfZhNmB2KfYsdi6LicpOwogICAgTElCPVtdOwogICAgZmluaXNoTG9hZChvYmosY2xpcHMsbWFpbi5uYW1lKTsKICAgIHN0LnRleHRDb250ZW50PSfYqtmFINiq2K3ZhdmK2YQg2KfZhNmF2KzYs9mFINio2YbYrNin2K06ICcrbWFpbi5uYW1lOwogIH1jYXRjaChlKXsKICAgIGNvbnNvbGUuZXJyb3IoJ1NjaWVudGlzdCAzRCBpbXBvcnQgZmFpbGVkOicsZSk7CiAgICBzdC50ZXh0Q29udGVudD0n2KrYudiw2LEg2KrYrdmF2YrZhCDYp9mE2YXZhNmBINij2Ygg2KfZhNmF2KzZhNivOiAnKyhlJiZlLm1lc3NhZ2U/ZS5tZXNzYWdlOlN0cmluZyhlKSk7CiAgfWZpbmFsbHl7CiAgICAvLyBMb2FkZXIgcGFyc2luZyBjb21wbGV0ZXMgYWZ0ZXIgZGVwZW5kZW50IHRleHR1cmVzL2J1ZmZlcnMgYXJlIHJlYWQuCiAgICBzZXRUaW1lb3V0KCgpPT5vYmplY3RVcmxzLmZvckVhY2godXJsPT57dHJ5e1VSTC5yZXZva2VPYmplY3RVUkwodXJsKTt9Y2F0Y2goXyl7fX0pLDMwMDAwKTsKICB9Cn0KZnVuY3Rpb24gcGlja0ZieChmaWxlcyl7bG9hZEZpbGVzKGZpbGVzKTt9CiQoJ2ZieERyb3AnKS5vbmNsaWNrPSgpPT4kKCdmYngnKS5jbGljaygpOyQoJ2ZieCcpLm9uY2hhbmdlPWU9PnBpY2tGYngoZS50YXJnZXQuZmlsZXMpOwokKCdmb2xkZXJQaWNrQnRuJykub25jbGljaz0oKT0+JCgnZm9sZGVySW5wdXQnKS5jbGljaygpOyQoJ2ZvbGRlcklucHV0Jykub25jaGFuZ2U9ZT0+cGlja0ZieChlLnRhcmdldC5maWxlcyk7CiQoJ2ZieERyb3AnKS5vbmRyYWdvdmVyPWU9PntlLnByZXZlbnREZWZhdWx0KCk7JCgnZmJ4RHJvcCcpLnN0eWxlLmJvcmRlckNvbG9yPSd2YXIoLS1mZyknO307CiQoJ2ZieERyb3AnKS5vbmRyYWdsZWF2ZT0oKT0+eyQoJ2ZieERyb3AnKS5zdHlsZS5ib3JkZXJDb2xvcj0nJzt9OwokKCdmYnhEcm9wJykub25kcm9wPWU9PntlLnByZXZlbnREZWZhdWx0KCk7JCgnZmJ4RHJvcCcpLnN0eWxlLmJvcmRlckNvbG9yPScnO3BpY2tGYngoZS5kYXRhVHJhbnNmZXIuZmlsZXMpO307CmRyYXdMaWIoKTsKJCgnYW5pbVN0JykudGV4dENvbnRlbnQ9J9in2LHZgdi5INmF2YTZgSAzRCDYo9mIINin2K7YqtixINmF2KzZhNiv2KfZiyDZhNio2K/YoSDYp9mE2LnZhdmELiDZhdmE2YHYp9iqIEJsZW5kZXIg2KjYtdmK2LrYqSAuYmxlbmQg2YrYrNioINiq2LXYr9mK2LHZh9inINil2YTZiSBHTEIg2KPZiNmE2KfZiy4nOwpsZXQgaW1nRmlsZT1udWxsOwpmdW5jdGlvbiBzZXRJbWcoZil7aWYoIWZ8fCFmLnR5cGUuc3RhcnRzV2l0aCgnaW1hZ2UvJykpcmV0dXJuO2ltZ0ZpbGU9Zjtjb25zdCBkPSQoJ2Ryb3AnKTtkLmlubmVySFRNTD0nJztjb25zdCBpPW5ldyBJbWFnZSgpO2kuc3JjPVVSTC5jcmVhdGVPYmplY3RVUkwoZik7ZC5hcHBlbmRDaGlsZChpKTtzYXkoJ9in2YTYtdmI2LHYqSDYrNin2YfYstipLicpO30KJCgnZHJvcCcpLm9uY2xpY2s9KCk9PiQoJ2ltZycpLmNsaWNrKCk7ICQoJ2ltZycpLm9uY2hhbmdlPWU9PnNldEltZyhlLnRhcmdldC5maWxlc1swXSk7CiQoJ2Ryb3AnKS5vbmRyYWdvdmVyPWU9PmUucHJldmVudERlZmF1bHQoKTsgJCgnZHJvcCcpLm9uZHJvcD1lPT57ZS5wcmV2ZW50RGVmYXVsdCgpO3NldEltZyhlLmRhdGFUcmFuc2Zlci5maWxlc1swXSk7fTsKZnVuY3Rpb24gdXNlQ3VzdG9tKG9iaixjbGlwcyl7CiAgaWYobWl4ZXIpbWl4ZXIuc3RvcEFsbEFjdGlvbigpOwogIGlmKGN1c3RvbSl7c3Bpbi5yZW1vdmUoY3VzdG9tKTtjdXN0b20udHJhdmVyc2Uobz0+e2lmKG8uaXNNZXNoKXtvLmdlb21ldHJ5Py5kaXNwb3NlPy4oKTsoQXJyYXkuaXNBcnJheShvLm1hdGVyaWFsKT9vLm1hdGVyaWFsOltvLm1hdGVyaWFsXSkuZm9yRWFjaChtPT5tPy5kaXNwb3NlPy4oKSk7fX0pO30KICBtaXhlcj1udWxsO3Jvb3QudmlzaWJsZT1mYWxzZTtzcGluLnJvdGF0aW9uLnNldCgwLDAsMCk7YXV0b1JvdGF0ZT10cnVlOwogIC8vIE1lYXN1cmUgdGhlIGltcG9ydGVkIG1vZGVsIHdpdGggaXRzIG9yaWdpbmFsIG5vZGUgdHJhbnNmb3JtcyBpbnRhY3QuIERvIG5vdAogIC8vIG92ZXJ3cml0ZSBvYmouc2NhbGUvcG9zaXRpb246IEJsZW5kZXIgZXhwb3J0cyBjb21tb25seSBjb250YWluIHJvb3QgdHJhbnNmb3Jtcy4KICBvYmoudXBkYXRlTWF0cml4V29ybGQodHJ1ZSk7CiAgY29uc3QgYm91bmRzPW5ldyBULkJveDMoKS5zZXRGcm9tT2JqZWN0KG9iaik7CiAgY29uc3Qgc2l6ZT1ib3VuZHMuZ2V0U2l6ZShuZXcgVC5WZWN0b3IzKCkpOwogIGNvbnN0IGNlbnRlcj1ib3VuZHMuZ2V0Q2VudGVyKG5ldyBULlZlY3RvcjMoKSk7CiAgY29uc3QgbWF4U2l6ZT1NYXRoLm1heChzaXplLngsc2l6ZS55LHNpemUueik7CiAgaWYoIU51bWJlci5pc0Zpbml0ZShtYXhTaXplKXx8bWF4U2l6ZTw9MWUtOSl0aHJvdyBuZXcgRXJyb3IoJ9in2YTZhdis2LPZhSDZhNinINmK2K3YqtmI2Yog2KPYqNi52KfYr9in2Ysg2LXYp9mE2K3YqS4nKTsKICBjb25zdCBrPTIuNi9tYXhTaXplOwogIGNvbnN0IG1vZGVsUm9vdD1uZXcgVC5Hcm91cCgpOwogIG1vZGVsUm9vdC5uYW1lPSdTY2llbnRpc3RNb2RlbFJvb3QnOwogIG1vZGVsUm9vdC5hZGQob2JqKTsKICBtb2RlbFJvb3Quc2NhbGUuc2V0U2NhbGFyKGspOwogIG1vZGVsUm9vdC5wb3NpdGlvbi5zZXQoLWNlbnRlci54KmssLWJvdW5kcy5taW4ueSprLC1jZW50ZXIueiprKTsKICBtb2RlbFJvb3QudXNlckRhdGEueTA9bW9kZWxSb290LnBvc2l0aW9uLnk7CiAgY3VzdG9tPW1vZGVsUm9vdDtzcGluLmFkZChtb2RlbFJvb3QpOwogIHBhcnRzPVtdO21vZGVsUm9vdC50cmF2ZXJzZShvPT57aWYoby5pc01lc2gpe28ubWF0ZXJpYWw9QXJyYXkuaXNBcnJheShvLm1hdGVyaWFsKT9vLm1hdGVyaWFsLm1hcChtPT5tLmNsb25lKCkpOm8ubWF0ZXJpYWwuY2xvbmUoKTtvLmZydXN0dW1DdWxsZWQ9ZmFsc2U7by5jYXN0U2hhZG93PXRydWU7cGFydHMucHVzaChvKTt9fSk7CiAgbGV0IHNrPWZhbHNlO21vZGVsUm9vdC50cmF2ZXJzZShvPT57aWYoby5pc1NraW5uZWRNZXNoKXNrPXRydWU7fSk7CiAgaXNSaWc9c2t8fCEhKGNsaXBzJiZjbGlwcy5sZW5ndGgpOwogIC8vIEtlZXAgdGhlIG1peGVyIHJvb3RlZCBhdCB0aGUgaW1wb3J0ZWQgaGllcmFyY2h5IHNvIGFuaW1hdGlvbiB0cmFjayBwYXRocyByZW1haW4gdmFsaWQuCiAgaWYoaXNSaWcpbWl4ZXI9bmV3IFQuQW5pbWF0aW9uTWl4ZXIob2JqKTsKICBhY3Q9bnVsbDtpZihjbGlwcyYmY2xpcHMubGVuZ3RoKXBsYXlDbGlwKGNsaXBzWzBdKTsKICBidWlsZE1hdExpc3QoKTtwcmVwRXhwbG9kZSgpO2xpYlNlbD0tMTsKICAkKCdleFJvdycpLnN0eWxlLmRpc3BsYXk9aXNSaWc/J25vbmUnOidmbGV4JzskKCdleHMnKS52YWx1ZT0wOyQoJ2xpYicpLnN0eWxlLmRpc3BsYXk9aXNSaWc/Jyc6J25vbmUnOwp9CiQoJ2JhY2snKS5vbmNsaWNrPSgpPT57CiAgaWYobWl4ZXIpbWl4ZXIuc3RvcEFsbEFjdGlvbigpOwogIGlmKGN1c3RvbSl7c3Bpbi5yZW1vdmUoY3VzdG9tKTtjdXN0b20udHJhdmVyc2Uobz0+e2lmKG8uaXNNZXNoKXtvLmdlb21ldHJ5Py5kaXNwb3NlPy4oKTsoQXJyYXkuaXNBcnJheShvLm1hdGVyaWFsKT9vLm1hdGVyaWFsOltvLm1hdGVyaWFsXSkuZm9yRWFjaChtPT5tPy5kaXNwb3NlPy4oKSk7fX0pO30KICBjdXN0b209bnVsbDttaXhlcj1udWxsO2FjdD1udWxsO0xJQj1bXTtsaWJTZWw9LTE7aXNSaWc9ZmFsc2U7d2luZG93Ll9faGFzQ2xpcHM9ZmFsc2U7CiAgcm9vdC52aXNpYmxlPXRydWU7c3Bpbi5yb3RhdGlvbi5zZXQoMCwwLDApO3BhcnRzPVtdO3Jvb3QudHJhdmVyc2Uobz0+e2lmKG8uaXNNZXNoJiZvLnVzZXJEYXRhLmN0eClwYXJ0cy5wdXNoKG8pO30pOwogICQoJ2V4Um93Jykuc3R5bGUuZGlzcGxheT0nbm9uZSc7JCgnbGliJykuaW5uZXJIVE1MPScnOyQoJ2FuaW1TdCcpLnRleHRDb250ZW50PScnOyQoJ3BrU3QnKS50ZXh0Q29udGVudD0n2K3ZhdmR2YQg2YXYrNiz2YXYp9mLINir2YTYp9ir2Yog2KfZhNij2KjYudin2K8g2YTYqNiv2KEg2KfZhNiq2LnYr9mK2YQg2YjYp9mE2YbYtNixLic7c2F5KCcnKTsKfTsKJCgnZ2VuJykub25jbGljaz1hc3luYygpPT57CiAgY29uc3QgZj1pbWdGaWxlOyBpZighZil7c2F5KCfYtti5INi12YjYsdipINmB2Yog2KfZhNmF2LHYqNi5INij2YjZhNin2YsuJyk7cmV0dXJuO30KICBpZighd2luZG93LkFJXzNEX0VORFBPSU5UKXtzYXkoJ9iu2K/ZhdipINin2YTYsNmD2KfYoSDYp9mE2KfYtdi32YbYp9i52Yog2LrZitixINmF2LHYqNmI2LfYqSDYqNi52K8uINi22Lkg2LHYp9io2Lcg2K7Yp9iv2YXZgyDZgdmKIEFJXzNEX0VORFBPSU5ULicpO3JldHVybjt9CiAgdHJ5e3NheSgn2KzYp9ix2Yog2KfZhNiq2K3ZiNmK2YQuLi4g2YLYryDZitiz2KrYutix2YIg2K/Zgtin2KbZgi4nKTsKICAgIGNvbnN0IGZkPW5ldyBGb3JtRGF0YSgpO2ZkLmFwcGVuZCgnaW1hZ2UnLGYpO2ZkLmFwcGVuZCgncHJvbXB0JywkKCdwcm9tcHQnKS52YWx1ZSk7CiAgICBjb25zdCByPWF3YWl0IGZldGNoKHdpbmRvdy5BSV8zRF9FTkRQT0lOVCx7bWV0aG9kOidQT1NUJyxib2R5OmZkfSk7IGlmKCFyLm9rKXRocm93IG5ldyBFcnJvcign2K7Yt9ijICcrci5zdGF0dXMpOwogICAgY29uc3QgYnVmPWF3YWl0IHIuYXJyYXlCdWZmZXIoKTsKICAgIG5ldyBULkdMVEZMb2FkZXIoKS5wYXJzZShidWYsJycsZz0+e3VzZUN1c3RvbShnLnNjZW5lLGcuYW5pbWF0aW9ucyk7c2F5KCfYqtmFLiDYrNix2ZHYqCDYp9mE2K3YsdmD2Kkg2YjYp9mE2KrZhNmI2YrZhi4nKTt9LGU9PnNheSgn2YXZhNmBIEdMQiDYutmK2LEg2LXYp9mE2K0nKSk7CiAgfWNhdGNoKGUpe3NheSgn2KrYudiw2LEg2KfZhNiq2K3ZiNmK2YQ6ICcrZS5tZXNzYWdlKTt9Cn07Ci8vID09PT09INin2YTZhti02LEg2K/Yp9iu2YQg2KfZhNmF2YjZgti5INin2YTZhdi22YrZgSA9PT09PQpmdW5jdGlvbiBpc0NoYXJhY3RlckZvclNpdGUobmFtZSwgZGVzY3JpcHRpb24pewogIGNvbnN0IHRleHQ9KFN0cmluZyhuYW1lfHwnJykrJyAnK1N0cmluZyhkZXNjcmlwdGlvbnx8JycpKS50b0xvd2VyQ2FzZSgpOwogIGNvbnN0IGhpbnRzPS8oaHVtYW58cGVyc29ufHBlb3BsZXxjaGFyYWN0ZXJ8bWFuXGJ8d29tYW5cYnxib3lcYnxnaXJsXGJ8YXZhdGFyfG1peGFtb3zYtNiu2LV82KXZhtiz2KfZhnzYp9mG2LPYp9mGfNio2LTYsdmKfNi02K7YtdmK2Kl82LHYrNmEfNin2YXYsdij2Kl82KfZhdix2KfYqXzZiNmE2K982KjZhtiqfNil2YbYs9in2YYg2KLZhNmKfNin2YbYs9in2YYg2KLZhNmKKS9pOwogIHJldHVybiAhIWlzUmlnIHx8ICEhKGN1c3RvbSAmJiBjdXN0b20uZ2V0T2JqZWN0QnlQcm9wZXJ0eSgndHlwZScsJ1NraW5uZWRNZXNoJykpIHx8IGhpbnRzLnRlc3QodGV4dCk7Cn0KYXN5bmMgZnVuY3Rpb24gcHVibGlzaEN1cnJlbnRNb2RlbCgpewogIGNvbnN0IHN0YXR1cz0kKCdwa1N0JyksbmFtZT0kKCdwdWJsaXNoTmFtZScpLnZhbHVlLnRyaW0oKSxkZXNjcmlwdGlvbj0kKCdwdWJsaXNoRGVzY3JpcHRpb24nKS52YWx1ZS50cmltKCk7CiAgaWYoIW5hbWUpe3N0YXR1cy50ZXh0Q29udGVudD0n2KfZg9iq2Kgg2KfYs9mFINin2YTZhdis2LPZhSDYo9mI2YTYp9mL2Jsg2YfYsNinINin2YTYp9iz2YUg2LPZiti42YfYsSDZgdmKINi02LHZiti3INin2YTYqNit2KsuJzskKCdwdWJsaXNoTmFtZScpLmZvY3VzKCk7cmV0dXJuO30KICBjb25zdCB0YXJnZXQ9Y3VzdG9tfHxyb290OwogIGxldCBoYXNNZXNoPWZhbHNlOyB0YXJnZXQudHJhdmVyc2Uobz0+e2lmKG8uaXNNZXNoKWhhc01lc2g9dHJ1ZTt9KTsKICBpZighaGFzTWVzaCl7c3RhdHVzLnRleHRDb250ZW50PSfYrdmF2ZHZhCDZhdis2LPZhdin2Ysg2KvZhNin2KvZiiDYp9mE2KPYqNi52KfYryDYo9mI2YTYp9mLINmC2KjZhCDYp9mE2YbYtNixLic7cmV0dXJuO30KICBjb25zdCBidG49JCgncHVibGlzaE1vZGVsQnRuJyk7YnRuLmRpc2FibGVkPXRydWU7c3RhdHVzLnRleHRDb250ZW50PSfYrNin2LHZiiDYqtis2YfZitiyINin2YTZhdis2LPZhSDZiNil2LHYs9in2YTZhyDYpdmE2Ykg2KfZhNmF2YjZgti54oCmJzsKICB0cnl7CiAgICBjb25zdCBtb2RlbEJsb2I9YXdhaXQgbmV3IFByb21pc2UoKHJlc29sdmUscmVqZWN0KT0+ewogICAgICBuZXcgVC5HTFRGRXhwb3J0ZXIoKS5wYXJzZSh0YXJnZXQscmVzdWx0PT57CiAgICAgICAgdHJ5e3Jlc29sdmUobmV3IEJsb2IoW3Jlc3VsdF0se3R5cGU6J21vZGVsL2dsdGYtYmluYXJ5J30pKTt9Y2F0Y2goZSl7cmVqZWN0KGUpO30KICAgICAgfSxyZWplY3Qse2JpbmFyeTp0cnVlLGVtYmVkSW1hZ2VzOnRydWUsYW5pbWF0aW9uczpMSUIubGVuZ3RoP0xJQjpbXX0pOwogICAgfSk7CiAgICBpZighbW9kZWxCbG9ifHwhbW9kZWxCbG9iLnNpemUpdGhyb3cgbmV3IEVycm9yKCfZhNmFINmK2KrZhSDYpdmG2LTYp9ihINmF2YTZgSDYp9mE2YXYrNiz2YUnKTsKICAgIGNvbnN0IGlzQ2hhcmFjdGVyPWlzQ2hhcmFjdGVyRm9yU2l0ZShuYW1lLGRlc2NyaXB0aW9uKTsKICAgIHdpbmRvdy5wYXJlbnQucG9zdE1lc3NhZ2Uoe3R5cGU6J1RPUllBS19QVUJMSVNIX01PREVMJyxuYW1lLGRlc2NyaXB0aW9uLG1vZGVsQmxvYixpc0NoYXJhY3Rlcn0sJyonKTsKICAgIHN0YXR1cy50ZXh0Q29udGVudD0n2KrZhSDYpdix2LPYp9mEINin2YTZhdis2LPZhSDZhNmE2YXZiNmC2LnigKYnOwogIH1jYXRjaChlcnIpewogICAgY29uc29sZS5lcnJvcihlcnIpO3N0YXR1cy50ZXh0Q29udGVudD0n2KrYudiw2LEg2KrYrNmH2YrYsiDYp9mE2YXYrNiz2YUg2YTZhNmG2LTYsTogJysoZXJyPy5tZXNzYWdlfHxlcnIpO2J0bi5kaXNhYmxlZD1mYWxzZTsKICB9Cn0KJCgncHVibGlzaE1vZGVsQnRuJykuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLHB1Ymxpc2hDdXJyZW50TW9kZWwpOwokKCdiYWNrVG9TaXRlQnRuJykuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCgpPT53aW5kb3cucGFyZW50LnBvc3RNZXNzYWdlKHt0eXBlOidUT1JZQUtfQ0xPU0VfU1RVRElPJ30sJyonKSk7CgovLyDZitiq2YTZgtmJINin2YTYp9iz2KrZiNiv2YrZiCDYp9mE2YXYrNiz2YXYp9iqINi52YbYryDZgdiq2K0g2KjYt9in2YLYqSDZhdmG2LTZiNix2Kkg2YXZhiDYtdmB2K3YqSDYp9mE2YbZhdin2LDYrC4Kd2luZG93LmFkZEV2ZW50TGlzdGVuZXIoJ21lc3NhZ2UnLGFzeW5jIGV2ZW50PT57CiAgY29uc3QgZGF0YT1ldmVudC5kYXRhfHx7fTsKICBpZihkYXRhLnR5cGU9PT0nVE9SWUFLX1BVQkxJU0hfUkVTVUxUJyl7CiAgICBjb25zdCBidG49JCgncHVibGlzaE1vZGVsQnRuJyk7YnRuLmRpc2FibGVkPWZhbHNlOwogICAgJCgncGtTdCcpLnRleHRDb250ZW50PWRhdGEuc3VjY2Vzcz8oJ9iq2YUg2YbYtNixIMKrJysoZGF0YS5uYW1lfHwn2KfZhNmF2KzYs9mFJykrJ8K7INmB2Yog2KjYt9in2YLYp9iqINin2YTZhdmI2YLYuSDZiNmK2YXZg9mGINin2YTYqNit2Ksg2LnZhtmHINio2KfYs9mF2YcuJyk6KCfYqti52LDYsSDYp9mE2YbYtNixOiAnKyhkYXRhLm1lc3NhZ2V8fCfYrdiv2Ksg2K7Yt9ijJykpOwogICAgaWYoZGF0YS5zdWNjZXNzKWJ0bi50ZXh0Q29udGVudD0n2YbYtNixINmF2KzYs9mFINii2K7YsSc7CiAgICByZXR1cm47CiAgfQogIGlmKGRhdGEudHlwZSE9PSdUT1JZQUtfTE9BRF9NT0RFTCcgfHwgIShkYXRhLm1vZGVsQmxvYiBpbnN0YW5jZW9mIEJsb2IpKXJldHVybjsKICB0cnl7CiAgICAkKCdwa1N0JykudGV4dENvbnRlbnQ9J9is2KfYsdmKINmB2KrYrSDYp9mE2YXYrNiz2YUg2KfZhNmF2YbYtNmI2LHigKYnOwogICAgY29uc3QgYnVmZmVyPWF3YWl0IGRhdGEubW9kZWxCbG9iLmFycmF5QnVmZmVyKCk7CiAgICBjb25zdCBnbHRmPWF3YWl0IG5ldyBQcm9taXNlKChyZXNvbHZlLHJlamVjdCk9Pm5ldyBULkdMVEZMb2FkZXIoKS5wYXJzZShidWZmZXIsJycscmVzb2x2ZSxyZWplY3QpKTsKICAgIExJQj1bXTt3aW5kb3cuX19oYXNDbGlwcz0hIShnbHRmLmFuaW1hdGlvbnMmJmdsdGYuYW5pbWF0aW9ucy5sZW5ndGgpO2FuaW09J2lkbGUnOwogICAgZmluaXNoTG9hZChnbHRmLnNjZW5lfHxnbHRmLnNjZW5lcz8uWzBdLGdsdGYuYW5pbWF0aW9uc3x8W10sKGRhdGEubmFtZXx8J3B1Ymxpc2hlZC1tb2RlbCcpKycuZ2xiJyk7CiAgICAkKCdwdWJsaXNoTmFtZScpLnZhbHVlPWRhdGEubmFtZXx8Jyc7JCgncHVibGlzaERlc2NyaXB0aW9uJykudmFsdWU9ZGF0YS5kZXNjcmlwdGlvbnx8Jyc7CiAgICAkKCdwa1N0JykudGV4dENvbnRlbnQ9J9in2YTZhdis2LPZhSDZhdmB2KrZiNitINiv2KfYrtmEIFNjaWVudGlzdCAzRCBTdHVkaW8uJzsKICAgIGlmKGRhdGEuaXNDaGFyYWN0ZXIpe2lzUmlnPXRydWU7JCgnZXhSb3cnKS5zdHlsZS5kaXNwbGF5PSdub25lJzskKCdsaWInKS5zdHlsZS5kaXNwbGF5PUxJQi5sZW5ndGg/Jyc6J25vbmUnO30KICAgIGVsc2V7JCgnZXhSb3cnKS5zdHlsZS5kaXNwbGF5PSdmbGV4JzskKCdleHMnKS52YWx1ZT0wO3NldEV4cGxvZGUoMCk7fQogICAgaWYoZGF0YS5leHBsb2RlICYmICFkYXRhLmlzQ2hhcmFjdGVyKXskKCdleHMnKS52YWx1ZT0xO3NldEV4cGxvZGUoMSk7fQogIH1jYXRjaChlcnIpe2NvbnNvbGUuZXJyb3IoZXJyKTskKCdwa1N0JykudGV4dENvbnRlbnQ9J9iq2LnYsNixINmB2KrYrSDYp9mE2YXYrNiz2YU6ICcrKGVycj8ubWVzc2FnZXx8ZXJyKTt9Cn0pOwp3aW5kb3cucGFyZW50LnBvc3RNZXNzYWdlKHt0eXBlOidUT1JZQUtfU1RVRElPX1JFQURZJ30sJyonKTsKLy8gPT09PT0g2KfZhNiq2K3ZhdmK2YQgPT09PT0KZnVuY3Rpb24gc2F2ZShibG9iLG5hbWUpe2NvbnN0IGE9ZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnYScpO2EuaHJlZj1VUkwuY3JlYXRlT2JqZWN0VVJMKGJsb2IpO2EuZG93bmxvYWQ9bmFtZTthLmNsaWNrKCk7c2V0VGltZW91dCgoKT0+VVJMLnJldm9rZU9iamVjdFVSTChhLmhyZWYpLDIwMDApO30KJCgnZGwnKS5vbmNsaWNrPSgpPT57CiAgY29uc3QgdGFyZ2V0PWN1c3RvbXx8cm9vdCwgc3Q9JCgncGtTdCcpOwogIGxldCBoYXNNZXNoPWZhbHNlO3RhcmdldC50cmF2ZXJzZShvPT57aWYoby5pc01lc2gpaGFzTWVzaD10cnVlO30pOwogIGlmKCFoYXNNZXNoKXtzdC50ZXh0Q29udGVudD0n2K3ZhdmR2YQg2YXYrNiz2YXYp9mLINir2YTYp9ir2Yog2KfZhNij2KjYudin2K8g2KPZiNmE2KfZiy4nO3JldHVybjt9CiAgdHJ5ewogICAgaWYoZm10PT09J2dsYicpewogICAgICBzdC50ZXh0Q29udGVudD0n2KzYp9ix2Yog2KrYrNmH2YrYsiDZhdmE2YEgR0xC4oCmJzsKICAgICAgbmV3IFQuR0xURkV4cG9ydGVyKCkucGFyc2UodGFyZ2V0LHI9PntzYXZlKG5ldyBCbG9iKFtyXSx7dHlwZTonbW9kZWwvZ2x0Zi1iaW5hcnknfSksJ3NjaWVudGlzdC5nbGInKTtzdC50ZXh0Q29udGVudD0n2KrZhSDYqtis2YfZitiyIEdMQiDZiNio2K/YoyDYp9mE2KrZhtiy2YrZhC4nO30sZXJyPT57c3QudGV4dENvbnRlbnQ9J9iq2LnYsNixINiq2LXYr9mK2LEgR0xCOiAnKyhlcnI/Lm1lc3NhZ2V8fGVycik7fSx7YmluYXJ5OnRydWUsZW1iZWRJbWFnZXM6dHJ1ZSxhbmltYXRpb25zOkxJQi5sZW5ndGg/TElCOltdfSk7CiAgICB9ZWxzZSBpZihmbXQ9PT0nb2JqJyl7CiAgICAgIHNhdmUobmV3IEJsb2IoW25ldyBULk9CSkV4cG9ydGVyKCkucGFyc2UodGFyZ2V0KV0se3R5cGU6J3RleHQvcGxhaW4nfSksJ3NjaWVudGlzdC5vYmonKTsKICAgICAgc3QudGV4dENvbnRlbnQ9J9iq2YUg2KrYrNmH2YrYsiBPQkog2YjYqNiv2KMg2KfZhNiq2YbYstmK2YQuJzsKICAgIH1lbHNlewogICAgICBzYXZlKG5ldyBCbG9iKFtuZXcgVC5TVExFeHBvcnRlcigpLnBhcnNlKHRhcmdldCx7YmluYXJ5OnRydWV9KV0se3R5cGU6J21vZGVsL3N0bCd9KSwnc2NpZW50aXN0LnN0bCcpOwogICAgICBzdC50ZXh0Q29udGVudD0n2KrZhSDYqtis2YfZitiyIFNUTCDZiNio2K/YoyDYp9mE2KrZhtiy2YrZhC4nOwogICAgfQogIH1jYXRjaChlKXtzdC50ZXh0Q29udGVudD0n2KrYudiw2LEg2KfZhNiq2LXYr9mK2LE6ICcrKGU/Lm1lc3NhZ2V8fGUpO30KfTsKY29uc3QgUkVTPXsnNEsnOlszODQwLDIxNjBdLCc2Syc6WzU3NjAsMzI0MF0sJzhLJzpbNzY4MCw0MzIwXX07CmZ1bmN0aW9uIGZpdCgpe3Jlbi5zZXRQaXhlbFJhdGlvKE1hdGgubWluKGRldmljZVBpeGVsUmF0aW98fDEsMikpO3Jlbi5zZXRTaXplKGlubmVyV2lkdGgsaW5uZXJIZWlnaHQsZmFsc2UpO2NhbS5hc3BlY3Q9aW5uZXJXaWR0aC9pbm5lckhlaWdodDtjYW0udXBkYXRlUHJvamVjdGlvbk1hdHJpeCgpO30KJCgncG5nJykub25jbGljaz0oKT0+ewogIGxldCBoYXNNZXNoPWZhbHNlOyhjdXN0b218fHJvb3QpLnRyYXZlcnNlKG89PntpZihvLmlzTWVzaCloYXNNZXNoPXRydWU7fSk7CiAgaWYoIWhhc01lc2gpeyQoJ3BrU3QnKS50ZXh0Q29udGVudD0n2K3ZhdmR2YQg2YXYrNiz2YXYp9mLINir2YTYp9ir2Yog2KfZhNij2KjYudin2K8g2KPZiNmE2KfZiy4nO3JldHVybjt9CiAgY29uc3QgW3csaF09UkVTW3Jlc107IGJ1c3k9dHJ1ZTsKICB0cnl7cmVuLnNldFBpeGVsUmF0aW8oMSk7cmVuLnNldFNpemUodyxoLGZhbHNlKTtjYW0uYXNwZWN0PXcvaDtjYW0udXBkYXRlUHJvamVjdGlvbk1hdHJpeCgpO3Jlbi5yZW5kZXIoc2NlbmUsY2FtKTsKICAgIGN2LnRvQmxvYihiPT57YnVzeT1mYWxzZTtmaXQoKTtpZihiKXtzYXZlKGIsJ3NjaWVudGlzdC0nK3JlcysnLnBuZycpOyQoJ3BrU3QnKS50ZXh0Q29udGVudD0n2KrZhSDYqti12K/ZitixINi12YjYsdipICcrcmVzO31lbHNlICQoJ3BrU3QnKS50ZXh0Q29udGVudD0n2KzZh9in2LLZgyDZhNinINmK2K/YudmFINmH2LDZhyDYp9mE2K/Zgtip2Iwg2KzYsdmR2Kgg2KPZgtmELic7fSwnaW1hZ2UvcG5nJyk7CiAgfWNhdGNoKGUpe2J1c3k9ZmFsc2U7Zml0KCk7JCgncGtTdCcpLnRleHRDb250ZW50PSfYrNmH2KfYstmDINmE2Kcg2YrYr9i52YUg2YfYsNmHINin2YTYr9mC2KnYjCDYrNix2ZHYqCDYo9mC2YQuJzt9Cn07CmFkZEV2ZW50TGlzdGVuZXIoJ3Jlc2l6ZScsZml0KTsgZml0KCk7CmNvbnN0IGNsb2NrPW5ldyBULkNsb2NrKCk7CihmdW5jdGlvbiBsb29wKCl7cmVxdWVzdEFuaW1hdGlvbkZyYW1lKGxvb3ApO2lmKGJ1c3kpcmV0dXJuO2NvbnN0IGR0PU1hdGgubWluKGNsb2NrLmdldERlbHRhKCksLjA1KTtwb3NlKGR0KTtpZihjdXN0b20mJmF1dG9Sb3RhdGUmJiFzcGlubmluZylzcGluLnJvdGF0aW9uLnkrPWR0Ki4zMjtjdGwudXBkYXRlKCk7cmVuLnJlbmRlcihzY2VuZSxjYW0pO30pKCk7Cjwvc2NyaXB0Pgo8L2JvZHk+CjwvaHRtbD4K');
@@ -8227,26 +8297,36 @@ const TORYAK_ASSET_GLB_WATCH='';
   const getAllArtIdeas=()=>dbTx('artIdeas','readonly',s=>s.getAll()).then(r=>r||[]);
   window.tgGetArtIdeas=getAllArtIdeas;
   const saveComment=async c=>{
+    if(!window.tgCloud||!(await window.tgCloud.ok()))throw new Error('no-cloud');
+    await window.tgCloud.putComment(c);
     await dbTx('comments','readwrite',s=>s.put(c));
-    if(window.tgCloud) Promise.resolve().then(async()=>{if(await tgCloud.ok())await tgCloud.putComment(c);}).catch(e=>console.warn('cloud comment',e));
   };
   const getLocalComments=(id,kind='game')=>{
     const index=kind==='art'?'artIdeaId':'gameId';
     return dbTx('comments','readonly',s=>s.index(index).getAll(id)).then(comments=>comments||[]);
   };
+  const sortCommentsNewestFirst=comments=>comments.sort((a,b)=>{
+    const time=value=>value&&typeof value.toMillis==='function'?value.toMillis():typeof value==='number'?value:Date.parse(value||'')||0;
+    return time(b.createdAtServer||b.createdAt)-time(a.createdAtServer||a.createdAt);
+  });
   const getComments=async(id,kind='game')=>{
     const loc=await getLocalComments(id,kind);
     if(kind==='art'){
-      if(window.tgCloud) Promise.resolve().then(async()=>{
-        const remote=await tgCloud.getComments(id,'art');
-        if(!Array.isArray(remote))return;
-        await Promise.all(remote.map(comment=>dbTx('comments','readwrite',s=>s.put(comment))));
-        window.dispatchEvent(new CustomEvent('toryak-art-comments-updated',{detail:{id}}));
-      }).catch(error=>console.warn('Art Lab comments sync failed:',error));
-      return loc;
+      if(!window.tgCloud)throw new Error('no-cloud');
+      const remote=await window.tgCloud.getComments(id,'art');
+      if(!Array.isArray(remote))throw new Error('no-cloud');
+      await Promise.all(remote.map(comment=>dbTx('comments','readwrite',s=>s.put(comment))));
+      window.dispatchEvent(new CustomEvent('toryak-art-comments-updated',{detail:{id}}));
+      const merged=new Map(loc.map(comment=>[comment.id,comment]));
+      remote.forEach(comment=>merged.set(comment.id,comment));
+      return sortCommentsNewestFirst(Array.from(merged.values()));
     }
-    if(window.tgCloud){try{const rem=await tgCloud.getComments(id,kind);if(rem){const m=new Map(loc.map(c=>[c.id,c]));rem.forEach(c=>m.set(c.id,c));return Array.from(m.values());}}catch(e){console.warn(e);}}
-    return loc;
+    if(!window.tgCloud)throw new Error('no-cloud');
+    const remote=await window.tgCloud.getComments(id,kind);
+    if(!Array.isArray(remote))throw new Error('no-cloud');
+    const merged=new Map(loc.map(comment=>[comment.id,comment]));
+    remote.forEach(comment=>merged.set(comment.id,comment));
+    return sortCommentsNewestFirst(Array.from(merged.values()));
   };
   window.tgGetArtComments=id=>getComments(id,'art');
   window.tgReadArtComments=id=>getLocalComments(id,'art');
@@ -8661,7 +8741,7 @@ const TORYAK_ASSET_GLB_WATCH='';
     }catch(error){
       console.error('Art Lab comments load failed:',error);
       list.replaceChildren();
-      const failed=document.createElement('p');failed.className='tg-empty';failed.textContent='تعذر تحميل التعليقات. تحقق من الاتصال وحاول مجددًا.';list.appendChild(failed);
+      const failed=document.createElement('p');failed.className='tg-empty';failed.textContent=window.tgCloudErrorMessage?window.tgCloudErrorMessage(error):'تعذر تحميل التعليقات. تحقق من الاتصال وحاول مجددًا.';list.appendChild(failed);
     }
     if(item&&item.isConnected&&item.classList.contains('toryak-art-feed-item'))activeArtFeedItem=item;
   }
@@ -8691,8 +8771,10 @@ const TORYAK_ASSET_GLB_WATCH='';
   $('toryakArtCommentForm').addEventListener('submit',async event=>{
     event.preventDefault();
     const idea=activeArtCommentIdea,text=$('toryakArtCommentText').value.trim();
-    if(!idea||!text)return;
+    if(!idea)return;
+    if(!text){$('toryakArtCommentText').focus();alert('اكتب تعليقًا من حرف إلى 500 حرف.');return;}
     const submit=$('toryakArtCommentForm').querySelector('[type="submit"]');
+    const submitLabel=submit.textContent,slowTimer=setTimeout(()=>{submit.textContent='الخدمة تستغرق وقتًا إضافيًا...';},1200);
     submit.disabled=true;
     try{
       const profile=(window.__me&&window.__me())||{};
@@ -8704,9 +8786,9 @@ const TORYAK_ASSET_GLB_WATCH='';
     }catch(error){
       console.error('Art Lab comment save failed:',error);
       const list=$('toryakArtCommentsList'),failed=document.createElement('p');
-      failed.className='tg-empty';failed.textContent='تعذر حفظ التعليق على هذا الجهاز. تحقق من مساحة التخزين وحاول مجددًا.';
+      failed.className='tg-empty';failed.textContent=window.tgCloudErrorMessage?window.tgCloudErrorMessage(error):'تعذر حفظ التعليق. تحقق من الاتصال وحاول مجددًا.';
       list.prepend(failed);
-    }finally{submit.disabled=false;}
+    }finally{clearTimeout(slowTimer);submit.disabled=false;submit.textContent=submitLabel;}
   });
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&$('toryakArtComments').classList.contains('active')){closeArtComments();event.stopPropagation();}
@@ -8749,16 +8831,26 @@ const TORYAK_ASSET_GLB_WATCH='';
       alert('تعذر فتح الفكرة للتعديل. تحقق من الاتصال وحاول مجددًا.');
     }
   };
+  const deletingArtIdeaIds=new Set();
   window.tgDeleteArtIdea=async id=>{
-    const rec=(await getAllArtIdeas()).find(idea=>idea.id===id);
-    if(!rec||rec.owner!==userKey())throw new Error('لا تملك صلاحية حذف هذه الفكرة.');
-    if(rec.cloudSynced){
-      if(!window.tgCloud||!(await window.tgCloud.ok())||!window.tgCloud.canWrite())throw new Error('سجّل الدخول بحساب Firebase المالك واتصل بالإنترنت لحذف النسخة المشتركة.');
-      await window.tgCloud.deleteArtIdea(id);
-    }
-    await dbTx('artIdeas','readwrite',store=>store.delete(id));
-    artIdeaCache=null;artSuggestionCache=null;artSuggestionCloudLoaded=false;
-    if(artPage.classList.contains('active'))renderArtIdeas(artSearchTerm);
+    const key=String(id==null?'':id);
+    if(!key||key.length>128||key.includes('/'))throw new Error('invalid-id');
+    if(deletingArtIdeaIds.has(key))throw new Error('delete-in-progress');
+    deletingArtIdeaIds.add(key);
+    try{
+      const rec=(await getAllArtIdeas()).find(idea=>String(idea.id)===key);
+      if(!rec||rec.owner!==userKey())throw new Error('لا تملك صلاحية حذف هذه الفكرة.');
+      let result={cleanupIncomplete:false};
+      if(rec.cloudSynced){
+        if(!window.tgCloud||!(await window.tgCloud.ok())||!window.tgCloud.canWrite())throw new Error('authentication-required');
+        result=await window.tgCloud.deleteArtIdea(key)||result;
+      }
+      try{await dbTx('artIdeas','readwrite',store=>store.delete(rec.id));}
+      catch(error){result.cleanupIncomplete=true;console.error('Local art idea cleanup failed after cloud deletion:',error);}
+      artIdeaCache=null;artSuggestionCache=null;artSuggestionCloudLoaded=false;
+      if(artPage.classList.contains('active'))renderArtIdeas(artSearchTerm);
+      return result;
+    }finally{deletingArtIdeaIds.delete(key);}
   };
   const sampleArtImage=svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   const SAMPLE_ART_IDEAS=[
@@ -8790,14 +8882,6 @@ const TORYAK_ASSET_GLB_WATCH='';
         await saveArtIdea(rec);localById.set(rec.id,rec);
       }catch(error){console.warn('Art Lab image download failed:',error);syncErrors.push(error);}
     }
-    for(const rec of local){
-      if(rec.cloudSynced||remoteIds.has(rec.id)||(rec.owner&&rec.owner!==userKey())||!window.tgCloud.canWrite()) continue;
-      try{
-        const result=await window.tgCloud.putArtIdea(rec);
-        rec.cloudImages=result.images;rec.updatedAt=result.updatedAt;rec.cloudSynced=true;
-        await saveArtIdea(rec);localById.set(rec.id,rec);
-      }catch(error){console.warn('Art Lab publish sync failed:',error);syncErrors.push(error);}
-    }
     if(syncErrors.length){
       const status=$('toryakArtStatus');
       status.textContent='تعذر مزامنة بعض الأفكار أو صورها. تحقق من الاتصال وحاول مجددًا.';
@@ -8813,6 +8897,13 @@ const TORYAK_ASSET_GLB_WATCH='';
     }).finally(()=>{artIdeaLoadPromise=null;});
     return artIdeaLoadPromise;
   }
+  window.tgSyncArtIdeas=async function(refresh=true){
+    artIdeaCache=null;
+    artSuggestionCache=null;
+    artSuggestionCloudLoaded=false;
+    artSuggestionCloudPromise=null;
+    return loadArtIdeaRecords(true);
+  };
   async function renderArtIdeas(query){
     const renderSequence=++artRenderSequence;
     artCardUrls.forEach(url=>URL.revokeObjectURL(url));artCardUrls=[];artGrid.replaceChildren();
@@ -8881,7 +8972,9 @@ const TORYAK_ASSET_GLB_WATCH='';
     }catch(error){
       console.warn('Art Lab sync failed:',error);
       if(renderSequence===artRenderSequence&&status.textContent==='جارٍ تحميل المنشورات...'){
-        status.textContent='تعذر تحميل المنشورات المشتركة؛ تظهر المنشورات المحفوظة على هذا الجهاز.';
+        status.textContent=location.protocol==='file:'
+          ? 'افتح الموقع من رابط الخادم على الجهاز المضيف، ولا تفتح ملف HTML المحلي؛ المنشورات المشتركة لا تعمل من الملف.'
+          : 'تعذر الاتصال بالمنشورات المشتركة. تحقق من اتصال Wi-Fi وأن خادم الموقع يعمل.';
       }
     }
   }
@@ -8949,10 +9042,14 @@ const TORYAK_ASSET_GLB_WATCH='';
     e.preventDefault();
     const status=$('toryakArtPublishStatus'),title=$('toryakArtName').value.trim(),
       description=$('toryakArtDescription').value.trim(),images=selectedArtFiles.slice(),editing=editingArtIdea;
-    if(!title){status.textContent='اكتب اسم الفكرة أولًا.';return;}
+    const submit=$('toryakArtPublishSubmit');
+    if(submit.disabled)return;
+    if(!title||title.length>90){status.textContent='اكتب عنوانًا من حرف إلى 90 حرفًا.';return;}
+    if(!description||description.length>800){status.textContent='اكتب وصفًا من حرف إلى 800 حرف.';return;}
     if(!images.length&&!editing){status.textContent='اختر صورة واحدة على الأقل.';return;}
     const invalid=images.find(file=>!file.type.startsWith('image/')||file.size>ART_IMAGE_LIMIT);
     if(invalid){status.textContent=!invalid.type.startsWith('image/')?'اختر ملفات صور فقط.':'حجم الصورة «'+invalid.name+'» يتجاوز 25 MB.';return;}
+    submit.disabled=true;
     const profile=(window.__me()||{}),rec={
       ...(editing||{}),
       id:editing?editing.id:'art-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),
@@ -8979,6 +9076,9 @@ const TORYAK_ASSET_GLB_WATCH='';
       const pageStatus=$('toryakArtStatus');
       pageStatus.textContent=editing?'تم حفظ التعديلات على جهازك؛ جارٍ مزامنتها...':'تم حفظ الفكرة على جهازك؛ جارٍ رفع الصور...';
       pageStatus.classList.add('active');
+      const slowTimer=setTimeout(()=>{pageStatus.textContent='ما زال الاتصال بخادم الموقع جاريًا؛ انتظر قليلًا ولا تغلق الصفحة...';},1200);
+      let cleanupIncomplete=false;
+      let localCacheSaveFailed=false;
       try{
         if(window.tgCloud&&await window.tgCloud.ok()&&window.tgCloud.canWrite()){
           if(editing&&!images.length&&editing.cloudSynced){
@@ -8989,23 +9089,33 @@ const TORYAK_ASSET_GLB_WATCH='';
               const percent=total?Math.floor(uploaded/total*100):100;
               pageStatus.textContent='تم حفظ الفكرة على جهازك؛ جارٍ رفع الصور ('+percent+'%).';
             });
-            rec.cloudImages=result.images;rec.updatedAt=result.updatedAt;
+            rec.cloudImages=result.images;rec.updatedAt=result.updatedAt;cleanupIncomplete=!!result.cleanupIncomplete;
           }
           rec.cloudSynced=true;
-          await saveArtIdea(rec);
-          pageStatus.textContent=editing?'تم حفظ تعديلات الفكرة ومزامنتها.':'تم نشر فكرتك للجميع.';
+          try{await saveArtIdea(rec);}
+          catch(cacheError){localCacheSaveFailed=true;console.error('Art idea cache update failed after cloud publish:',cacheError);}
+          pageStatus.textContent=(editing?'تم حفظ تعديلات الفكرة ومزامنتها.':'تم نشر فكرتك للجميع.')
+            +(cleanupIncomplete?' تعذر تنظيف بعض الصور القديمة.':'')
+            +(localCacheSaveFailed?' تعذر تحديث النسخة المحلية.':'');
+          artIdeaCache=null;
+          artSuggestionCache=null;
+          artSuggestionCloudLoaded=false;
+          if(artPage.classList.contains('active')){
+            artSearchTerm='';
+            renderArtIdeas('');
+          }
         }else{
-          pageStatus.textContent=editing?(editing.cloudSynced?'حُفظت التعديلات على هذا الجهاز؛ سجّل الدخول بحساب Firebase لمزامنة النسخة المشتركة.':'حُفظت التعديلات على هذا الجهاز؛ تعذرت المزامنة حاليًا.'):'ظهرت فكرتك على هذا الجهاز؛ النشر المشترك يتطلب تسجيل الدخول بحساب Firebase.';
+          pageStatus.textContent=editing?(editing.cloudSynced?'حُفظت التعديلات على هذا الجهاز؛ سجّل الدخول بحساب الموقع لمزامنة النسخة المشتركة.':'حُفظت التعديلات على هذا الجهاز؛ تعذرت المزامنة حاليًا.'):'ظهرت فكرتك على هذا الجهاز؛ النشر المشترك يتطلب تسجيل الدخول بحساب الموقع.';
         }
       }catch(error){
         console.warn('Art Lab publish failed:',error);
-        pageStatus.textContent=(editing?'حُفظت التعديلات على هذا الجهاز، لكن تعذرت مزامنتها (':'ظهرت فكرتك على هذا الجهاز، لكن تعذر نشرها للجميع (')+(error.code||error.message)+').';
-      }
+        pageStatus.textContent=(window.tgCloudErrorMessage?window.tgCloudErrorMessage(error):'تعذر نشر الفكرة للجميع.')+' حُفظت نسخة محلية فقط.';
+      }finally{clearTimeout(slowTimer);}
       if(returnToWorks&&typeof window.tgRefreshArtWorks==='function')window.tgRefreshArtWorks();
     }catch(error){
       console.error('Art Lab local save failed:',error);
       status.textContent='تعذر حفظ الفكرة في هذا المتصفح. تأكد من توفر مساحة التخزين وحاول مجددًا.';
-    }
+    }finally{submit.disabled=false;}
   });
 
   /* ---------- نافذة تفاصيل اللعبة ---------- */
@@ -9116,11 +9226,11 @@ const TORYAK_ASSET_GLB_WATCH='';
     const list=$('tgCommentList'),cork=$('tgCork');commentUrls.forEach(u=>URL.revokeObjectURL(u));commentUrls=[];
     if(!currentRec) return;
     const id=currentRec.id;list.replaceChildren();cork.replaceChildren();
-    let items=[];try{items=await getComments(id);}catch(_){}
+    let items=[],loadError=null;try{items=await getComments(id);}catch(error){loadError=error;}
     if(!currentRec||currentRec.id!==id) return;
     items.sort((a,b)=>b.createdAt-a.createdAt);
     const cols=['#fff4a3','#ffd1dc','#c9f0ff','#d8ffc9','#ffe0b5'];
-    if(!items.length){const h=document.createElement('div');h.className='tg-cork-hint';h.textContent='لوحة الفلين فارغة — علّق ليظهر تعليقك هنا';cork.appendChild(h);}
+    if(!items.length){const h=document.createElement('div');h.className='tg-cork-hint';h.textContent=loadError?(window.tgCloudErrorMessage?window.tgCloudErrorMessage(loadError):'تعذر الاتصال بالخدمة؛ حاول مجددًا.'):'لوحة الفلين فارغة — علّق ليظهر تعليقك هنا';cork.appendChild(h);}
     items.slice().sort(()=>Math.random()-.5).slice(0,8).forEach((c,i)=>{
       const n=document.createElement('div');n.className='tg-note';n.style.background=cols[i%cols.length];
       n.style.transform='rotate('+(Math.random()*14-7).toFixed(1)+'deg)';n.style.left=(3+(i%4)*24.5)+'%';n.style.top=(6+Math.floor(i/4)*46)+'%';
@@ -9130,7 +9240,7 @@ const TORYAK_ASSET_GLB_WATCH='';
       cork.appendChild(n);
     });
     list.hidden=items.length>0;
-    if(!items.length){const p=document.createElement('p');p.className='tg-empty';p.textContent='لا توجد تعليقات بعد. كن أول من يعلّق!';list.appendChild(p);list.hidden=false;}
+    if(!items.length){const p=document.createElement('p');p.className='tg-empty';p.textContent=loadError?(window.tgCloudErrorMessage?window.tgCloudErrorMessage(loadError):'تعذر الاتصال بالخدمة؛ حاول مجددًا.'):'لا توجد تعليقات بعد. كن أول من يعلّق!';list.appendChild(p);list.hidden=false;}
     items.forEach(c=>{
       const box=document.createElement('div');box.className='tg-comment';
       const n=document.createElement('b');n.textContent=c.name||'زائر';
@@ -9149,11 +9259,15 @@ const TORYAK_ASSET_GLB_WATCH='';
   $('tgCommentForm').addEventListener('submit',async function(e){
     e.preventDefault();if(!currentRec) return;
     const text=$('tgCText').value.trim(),img=$('tgCImg').files[0]||null;
-    if(!text&&!img) return;
+    if(!text){$('tgCText').focus();alert('اكتب تعليقًا من حرف إلى 500 حرف.');return;}
+    if(text.length>500){$('tgCText').focus();alert('التعليق أطول من الحد المسموح (500 حرف).');return;}
+    const submit=this.querySelector('[type="submit"]'),submitLabel=submit.textContent,slowTimer=setTimeout(()=>{submit.textContent='الخدمة تستغرق وقتًا إضافيًا...';},1200);
+    submit.disabled=true;
     try{
       await saveComment({id:'c-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),gameId:currentRec.id,name:$('tgCName').value.trim(),text,imageBlob:img,createdAt:Date.now()});
       touch(currentRec.id,()=>{});renderStats();$('tgCText').value='';$('tgCImg').value='';$('tgCPrev').hidden=true;renderComments();
-    }catch(err){console.error(err);alert('تعذر حفظ التعليق في هذا المتصفح.');}
+    }catch(err){console.error(err);alert(window.tgCloudErrorMessage?window.tgCloudErrorMessage(err):'تعذر حفظ التعليق. تحقق من الاتصال وحاول مجددًا.');}
+    finally{clearTimeout(slowTimer);submit.disabled=false;submit.textContent=submitLabel;}
   });
 
   /* ---------- مشغّل اللعبة ---------- */
@@ -9255,14 +9369,15 @@ const TORYAK_ASSET_GLB_WATCH='';
   async function tgNameTaken(name,exceptId){
     const k=window.tgNameKey(name);if(!k) return false;
     if(window.tgNameKey(BUILTIN.xo.name)===k) return true;
-    try{if((await getAllGameRecords()).some(g=>g.id!==exceptId&&window.tgNameKey(g.name)===k)) return true;}catch(_){}
-    try{if(JSON.parse(localStorage.getItem('toryakProjects')||'[]').some(p=>String(p.id)!==String(exceptId)&&window.tgNameKey(p.name)===k)) return true;}catch(_){}
-    try{if(window.tgCloud&&await tgCloud.nameTaken(name,exceptId)) return true;}catch(_){}
     return false;
   }
   window.tgNameTaken=tgNameTaken;
   async function pushGame(rec){
-    const m=await tgCloud.putGame(rec);rec.cloud=m.cloud;rec.cloudSynced=true;rec.updatedAt=m.updatedAt;await saveGameRecord(rec);return rec;
+    const m=await tgCloud.putGame(rec);rec.cloud=m.cloud;rec.cloudSynced=true;rec.updatedAt=m.updatedAt;
+    rec.cloudCleanupIncomplete=!!m.cleanupIncomplete;
+    try{await saveGameRecord(rec);}
+    catch(error){rec.localCacheSaveFailed=true;console.error('Game cache update failed after cloud publish:',error);}
+    return rec;
   }
   let syncingGPromise=null;
   async function syncGames(){
@@ -9290,12 +9405,6 @@ const TORYAK_ASSET_GLB_WATCH='';
           await dbTx('games','readwrite',s=>s.delete(l.id));changed=true;
         }
       }
-      if(userKey()!=='guest'&&window.tgCloud.canWrite()) for(const l of local){
-        if(l.cloudSynced||rm.has(l.id)) continue;
-        if(l.owner&&l.owner!==userKey()) continue;
-        if(!l.owner){l.owner=userKey();l.ownerName=me.name||'';l.ownerPhoto=me.photo||'';l.ownerJoined=window.__joined(userKey());}
-        try{await pushGame(l);changed=true;}catch(e){console.warn('game upload',e);}
-      }
       if(changed){gamesGrid.querySelectorAll('[data-published-game]').forEach(c=>{(c._urls||[]).forEach(u=>URL.revokeObjectURL(u));c.remove();});await loadPublishedGames();}
     })();
     syncingGPromise=pending;
@@ -9305,16 +9414,27 @@ const TORYAK_ASSET_GLB_WATCH='';
   let nmT=0;
   $('toryakGameName').addEventListener('input',()=>{clearTimeout(nmT);nmT=setTimeout(async()=>{
     const v=$('toryakGameName').value.trim(),st=$('toryakGameStatus');if(!v) return;
-    if(await tgNameTaken(v,editRec?editRec.id:null)) st.textContent='⚠ هذا الاسم مطابق لاسم لعبة أو مجسم موجود. اختر اسمًا آخر.';
-    else if(st.textContent.startsWith('⚠')) st.textContent='';
+    if(st.textContent.startsWith('⚠')) st.textContent='';
   },450);});
+  let submittingGame=false;
   $('toryakGameForm').addEventListener('submit',async function(e){
     e.preventDefault();
+    if(submittingGame)return;
+    submittingGame=true;
+    const form=this,submit=form.querySelector('[type="submit"]');
+    submit.disabled=true;
+    try{await saveGameSubmission(form);}
+    catch(error){
+      console.error('Game publish failed:',error);
+      $('toryakGameStatus').textContent=window.tgCloudErrorMessage?window.tgCloudErrorMessage(error):'تعذر نشر اللعبة. تحقق من الاتصال وحاول مجددًا.';
+    }finally{submittingGame=false;submit.disabled=false;}
+  });
+  async function saveGameSubmission(form){
     const st=$('toryakGameStatus'),name=$('toryakGameName').value.trim(),description=$('toryakGameDescription').value.trim(),
       rawUrl=$('toryakGameUrl').value.trim(),sourceFile=$('toryakGameFile').files[0]||null,videoFile=$('toryakGameVideo').files[0]||null;
-    if(!name){st.textContent='اكتب اسم اللعبة أولًا.';return;}
+    if(!name||name.length>90){st.textContent='اكتب اسمًا من حرف إلى 90 حرفًا.';return;}
+    if(!description||description.length>800){st.textContent='اكتب وصفًا من حرف إلى 800 حرف.';return;}
     const prev=editRec;
-    if(await tgNameTaken(name,prev?prev.id:null)){st.textContent='⚠ هذا الاسم مطابق لاسم لعبة أو مجسم موجود. اختر اسمًا آخر.';return;}
     if(!rawUrl&&!sourceFile&&!(prev&&(prev.url||prev.sourceBlob))){st.textContent='أضف رابط اللعبة أو اختر ملفًا.';return;}
     if(rawUrl&&!/^https?:\/\//i.test(rawUrl)){st.textContent='استخدم رابطًا يبدأ بـ https:// أو http://';return;}
     let coverBlob=prev?prev.coverBlob:null;
@@ -9325,23 +9445,28 @@ const TORYAK_ASSET_GLB_WATCH='';
     if(prev&&sourceFile){rec.sourceBlob=sourceFile;rec.fileName=sourceFile.name;}
     st.textContent='جارٍ حفظ اللعبة...';
     try{
-      await saveGameRecord(rec);addPublishedCard(rec);
+      await saveGameRecord(rec);
       let msg=prev?'تم تحديث اللعبة وحفظ إضافاتك بدون حذفها.':'تم حفظ اللعبة.';
       if(window.tgCloud&&await tgCloud.ok()){
         if(!tgCloud.canWrite()){
-          msg=prev?'حُفظت تعديلات اللعبة على هذا الجهاز فقط؛ النشر للجميع يتطلب تسجيل الدخول بحساب Firebase.':'حُفظت اللعبة على هذا الجهاز فقط؛ النشر للجميع يتطلب تسجيل الدخول بحساب Firebase.';
+          msg=prev?'حُفظت تعديلات اللعبة على هذا الجهاز فقط؛ النشر للجميع يتطلب تسجيل الدخول بحساب الموقع.':'حُفظت اللعبة على هذا الجهاز فقط؛ النشر للجميع يتطلب تسجيل الدخول بحساب الموقع.';
         }else{
           st.textContent='جارٍ النشر للجميع...';
-          try{await pushGame(rec);addPublishedCard(rec);msg=prev?'تم تحديث اللعبة ونُشرت للجميع.':'تم نشر اللعبة للجميع.';}
+          const slowTimer=setTimeout(()=>{st.textContent='ما زال الاتصال بخادم الموقع جاريًا؛ انتظر قليلًا ولا تغلق الصفحة...';},1200);
+          try{await pushGame(rec);addPublishedCard(rec);msg=prev?'تم تحديث اللعبة ونُشرت للجميع.':'تم نشر اللعبة للجميع.';
+            if(rec.cloudCleanupIncomplete)msg+=' تعذر تنظيف بعض الملفات القديمة.';}
           catch(ce){console.warn(ce);
             if(ce.message==='name-taken'&&!prev){await dbTx('games','readwrite',s=>s.delete(rec.id));const cc=gamesGrid.querySelector('[data-published-game="'+CSS.escape(rec.id)+'"]');if(cc) cc.remove();st.textContent='⚠ هذا الاسم مطابق لاسم لعبة أو مجسم موجود. اختر اسمًا آخر.';return;}
-            msg=ce.message==='too-large'?'حُفظت على جهازك فقط: أحد الملفات أكبر من 25 ميجا.':'حُفظت على جهازك فقط، تعذر النشر للجميع ['+(ce.code||ce.message)+'] اضغط على ⚠ أسفل الشاشة لمعرفة السبب.';}
+            msg=ce.message==='too-large'?'حُفظت على هذا الجهاز فقط: أحد الملفات أكبر من 25 ميجا.':(window.tgCloudErrorMessage?window.tgCloudErrorMessage(ce):'تعذر نشر اللعبة للجميع.')+' حُفظت نسخة محلية فقط.';}
+          finally{clearTimeout(slowTimer);}
         }
       }else msg+=' (على هذا الجهاز فقط: النشر للجميع غير مفعّل)';
+      if(rec.localCacheSaveFailed)msg+=' تعذر تحديث النسخة المحلية.';
       st.textContent=msg;
-      this.reset();resetCover();resetVideo();exitDev();updateLivePreview();
+      addPublishedCard(rec);
+      form.reset();resetCover();resetVideo();exitDev();updateLivePreview();
     }catch(err){console.error(err);st.textContent='تعذر الحفظ في هذا المتصفح. جرّب ملفًا أصغر أو افتح الموقع عبر خادم ويب.';}
-  });
+  }
 
   /* ---------- التطوير: تعديل لعبة منشورة بدون حذفها ---------- */
   $('toryakGameExtras').addEventListener('change',function(){$('tgExtrasName').textContent=this.files.length?'✓ '+this.files.length+' ملف':'أضف صورًا أو ملصقات أو فيديو';});
@@ -9356,11 +9481,24 @@ const TORYAK_ASSET_GLB_WATCH='';
     gameStudio.querySelector('.toryak-game-publish').textContent='حفظ التطوير';
     const u=[];setCoverNode(host,rec.coverBlob,u);updateLivePreview();
   }
+  const deletingGameIds=new Set();
   window.tgApi={open:openDetail,closeDetail:closeDetail,hideGames:()=>{gamesPage.classList.remove('active');gamesPage.setAttribute('aria-hidden','true');},develop:startDevelop,list:getAllGameRecords,remove:async id=>{
-    let old=null;try{old=(await getAllGameRecords()).find(r=>r.id===id);}catch(_){}
-    await dbTx('games','readwrite',s=>s.delete(id));
-    if(old&&old.cloudSynced&&window.tgCloud){try{await tgCloud.deleteGame(old);}catch(e){console.warn('cloud delete',e);}}
-    const c=gamesGrid.querySelector('[data-published-game="'+CSS.escape(id)+'"]');if(c){(c._urls||[]).forEach(u=>URL.revokeObjectURL(u));c.remove();}}};
+    const key=String(id==null?'':id);
+    if(!key||key.length>128||key.includes('/'))throw new Error('invalid-id');
+    if(deletingGameIds.has(key))throw new Error('delete-in-progress');
+    deletingGameIds.add(key);
+    try{
+      const old=(await getAllGameRecords()).find(r=>String(r.id)===key);
+      let result={cleanupIncomplete:false};
+      if(window.tgCloud&&window.tgCloud.canWrite())result=await window.tgCloud.deleteGame({id:key})||result;
+      else if(old&&old.cloudSynced)throw new Error('authentication-required');
+      try{await dbTx('games','readwrite',store=>store.delete(old?old.id:id));}
+      catch(error){result.cleanupIncomplete=true;console.error('Local game cleanup failed after cloud deletion:',error);}
+      const c=gamesGrid.querySelector('[data-published-game="'+CSS.escape(key)+'"]');
+      if(c){(c._urls||[]).forEach(u=>URL.revokeObjectURL(u));c.remove();}
+      return result;
+    }finally{deletingGameIds.delete(key);}
+  }};
   window.toryakShowGamesPage=showGamesPage;
   window.toryakSetGamesMode=()=>switchSearchMode();
   loadPublishedGames();
@@ -9424,9 +9562,8 @@ const TORYAK_ASSET_GLB_WATCH='';
   'use strict';
   const $=id=>document.getElementById(id),PK='toryakProfile';
   const getP=()=>{try{return JSON.parse(localStorage.getItem(PK)||'null');}catch(_){return null;}};
-  const loginBtn=$('openAuthModalBtn'),card=document.querySelector('#authModal .auth-card');
-  if(!loginBtn||!card) return;
-  let provider='',photo='';
+  const loginBtn=$('openAuthModalBtn');
+  if(!loginBtn) return;
   const av=document.createElement('button');av.id='tgAvatar';av.type='button';av.hidden=true;av.title='حسابي';
   loginBtn.parentNode.insertBefore(av,loginBtn);
   const menu=document.createElement('div');menu.id='tgAcctMenu';menu.hidden=true;
@@ -9436,65 +9573,15 @@ const TORYAK_ASSET_GLB_WATCH='';
   panel.innerHTML='<div class="tg-works-card"><button class="tg-detail-close" id="tgWorksClose" type="button" style="left:12px;top:12px">✕</button><h2 id="tgWorksTitle" style="margin:0 0 16px"></h2><div id="tgWorksList"></div></div>';
   document.body.appendChild(panel);
   function render(){
-    const p=getP();loginBtn.hidden=!!p;av.hidden=!p;
-    if(!p){menu.hidden=true;return;}
+    const p=getP(),authenticated=!!window.__tgSessionUser&&!!p;
+    loginBtn.hidden=authenticated;av.hidden=!authenticated;
+    if(!authenticated){menu.hidden=true;return;}
     try{window.__joined(p.id);}catch(_){}
     av.replaceChildren();
     if(p.photo){const i=document.createElement('img');i.referrerPolicy='no-referrer';i.src=p.photo;i.alt='';av.appendChild(i);}else av.textContent=(p.name||'?').trim().charAt(0).toUpperCase();
     $('tgAcctName').textContent=p.name+' • '+p.provider;
   }
-  /* تسجيل الدخول الحقيقي عبر Google / Microsoft (OAuth). ضع الـ Client ID هنا: */
-  const OAUTH={google:'',microsoft:''};
-  const redirect=location.origin+location.pathname;
-  const msg=document.createElement('p');msg.style.cssText='margin:10px 0 0;font-size:.82rem;line-height:1.7;color:#ffd27a';msg.hidden=true;card.appendChild(msg);
-  document.addEventListener('click',e=>{
-    const b=e.target.closest&&e.target.closest('#googleLoginBtn,#microsoftLoginBtn');if(!b) return;
-    e.preventDefault();e.stopImmediatePropagation();
-    const g=b.id==='googleLoginBtn',id=g?OAUTH.google:OAUTH.microsoft,nm=g?'Google':'Microsoft';
-    if(!/^https?:$/.test(location.protocol)||!id){showLocal(nm);return;}
-    const q=new URLSearchParams(g?{client_id:id,redirect_uri:redirect,response_type:'token',scope:'openid profile email',state:'google',prompt:'select_account'}
-      :{client_id:id,redirect_uri:redirect,response_type:'token',scope:'User.Read',response_mode:'fragment',state:'microsoft',prompt:'select_account'});
-    location.href=(g?'https://accounts.google.com/o/oauth2/v2/auth?':'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?')+q;
-  },true);
-  const lform=document.createElement('div');lform.hidden=true;lform.style.cssText='display:flex;flex-direction:column;gap:10px;margin-top:12px';
-  lform.innerHTML='<input id="tgAuthName" type="text" maxlength="30" placeholder="اسم الحساب" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:inherit"><button type="button" class="auth-btn" id="tgAuthGo">متابعة</button>';
-  card.appendChild(lform);
-  function showLocal(nm){
-    provider=nm;msg.textContent='الدخول الحقيقي عبر '+nm+' يحتاج ضبط Client ID وفتح الموقع من رابط http/https، وهذا غير جاهز بعد. سجّل دخولك الآن بحساب محلي على هذا المتصفح (يسمح لك بالنشر والحذف):';
-    msg.hidden=false;lform.hidden=false;$('tgAuthName').focus();
-  }
-  $('tgAuthGo').addEventListener('click',()=>{
-    const name=$('tgAuthName').value.trim();if(!name){$('tgAuthName').focus();return;}
-    const p={id:'local:'+name.toLowerCase(),name,provider:provider||'محلي',photo};
-    try{
-      let old={};try{old=JSON.parse(localStorage.getItem('toryakAuth')||'{}');}catch(_){}
-      localStorage.setItem(PK,JSON.stringify(p));
-      localStorage.setItem('toryakAuth',JSON.stringify({loggedIn:true,role:old.role==='owner'?'owner':'user',provider:p.provider,at:new Date().toISOString()}));
-    }catch(_){}
-    lform.hidden=true;msg.hidden=true;$('tgAuthName').value='';photo='';
-    $('authModal').classList.remove('active');render();
-  });
-  async function finishLogin(){
-    const h=new URLSearchParams(location.hash.slice(1)),tok=h.get('access_token'),st=h.get('state');
-    if(!tok||(st!=='google'&&st!=='microsoft')) return;
-    history.replaceState(null,'',location.pathname+location.search);
-    try{
-      let p;
-      if(st==='google'){
-        const j=await (await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+tok}})).json();
-        p={id:'google:'+j.sub,name:j.name||j.email,provider:'Google',photo:j.picture||'',email:j.email||''};
-      }else{
-        const hd={Authorization:'Bearer '+tok},j=await (await fetch('https://graph.microsoft.com/v1.0/me',{headers:hd})).json();let photo='';
-        try{const r=await fetch('https://graph.microsoft.com/v1.0/me/photo/$value',{headers:hd});
-          if(r.ok){const bl=await r.blob();photo=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(bl);});}}catch(_){}
-        p={id:'microsoft:'+j.id,name:j.displayName||j.userPrincipalName,provider:'Microsoft',photo,email:j.mail||j.userPrincipalName||''};
-      }
-      let old={};try{old=JSON.parse(localStorage.getItem('toryakAuth')||'{}');}catch(_){}
-      localStorage.setItem(PK,JSON.stringify(p));
-      localStorage.setItem('toryakAuth',JSON.stringify({loggedIn:true,role:old.role==='owner'?'owner':'user',provider:p.provider,at:new Date().toISOString()}));
-      $('authModal').classList.remove('active');render();
-    }catch(err){console.warn('OAuth',err);}
-  }
+  loginBtn.addEventListener('click', () => window.tgShowLogin && window.tgShowLogin());
   av.addEventListener('click',e=>{
     e.stopPropagation();const r=av.getBoundingClientRect();
     if(!menu.hidden){menu.hidden=true;return;}
@@ -9524,14 +9611,50 @@ const TORYAK_ASSET_GLB_WATCH='';
       ed[p.id]={name:p.name,photo:p.photo||''};localStorage.setItem('toryakProfileEdits',JSON.stringify(ed));
     }catch(_){}
     render();ap.classList.remove('active');
+    if(window.tgCloud&&window.tgCloud.canWrite())window.tgCloud.saveUserProfile().catch(error=>{
+      console.error('User profile save failed:',error);
+      alert(window.tgCloudErrorMessage?window.tgCloudErrorMessage(error):'تعذر مزامنة بيانات الحساب.');
+    });
   });
   $('tgAcctClose').addEventListener('click',()=>ap.classList.remove('active'));
   ap.addEventListener('click',e=>{if(e.target===ap) ap.classList.remove('active');});
+  const deleting3dIds=new Set();
   async function remove3d(id){
-    try{window.tgCloudDeleteModel&&window.tgCloudDeleteModel(id);}catch(_){}
-    try{const l=JSON.parse(localStorage.getItem('toryakProjects')||'[]');localStorage.setItem('toryakProjects',JSON.stringify(l.filter(i=>i.id!==id)));}catch(_){}
-    await new Promise(res=>{try{const q=indexedDB.open('toryakProjectDB',1);q.onsuccess=()=>{const db=q.result,t=db.transaction('projects','readwrite');t.objectStore('projects').delete(id);t.oncomplete=t.onerror=t.onabort=()=>{db.close();res();};};q.onerror=()=>res();}catch(_){res();}});
-    document.querySelectorAll('.published-model-card[data-published-id="'+id+'"]').forEach(c=>c.remove());
+    const key=String(id==null?'':id);
+    if(!key||key.length>128||key.includes('/'))throw new Error('invalid-id');
+    if(deleting3dIds.has(key))throw new Error('delete-in-progress');
+    deleting3dIds.add(key);
+    try{
+      const projects=JSON.parse(localStorage.getItem('toryakProjects')||'[]');
+      if(!Array.isArray(projects))throw new Error('invalid-local-project-list');
+      const project=projects.find(item=>String(item.id)===key);
+      let cleanupIncomplete=false;
+      if(project&&project.cloudSynced){
+        if(!window.tgCloudDeleteModel)throw new Error('no-cloud');
+        const result=await window.tgCloudDeleteModel(key);
+        cleanupIncomplete=!!(result&&result.cleanupIncomplete);
+      }
+      try{
+        localStorage.setItem('toryakProjects',JSON.stringify(projects.filter(item=>String(item.id)!==key)));
+      }catch(error){cleanupIncomplete=true;console.error('Local project index cleanup failed:',error);}
+      try{
+        await new Promise((resolve,reject)=>{
+          const request=indexedDB.open('toryakProjectDB',1);
+          request.onsuccess=()=>{
+            const database=request.result;
+            try{
+              const transaction=database.transaction('projects','readwrite');
+              transaction.objectStore('projects').delete(project?project.id:id);
+              transaction.oncomplete=()=>{database.close();resolve();};
+              transaction.onerror=transaction.onabort=()=>{const failure=transaction.error||new Error('Local project deletion failed');database.close();reject(failure);};
+            }catch(error){database.close();reject(error);}
+          };
+          request.onerror=()=>reject(request.error||new Error('Could not open local project storage'));
+        });
+      }catch(error){cleanupIncomplete=true;console.error('Local project data cleanup failed:',error);}
+      document.querySelectorAll('.published-model-card[data-published-id="'+CSS.escape(key)+'"]').forEach(card=>card.remove());
+      return {cleanupIncomplete};
+    }finally{deleting3dIds.delete(key);}
   }
   async function get3DProjectsForAccount(profile){
     let projects=[];try{projects=JSON.parse(localStorage.getItem('toryakProjects')||'[]');}catch(_){}
@@ -9592,9 +9715,16 @@ const TORYAK_ASSET_GLB_WATCH='';
       const dt=document.createElement('small');dt.className='tg-dev-card-date';dt.textContent=c.date?LBL[1]+': '+fmt(c.date):'';
       d.append(im,n,dt);if(c.open){d.style.cursor='pointer';d.addEventListener('click',c.open);}
       if(mine&&c.tag!=='art'){const x=document.createElement('button');x.type='button';x.className='tg-works-btn tg-dev-del';x.textContent='حذف';
-        x.addEventListener('click',async e=>{e.stopPropagation();if(!(await window.__askConfirm('حذف «'+c.name+'» نهائيًا؟'))) return;
-          if(c.tag==='3D') await remove3d(c.id); else await window.tgApi.remove(c.id);
-          d.remove();});
+        x.addEventListener('click',async e=>{
+          e.stopPropagation();if(x.disabled)return;x.disabled=true;
+          try{
+            if(!(await window.__askConfirm('حذف «'+c.name+'» نهائيًا؟')))return;
+            const result=c.tag==='3D'?await remove3d(c.id):await window.tgApi.remove(c.id);
+            d.remove();
+            if(result&&result.cleanupIncomplete)alert(window.tgCloudErrorMessage?window.tgCloudErrorMessage(new Error('project-deleted-cleanup-failed')):'حُذف المشروع لكن تعذر تنظيف بعض ملفاته القديمة.');
+          }catch(error){console.error('Developer project deletion failed:',error);alert(window.tgCloudErrorMessage?window.tgCloudErrorMessage(error):'تعذر حذف المشروع.');}
+          finally{x.disabled=false;}
+        });
         d.appendChild(x);}
       cols[i%2].appendChild(d);
     });
@@ -9626,9 +9756,16 @@ const TORYAK_ASSET_GLB_WATCH='';
           edit.addEventListener('click',()=>{panel.classList.remove('active');window.tgEditArtIdea&&window.tgEditArtIdea(idea.id,true);});
           const remove=document.createElement('button');remove.type='button';remove.className='tg-works-btn';remove.textContent='حذف';
           remove.addEventListener('click',async()=>{
-            if(!(await window.__askConfirm('حذف «'+(idea.title||'الفكرة الفنية')+'» نهائيًا؟')))return;
-            try{await window.tgDeleteArtIdea(idea.id);await openWorks('art');}
-            catch(error){console.error('Art idea delete failed:',error);alert('تعذر حذف الفكرة. تحقق من الاتصال وحاول مجددًا.');}
+            if(remove.disabled)return;
+            remove.disabled=true;
+            try{
+              if(!(await window.__askConfirm('حذف «'+(idea.title||'الفكرة الفنية')+'» نهائيًا؟')))return;
+              const result=await window.tgDeleteArtIdea(idea.id);
+              await openWorks('art');
+              if(result&&result.cleanupIncomplete)alert(window.tgCloudErrorMessage?window.tgCloudErrorMessage(new Error('project-deleted-cleanup-failed')):'حُذفت الفكرة لكن تعذر تنظيف بعض ملفاتها القديمة.');
+            }
+            catch(error){console.error('Art idea delete failed:',error);alert(window.tgCloudErrorMessage?window.tgCloudErrorMessage(error):'تعذر حذف الفكرة. تحقق من الاتصال وحاول مجددًا.');}
+            finally{remove.disabled=false;}
           });
           row.append(name,view,edit,remove);list.appendChild(row);
         });
@@ -9652,15 +9789,15 @@ const TORYAK_ASSET_GLB_WATCH='';
       const n=document.createElement('span');n.textContent=r.name;
       const x=document.createElement('button');x.className='tg-works-btn';x.type='button';x.textContent='حذف';
       x.addEventListener('click',async()=>{
-        if(!(await window.__askConfirm('حذف «'+r.name+'» نهائيًا؟'))) return;
-        if(kind==='game') await window.tgApi.remove(r.id);
-        else{
-          try{const all=JSON.parse(localStorage.getItem('toryakProjects')||'[]');localStorage.setItem('toryakProjects',JSON.stringify(all.filter(i=>i.id!==r.id)));}catch(_){}
-          try{window.tgCloudDeleteModel&&window.tgCloudDeleteModel(r.id);}catch(_){}
-          await new Promise(res=>{try{const q=indexedDB.open('toryakProjectDB',1);q.onsuccess=()=>{const db=q.result,t=db.transaction('projects','readwrite');t.objectStore('projects').delete(r.id);t.oncomplete=t.onerror=()=>{db.close();res();};};q.onerror=()=>res();}catch(_){res();}});
-          document.querySelectorAll('.published-model-card[data-published-id="'+r.id+'"]').forEach(c=>c.remove());
-        }
-        openWorks(kind);
+        if(x.disabled)return;
+        x.disabled=true;
+        try{
+          if(!(await window.__askConfirm('حذف «'+r.name+'» نهائيًا؟'))) return;
+          const result=kind==='game'?await window.tgApi.remove(r.id):await remove3d(r.id);
+          openWorks(kind);
+          if(result&&result.cleanupIncomplete)alert(window.tgCloudErrorMessage?window.tgCloudErrorMessage(new Error('project-deleted-cleanup-failed')):'حُذف المشروع لكن تعذر تنظيف بعض ملفاته القديمة.');
+        }catch(error){console.error('Account project delete failed:',error);alert(window.tgCloudErrorMessage?window.tgCloudErrorMessage(error):'تعذر حذف المشروع.');}
+        finally{x.disabled=false;}
       });
       if(kind==='game'){
         const d=document.createElement('button');d.className='tg-works-btn';d.type='button';d.textContent='تطوير / إضافة';
@@ -9684,7 +9821,7 @@ const TORYAK_ASSET_GLB_WATCH='';
   $('tgWorksClose').addEventListener('click',()=>panel.classList.remove('active'));
   panel.addEventListener('click',e=>{if(e.target===panel) panel.classList.remove('active');});
   window.tgRenderAccount=render;
-  finishLogin();render();
+  render();
 })();
 </script>
 <script type="module">
@@ -9693,33 +9830,36 @@ const G = window.__tgGate, root = G.root, host = G.host;
 const $ = id => root.getElementById(id);
 const gate = $('gate');
 
-/* ====== ضع إعدادات مشروعك من Firebase هنا ====== */
-const firebaseConfig = {
-  apiKey: "AIzaSyDNJ030pGXmW5AhqoeMksspHGY8m9foUhw",
-  authDomain: "toryak-wr-33c1b.firebaseapp.com",
-  databaseURL: "https://toryak-wr-33c1b-default-rtdb.firebaseio.com",
-  projectId: "toryak-wr-33c1b",
-  storageBucket: "toryak-wr-33c1b.firebasestorage.app",
-  messagingSenderId: "436624929551",
-  appId: "1:436624929551:web:8af9fb8076ad4e13ee047a",
-  measurementId: "G-05EEBGK28T"
+window.__tgSessionUser = null;
+window.tgApiBaseUrl = location.hostname === 'bfsgff.github.io'
+  ? 'https://awrty-production.up.railway.app/api'
+  : '/api';
+window.tgApiRequest = async function(path, options) {
+  if (location.protocol === 'file:') {
+    const error = new Error('server-url-required');
+    error.code = 'server-url-required';
+    throw error;
+  }
+  const request = Object.assign({ credentials: 'include' }, options || {});
+  request.headers = Object.assign({ 'Content-Type': 'application/json' }, request.headers || {});
+  if (request.body && typeof request.body !== 'string') request.body = JSON.stringify(request.body);
+  let response;
+  try { response = await fetch(window.tgApiBaseUrl + path, request); }
+  catch (_) {
+    const error = new Error('network-error');
+    error.code = 'network-error';
+    throw error;
+  }
+  let result = {};
+  try { result = await response.json(); } catch (_) {}
+  if (!response.ok) {
+    const error = new Error(result.error || 'network-error');
+    error.code = result.error || 'network-error';
+    error.status = response.status;
+    throw error;
+  }
+  return result;
 };
-const configured = !firebaseConfig.apiKey.startsWith("YOUR_");
-
-let fb = null, auth = null;
-if (configured) {
-  try {
-    const appMod  = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-    const authMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
-    fb = authMod;
-    const _app = appMod.initializeApp(firebaseConfig);
-    auth = authMod.getAuth(_app);
-    window.__tgFB = { app: _app, auth, fb: authMod };
-  } catch (e) { console.warn('Firebase failed to load', e); }
-}
-if (!window.__tgFB) window.__tgFB = false;
-window.dispatchEvent(new Event('tg-fb-ready'));
-const useFirebase = !!auth;
 
 /* ----- المجسم ----- */
 (function () {
@@ -9779,6 +9919,7 @@ function showGate() {
   document.documentElement.style.overflow = 'hidden';
   gate.classList.remove('loading');
 }
+window.tgShowLogin = showGate;
 function hideGate() {
   host.style.display = 'none';
   document.documentElement.style.overflow = '';
@@ -9825,20 +9966,16 @@ function setMode(m) {
 }
 function errText(e) {
   const m = {
-    'auth/email-already-in-use': 'هذا البريد مسجّل مسبقًا',
-    'auth/invalid-email': 'البريد الإلكتروني غير صحيح',
-    'auth/weak-password': 'كلمة المرور ضعيفة (6 أحرف على الأقل)',
-    'auth/invalid-credential': 'البريد أو كلمة المرور غير صحيحة',
-    'auth/user-not-found': 'البريد أو كلمة المرور غير صحيحة',
-    'auth/wrong-password': 'البريد أو كلمة المرور غير صحيحة',
-    'auth/too-many-requests': 'محاولات كثيرة، حاول بعد قليل',
-    'auth/network-request-failed': 'تأكد من اتصال الإنترنت'
+    'invalid-email': 'البريد الإلكتروني غير صحيح',
+    'weak-password': 'كلمة المرور يجب أن تكون من 10 أحرف على الأقل',
+    'invalid-credentials': 'البريد أو كلمة المرور غير صحيحة',
+    'record-conflict': 'هذا البريد مسجّل مسبقًا',
+    'authentication-required': 'انتهت صلاحية الجلسة. سجّل الدخول مجددًا.',
+    'server-url-required': 'افتح الموقع من رابط الخادم على الجهاز المضيف، وليس من ملف HTML محلي.',
+    'network-error': 'تعذر الاتصال بالخادم. تحقق من الرابط واتصال الشبكة ثم أعد المحاولة.'
   };
   return m[e.code] || 'حدث خطأ: ' + (e.code || e.message);
 }
-
-/* حسابات محلية احتياطية: تعمل فقط إذا لم تُضبط إعدادات Firebase بعد */
-const lUsers = () => { try { return JSON.parse(localStorage.getItem('gateUsers') || '{}'); } catch (e) { return {}; } };
 
 let busy = false;
 async function submit() {
@@ -9848,40 +9985,17 @@ async function submit() {
   if (!email || !pass) return say('أدخل البريد وكلمة المرور');
   busy = true; $('submitBtn').style.opacity = .6;
   try {
-    if (useFirebase) {
-      if (mode === 'signup') {
-        if (pass !== $('confirm').value) return say('كلمتا المرور غير متطابقتين');
-        const cred = await fb.createUserWithEmailAndPassword(auth, email, pass);
-        await fb.sendEmailVerification(cred.user);
-        await fb.signOut(auth);
-        setMode('login');
-        say('أرسلنا رسالة تأكيد إلى بريدك، افتحها واضغط على الرابط ثم سجّل دخولك', true);
-        $('password').value = ''; $('confirm').value = '';
-      } else {
-        const cred = await fb.signInWithEmailAndPassword(auth, email, pass);
-        if (!cred.user.emailVerified) {
-          try { await fb.sendEmailVerification(cred.user); } catch (e) {}
-          await fb.signOut(auth);
-          say('بريدك غير مؤكد بعد. أرسلنا لك رسالة تأكيد جديدة، افتح الرابط ثم ادخل');
-        }
-        /* عند النجاح يتولى onAuthStateChanged إدخالك للموقع */
-      }
-    } else {
-      if (!/^\S+@\S+\.\S+$/.test(email)) return say('البريد الإلكتروني غير صحيح');
-      const users = lUsers(), key = email.toLowerCase(), h = await sha(pass) || btoa(unescape(encodeURIComponent(pass)));
-      if (mode === 'signup') {
-        if (pass.length < 6) return say('كلمة المرور 6 أحرف على الأقل');
-        if (pass !== $('confirm').value) return say('كلمتا المرور غير متطابقتين');
-        if (users[key]) return say('هذا البريد مسجّل مسبقًا');
-        users[key] = h; localStorage.setItem('gateUsers', JSON.stringify(users));
-        setMode('login'); say('تم إنشاء الحساب، سجّل دخولك الآن', true);
-        $('password').value = ''; $('confirm').value = '';
-      } else {
-        if (!users[key] || users[key] !== h) return say('البريد أو كلمة المرور غير صحيحة');
-        localStorage.setItem('gateSession', key);
-        await enter(key, key, '', '');
-      }
+    if (!/^\S+@\S+\.\S+$/.test(email)) return say('البريد الإلكتروني غير صحيح');
+    if (mode === 'signup') {
+      if (pass.length < 10) return say('كلمة المرور 10 أحرف على الأقل');
+      if (pass !== $('confirm').value) return say('كلمتا المرور غير متطابقتين');
     }
+    const result = await window.tgApiRequest(
+      mode === 'signup' ? '/auth/register' : '/auth/login',
+      { method: 'POST', body: { email, password: pass } }
+    );
+    window.__tgSessionUser = result;
+    await enter(result.email, String(result.id), result.username, result.photo || '');
   } catch (e) {
     say(errText(e));
   } finally {
@@ -9894,370 +10008,438 @@ $('submitBtn').onclick = submit;
 /* تسجيل الخروج من قائمة الحساب في الموقع */
 window.addEventListener('toryak-logout', async () => {
   try { localStorage.removeItem('gateSession'); } catch (_) {}
-  try { if (auth) await fb.signOut(auth); } catch (_) {}
+  try { await window.tgApiRequest('/auth/logout', { method: 'POST', body: {} }); } catch (error) { console.warn('Logout request failed:', error); }
+  window.__tgSessionUser = null;
   setMode('login');
-  showGate();
+  hideGate();
 });
 
 /* ----- البداية ----- */
 setMode('login');
-if (useFirebase) {
-  fb.onAuthStateChanged(auth, u => {
-    if (u && u.emailVerified) enter(u.email, u.uid, u.displayName, u.photoURL);
-    else showGate();
-  });
-} else {
-  const s = localStorage.getItem('gateSession');
-  let sp = null, sa = null;
-  try { sp = JSON.parse(localStorage.getItem('toryakProfile') || 'null'); sa = JSON.parse(localStorage.getItem('toryakAuth') || 'null'); } catch (_) {}
-  if (s && lUsers()[s]) enter(s, s, '', '');
-  else if (sp && sp.id && sa && sa.loggedIn) {
-    try { window.tgRenderAccount && window.tgRenderAccount(); } catch (_) {}
-    hideGate();
-    setTimeout(()=>{try{window.tgSyncAll&&window.tgSyncAll();}catch(e){console.warn('account sync',e);}},250);
-  }
-  else showGate();
+try {
+  const result = await window.tgApiRequest('/auth/me');
+  window.__tgSessionUser = result;
+  await enter(result.email, String(result.id), result.username, result.photo || '');
+} catch (_) {
+  hideGate();
 }
 </script>
 
-<script type="module" id="tg-cloud">
-/* ===== النشر المشترك بين كل المستخدمين (Firebase Firestore) ===== */
-const FS_URL='https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-let db=null,F=null,tried=false;
-async function init(){
-  if(db) return true; if(tried) return false;
-  if(window.__tgFB===undefined) await new Promise(r=>window.addEventListener('tg-fb-ready',r,{once:true}));
-  tried=true;
-  if(!window.__tgFB||!window.__tgFB.app) return false;
-  try{
-    F=await import(FS_URL);
-    db=F.getFirestore(window.__tgFB.app);
-    if(window.__tgFB.auth&&typeof window.__tgFB.auth.authStateReady==='function') await window.__tgFB.auth.authStateReady();
-    if(window.__tgFB.auth&&window.__tgFB.fb&&!window.__tgFB.auth.currentUser){
-      await window.__tgFB.fb.signInAnonymously(window.__tgFB.auth);
-    }
-    return true;
-  }catch(e){console.warn('Firestore',e);return false;}
-}
-const C=600000,LIM=25*1024*1024;
-const authUid=()=>window.__tgFB&&window.__tgFB.auth&&window.__tgFB.auth.currentUser?window.__tgFB.auth.currentUser.uid:'';
-function requireOwnerAuth(){
-  const user=window.__tgFB&&window.__tgFB.auth&&window.__tgFB.auth.currentUser;
-  if(!user||user.isAnonymous)throw new Error('requires-firebase-account');
-  return user.uid;
-}
-const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.readAsDataURL(blob);});
-const sig=b=>b?(b.size+':'+(b.type||'')+':'+(b.lastModified||0)):'';
-async function putBlob(key,blob,onProgress){
-  if(blob.size>LIM) throw new Error('too-large');
-  const n=Math.max(1,Math.ceil(blob.size/C));
-  let uploaded=0;
-  for(let i=0;i<n;i+=3){
-    await Promise.all(Array.from({length:Math.min(3,n-i)},(_,j)=>{const k=i+j;return b64(blob.slice(k*C,(k+1)*C)).then(d=>F.setDoc(F.doc(db,'chunks',key+'_'+k),{d,ownerUid:authUid()}));}));
-    for(let k=i;k<Math.min(n,i+3);k++) uploaded+=Math.max(0,Math.min(C,blob.size-k*C));
-    if(onProgress) onProgress(uploaded,blob.size);
-  }
-  return {key,n,size:blob.size,type:blob.type||'application/octet-stream',sig:sig(blob)};
-}
-async function getBlob(m){
-  const parts=[];
-  for(let i=0;i<m.n;i+=4){
-    const g=await Promise.all(Array.from({length:Math.min(4,m.n-i)},(_,j)=>F.getDoc(F.doc(db,'chunks',m.key+'_'+(i+j))).then(s=>fetch('data:application/octet-stream;base64,'+s.data().d).then(r=>r.blob()))));
-    parts.push(...g);
-  }
-  return new Blob(parts,{type:m.type});
-}
-async function delBlob(m){if(!m) return;for(let i=0;i<m.n;i++){try{await F.deleteDoc(F.doc(db,'chunks',m.key+'_'+i));}catch(_){}}}
-let namesCache={t:0,list:[]};
-const uidOf=o=>String(o||'').replace(/^email:/,'');
-async function claimName(name,id,owner){
-  const k=window.tgNameKey(name),ref=F.doc(db,'names',k),s=await F.getDoc(ref);
-  if(s.exists()&&s.data().id!==id) throw new Error('name-taken');
-  await F.setDoc(ref,{id,owner,name});return k;
-}
-async function releaseName(name,id){
-  try{const ref=F.doc(db,'names',window.tgNameKey(name)),s=await F.getDoc(ref);if(s.exists()&&s.data().id===id) await F.deleteDoc(ref);}catch(_){}
-}
 
-window.tgCloud={
-  ok:()=>init(),
-  canWrite:()=>!!(window.__tgFB&&window.__tgFB.auth&&window.__tgFB.auth.currentUser&&!window.__tgFB.auth.currentUser.isAnonymous),
-  async nameTaken(name,exceptId){
-    if(!await init()) return false;
-    const s=await F.getDoc(F.doc(db,'names',window.tgNameKey(name)));
-    return s.exists()&&s.data().id!==exceptId;
+
+<script type="module" id="tg-private-api">
+const api = window.tgApiRequest;
+const C = 600000, LIM = 25 * 1024 * 1024;
+const categories = { game: 'games', art: 'artIdeas', model: 'models' };
+const cloudErrorMessage = error => {
+  const code = String(error && (error.code || error.message) || '');
+  const messages = {
+    'authentication-required': 'سجّل الدخول للمتابعة.',
+    'invalid-credentials': 'البريد أو كلمة المرور غير صحيحة.',
+    'permission-denied': 'غير مسموح: يجب أن تكون مالك المشروع.',
+    'origin-rejected': 'رفض الخادم مصدر الطلب.',
+    'invalid-category': 'الفئة غير مسموحة. اختر المجسمات أو الألعاب أو الأفكار الفنية.',
+    'invalid-id': 'معرّف المشروع أو التعليق غير صالح.',
+    'invalid-input': 'تحقق من الحقول المطلوبة وحدود أطوالها.',
+    'project-not-found': 'المشروع المطلوب غير موجود.',
+    'name-taken': 'هذا الاسم مستخدم بالفعل. اختر اسمًا آخر.',
+    'asset upload is incomplete': 'لم يكتمل رفع ملفات المشروع. أعد المحاولة.',
+    'request-too-large': 'حجم الملف أو الطلب أكبر من الحد المسموح.',
+    'too-large': 'حجم الملف يتجاوز الحد الأقصى البالغ 25 ميغابايت.',
+    'invalid asset chunk': 'الملف فارغ أو تعذر رفع جزء منه. اختر ملفًا صالحًا وأعد المحاولة.',
+    'server-url-required': 'افتح الموقع من رابط الخادم على الجهاز المضيف، وليس من ملف HTML محلي.',
+    'network-error': 'تعذر الاتصال بالخادم. تحقق من اتصال الشبكة وحاول مجددًا.',
+    'server-error': 'حدث خطأ في الخادم. أعد المحاولة بعد قليل.'
+  };
+  if (code === 'not-project-owner' || code === 'not-art-owner') return 'غير مسموح: يجب أن تكون مالك المشروع.';
+  if (messages[code]) return messages[code];
+  if (error && error.status === 403) return 'رفض الخادم العملية. تحقق من ملكية المشروع.';
+  if (error && error.status === 409) return 'تعذر الحفظ بسبب تعارض في البيانات.';
+  return 'تعذر إكمال العملية. تحقق من اتصالك وحاول مجددًا.';
+};
+window.tgCloudErrorMessage = cloudErrorMessage;
+const requireOwnerAuth = () => {
+  if (!window.__tgSessionUser) throw new Error('authentication-required');
+  return String(window.__tgSessionUser.id);
+};
+const randomKey = () => {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
+};
+const cloudId = value => {
+  const id = String(value == null ? '' : value);
+  if (!id || id.length > 128 || id.includes('/')) throw new Error('invalid-id');
+  return id;
+};
+const requiredText = (value, max) => {
+  if (typeof value !== 'string' || !value.trim() || value.trim().length > max) throw new Error('invalid-input');
+  return value.trim();
+};
+const asBlob = async value => {
+  if (!value) return null;
+  if (value instanceof Blob) return value;
+  return (await fetch(String(value))).blob();
+};
+const toDataUrl = blob => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(String(reader.result));
+  reader.onerror = () => reject(reader.error || new Error('file-read-failed'));
+  reader.readAsDataURL(blob);
+});
+const putBlob = async (key, blob, onProgress) => {
+  if (!blob || !(blob instanceof Blob) || blob.size === 0) throw new Error('invalid-input');
+  if (blob.size > LIM) throw new Error('too-large');
+  key = cloudId(key);
+  const count = Math.max(1, Math.ceil(blob.size / C));
+  let uploaded = 0;
+  for (let index = 0; index < count; index++) {
+    const part = blob.slice(index * C, (index + 1) * C);
+    const encoded = String(await toDataUrl(part)).split(',')[1] || '';
+    await api('/chunks', { method: 'POST', body: { key, index, data: encoded } });
+    uploaded += part.size;
+    if (onProgress) onProgress(uploaded, blob.size);
+  }
+  return { key, n: count, size: blob.size, type: blob.type || 'application/octet-stream' };
+};
+const getBlob = async meta => {
+  if (!meta || typeof meta.key !== 'string' || !Number.isInteger(meta.n) || meta.n < 1 || meta.n > 64) throw new Error('invalid-id');
+  cloudId(meta.key);
+  const parts = [];
+  for (let index = 0; index < meta.n; index++) {
+    const response = await fetch(window.tgApiBaseUrl + '/chunks/' + encodeURIComponent(meta.key) + '/' + index, { credentials: 'include' });
+    if (!response.ok) {
+      const error = new Error(response.status === 404 ? 'asset-not-found' : 'network-error');
+      error.status = response.status;
+      throw error;
+    }
+    parts.push(await response.blob());
+  }
+  return new Blob(parts, { type: meta.type || 'application/octet-stream' });
+};
+const delBlob = async meta => {
+  if (!meta || !meta.key) return;
+  const result = await api('/chunks/' + encodeURIComponent(cloudId(meta.key)), { method: 'DELETE' });
+  return result.deleted;
+};
+const cleanBlobs = async metas => {
+  let failed = false;
+  for (const meta of (metas || []).filter(Boolean)) {
+    try { await delBlob(meta); } catch (error) { failed = true; console.error('File cleanup failed:', error); }
+  }
+  return failed;
+};
+const profileData = rec => {
+  const omit = new Set(['modelBlob', 'coverBlob', 'videoBlob', 'sourceBlob', 'extras', 'images']);
+  return Object.fromEntries(Object.entries(rec || {})
+    .filter(([key, value]) => !omit.has(key) && !(value instanceof Blob))
+    .map(([key, value]) => [key, key === 'ownerPhoto' && typeof value === 'string' ? value.slice(0, 60000) : value]));
+};
+const saveProject = async (category, rec, data) => {
+  const response = await api('/projects', {
+    method: 'POST',
+    body: { id: rec.id, category, data }
+  });
+  return response.data;
+};
+const getProject = async id => (await api('/projects/' + encodeURIComponent(cloudId(id)))).project;
+const nameKey = value => window.tgNameKey(String(value || ''));
+window.tgCloud = {
+  async saveUserProfile() {
+    const profile = window.__me ? window.__me() : {};
+    return api('/auth/profile', {
+      method: 'PATCH',
+      body: { username: profile.name || '', photo: profile.photo || '' }
+    });
   },
-  getBlob:m=>getBlob(m),
-  async searchNames(q){
-    if(!await init()) return [];
-    if(Date.now()-namesCache.t>10000){const s=await F.getDocs(F.collection(db,'names'));namesCache={t:Date.now(),list:s.docs.map(d=>d.data())};}
-    const k=window.tgNameKey(q);return namesCache.list.filter(n=>n&&n.name&&window.tgNameKey(n.name).includes(k));
+  ok: async () => { await api('/health'); return true; },
+  canWrite: () => !!window.__tgSessionUser,
+  async nameTaken(name, exceptId) {
+    return false;
   },
-  /* ---- الألعاب ---- */
-  async listGames(){
-    if(!await init()) return null;
-    const q=await F.getDocs(F.collection(db,'games'));return q.docs.map(d=>({id:d.id,data:d.data()}));
+  async searchNames(query) {
+    const result = await api('/names?q=' + encodeURIComponent(String(query || '')));
+    return result.names.map(item => ({
+      id: item.category === 'games' ? 'game-' + item.id : item.category === 'models' ? 'model-' + item.id : 'art-' + item.id,
+      projectId: item.id, name: item.name, category: item.category
+    }));
   },
-  async listArtIdeas(){
-    if(!await init()) return null;
-    const q=await F.getDocs(F.collection(db,'artIdeas'));return q.docs.map(d=>d.data());
+  getBlob,
+  async listGames() {
+    const result = await api('/projects?category=games');
+    return result.projects.map(data => ({ id: String(data.id), data }));
   },
-  async putArtIdea(rec,onProgress){
-    if(!await init()) throw new Error('no-cloud');
-    const ownerUid=requireOwnerAuth(),docRef=F.doc(db,'artIdeas',rec.id);
-    const oldSnap=await F.getDoc(docRef),old=oldSnap.exists()?oldSnap.data():null;
-    if(old&&old.ownerUid!==ownerUid)throw new Error('not-art-owner');
-    const images=[],total=rec.images.reduce((sum,image)=>sum+image.size,0);
-    let completed=0;
-    try{
-      for(let i=0;i<rec.images.length;i++){
-        const image=rec.images[i];
-        images.push(await putBlob(rec.id+'_image_'+i+'_'+Date.now(),image,uploaded=>{
-          if(onProgress) onProgress(completed+uploaded,total);
-        }));
-        completed+=image.size;
+  async listArtIdeas() {
+    return (await api('/projects?category=artIdeas')).projects;
+  },
+  async putArtIdea(rec, onProgress) {
+    requireOwnerAuth();
+    const title = requiredText(rec.title, 90), description = requiredText(rec.description, 800);
+    if (!Array.isArray(rec.images) || !rec.images.length) throw new Error('invalid-input');
+    let previous = null;
+    if (rec.id != null) {
+      try { previous = await getProject(rec.id); }
+      catch (error) { if (error.status !== 404) throw error; }
+    }
+    const uploaded = [];
+    let completed = 0;
+    const total = rec.images.reduce((sum, image) => sum + image.size, 0);
+    try {
+      const images = [];
+      for (let i = 0; i < rec.images.length; i++) {
+        const meta = await putBlob('art_' + Date.now() + '_' + randomKey(), rec.images[i], value => {
+          if (onProgress) onProgress(completed + value, total);
+        });
+        uploaded.push(meta); images.push(meta); completed += rec.images[i].size;
       }
-      const updatedAt=Date.now();
-      await F.setDoc(docRef,{
-        id:rec.id,title:rec.title,description:rec.description||'',owner:rec.owner||'',
-        ownerUid,ownerName:rec.ownerName||'',ownerPhoto:rec.ownerPhoto||'',
-        ownerJoined:Number(rec.ownerJoined)||0,createdAt:rec.createdAt||updatedAt,
-        updatedAt,images,imageNames:rec.imageNames||[],views:old?Number(old.views)||0:0
+      const oldImages = previous && previous.images || [];
+      const data = Object.assign(profileData(rec), {
+        title, name: title, description, images, imageNames: rec.imageNames || [],
+        views: Number(previous && previous.views || rec.views) || 0, createdAt: rec.createdAt || Date.now()
       });
-      if(old&&Array.isArray(old.images))await Promise.all(old.images.map(meta=>delBlob(meta)));
-      return {updatedAt,images};
-    }catch(error){
-      await Promise.all(images.map(meta=>delBlob(meta)));
+      const saved = await saveProject('artIdeas', rec, data);
+      return { updatedAt: Date.now(), images: saved.images || images, cleanupIncomplete: await cleanBlobs(oldImages) };
+    } catch (error) {
+      await cleanBlobs(uploaded);
       throw error;
     }
   },
-  async updateArtIdea(rec){
-    if(!await init())throw new Error('no-cloud');
-    const ownerUid=requireOwnerAuth(),ref=F.doc(db,'artIdeas',rec.id),snap=await F.getDoc(ref);
-    if(!snap.exists()||snap.data().ownerUid!==ownerUid)throw new Error('not-art-owner');
-    const updatedAt=Date.now();
-    await F.updateDoc(ref,{
-      title:rec.title,description:rec.description||'',owner:rec.owner||'',
-      ownerName:rec.ownerName||'',ownerPhoto:rec.ownerPhoto||'',updatedAt
+  async updateArtIdea(rec) {
+    requireOwnerAuth();
+    const previous = await getProject(rec.id);
+    const data = Object.assign({}, previous, profileData(rec), {
+      title: requiredText(rec.title, 90), name: requiredText(rec.title, 90),
+      description: requiredText(rec.description, 800)
     });
-    return {updatedAt};
+    await saveProject('artIdeas', rec, data);
+    return { updatedAt: Date.now() };
   },
-  async deleteArtIdea(id){
-    if(!await init())throw new Error('no-cloud');
-    const ownerUid=requireOwnerAuth(),ref=F.doc(db,'artIdeas',id),snap=await F.getDoc(ref);
-    if(!snap.exists())return;
-    const data=snap.data();
-    if(data.ownerUid!==ownerUid)throw new Error('not-art-owner');
-    const comments=await F.getDocs(F.collection(db,'artIdeas',id,'comments'));
-    const views=await F.getDocs(F.collection(db,'artIdeas',id,'views'));
-    await Promise.all([...comments.docs,...views.docs].map(item=>F.deleteDoc(item.ref)));
-    await F.deleteDoc(ref);
-    if(Array.isArray(data.images))await Promise.all(data.images.map(meta=>delBlob(meta)));
+  async deleteArtIdea(id) {
+    const record = await getProject(id);
+    await api('/projects/' + encodeURIComponent(cloudId(id)), { method: 'DELETE' });
+    return { cleanupIncomplete: await cleanBlobs(record.images || []) };
   },
-  async incrementArtView(id){
-    if(!await init()) return null;
-    const uid=authUid();
-    if(!uid)return null;
-    const ref=F.doc(db,'artIdeas',id),viewRef=F.doc(db,'artIdeas',id,'views',uid);
-    return F.runTransaction(db,async transaction=>{
-      const snap=await transaction.get(ref),view=await transaction.get(viewRef);
-      if(!snap.exists()) return null;
-      const current=Number(snap.data().views)||0;
-      if(view.exists())return current;
-      const views=current+1;
-      transaction.update(ref,{views});
-      transaction.set(viewRef,{uid,viewedAt:Date.now()});
-      return views;
-    });
+  async incrementArtView(id) {
+    if (!this.canWrite()) return null;
+    await api('/stats/' + encodeURIComponent(cloudId(id)), { method: 'POST', body: { view: true } });
+    const stats = (await api('/stats/' + encodeURIComponent(cloudId(id)))).stats;
+    return stats.vw.length;
   },
-  async putGame(rec){
-    if(!await init()) throw new Error('no-cloud');
-    const old=(await F.getDoc(F.doc(db,'games',rec.id))).data()||{},oc=old.cloud||{},cloud={};
-    await claimName(rec.name,rec.id,rec.owner);
-    if(old.name&&window.tgNameKey(old.name)!==window.tgNameKey(rec.name)) await releaseName(old.name,rec.id);
-    const up=async(role,blob)=>{
-      const o=oc[role];
-      if(!blob) return o||null;
-      if(o&&o.sig===sig(blob)) return o;
-      const m=await putBlob(rec.id+'_'+role+'_'+Date.now(),blob);
-      if(o) await delBlob(o);return m;
+  async putGame(rec) {
+    requireOwnerAuth();
+    const name = requiredText(rec.name, 90), description = requiredText(rec.description, 800);
+    const previous = Number.isInteger(Number(rec.id)) ? await api('/projects/' + encodeURIComponent(cloudId(rec.id))).then(r => r.project).catch(error => error.status === 404 ? null : Promise.reject(error)) : null;
+    const oldCloud = previous && previous.cloud || rec.cloud || {};
+    const cloud = {};
+    const uploaded = [], stale = [];
+    const upload = async (role, blob) => {
+      const old = oldCloud[role];
+      if (!blob) return old || null;
+      const meta = await putBlob('game_' + Date.now() + '_' + role + '_' + randomKey(), blob);
+      uploaded.push(meta); if (old) stale.push(old);
+      return meta;
     };
-    cloud.cover=await up('cover',rec.coverBlob);cloud.video=await up('video',rec.videoBlob);cloud.file=await up('file',rec.sourceBlob);
-    const ex=[],oe=oc.extras||[];
-    for(let i=0;i<(rec.extras||[]).length;i++){
-      const b=rec.extras[i],o=oe[i];
-      if(!b) {if(o) ex.push(o);continue;}
-      if(o&&o.sig===sig(b)) ex.push(o);else{const m=await putBlob(rec.id+'_x'+i+'_'+Date.now(),b);if(o) await delBlob(o);ex.push(m);}
+    try {
+      cloud.cover = await upload('cover', rec.coverBlob);
+      cloud.video = await upload('video', rec.videoBlob);
+      cloud.file = await upload('file', rec.sourceBlob);
+      cloud.extras = [];
+      for (let i = 0; i < (rec.extras || []).length; i++) {
+        const blob = rec.extras[i], old = (oldCloud.extras || [])[i];
+        if (!blob && old) cloud.extras.push(old);
+        else if (blob) {
+          const meta = await putBlob('game_' + Date.now() + '_extra_' + i + '_' + randomKey(), blob);
+          uploaded.push(meta); if (old) stale.push(old); cloud.extras.push(meta);
+        }
+      }
+      const data = Object.assign(profileData(rec), {
+        name, title: name, description, cloud, createdAt: rec.createdAt || Date.now()
+      });
+      const saved = await saveProject('games', rec, data);
+      return { updatedAt: Date.now(), cloud: saved.cloud || cloud, cleanupIncomplete: await cleanBlobs(stale) };
+    } catch (error) {
+      await cleanBlobs(uploaded);
+      throw error;
     }
-    cloud.extras=ex;
-    const updatedAt=Date.now();
-    await F.setDoc(F.doc(db,'games',rec.id),{id:rec.id,name:rec.name,description:rec.description||'',url:rec.url||'',fileName:rec.fileName||'',
-      owner:rec.owner||'',ownerUid:uidOf(rec.owner),ownerName:rec.ownerName||'',ownerPhoto:(rec.ownerPhoto||'').slice(0,60000),ownerJoined:rec.ownerJoined||0,
-      createdAt:rec.createdAt||updatedAt,updatedAt,cloud});
-    return {updatedAt,cloud};
   },
-  async deleteGame(rec){
-    if(!await init()) return;
-    const s=await F.getDoc(F.doc(db,'games',rec.id)),d=s.data();if(!d) return;
-    for(const k of ['cover','video','file']) await delBlob(d.cloud&&d.cloud[k]);
-    for(const m of (d.cloud&&d.cloud.extras)||[]) await delBlob(m);
-    try{const c=await F.getDocs(F.collection(db,'games',rec.id,'comments'));for(const x of c.docs) await F.deleteDoc(x.ref);}catch(_){}
-    try{await F.deleteDoc(F.doc(db,'stats',rec.id));}catch(_){}
-    await F.deleteDoc(F.doc(db,'games',rec.id));await releaseName(d.name,rec.id);
+  async deleteGame(rec) {
+    const record = await getProject(rec.id);
+    await api('/projects/' + encodeURIComponent(cloudId(rec.id)), { method: 'DELETE' });
+    const cloud = record.cloud || {};
+    return { cleanupIncomplete: await cleanBlobs([cloud.cover, cloud.video, cloud.file, ...(cloud.extras || [])]) };
   },
-  /* ---- التعليقات والعدادات ---- */
-  async putComment(c){
-    if(!await init()) return;
-    const ownerUid=requireOwnerAuth();
-    let image='';if(c.imageBlob) image=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result));f.readAsDataURL(c.imageBlob);});
-    if(image.length>900000) image='';
-    const art=!!c.artIdeaId,parentId=art?c.artIdeaId:c.gameId,group=art?'artIdeas':'games';
-    await F.setDoc(F.doc(db,group,parentId,'comments',c.id),{
-      id:c.id,...(art?{artIdeaId:parentId}:{gameId:parentId}),
-      name:c.name||'',owner:c.owner||'',ownerUid,text:c.text||'',image,createdAt:c.createdAt
+  async putComment(comment) {
+    requireOwnerAuth();
+    const kind = comment.modelId != null ? 'model' : comment.artIdeaId != null ? 'art' : comment.gameId != null ? 'game' : '';
+    if (!kind) throw new Error('invalid-category');
+    const projectId = cloudId(kind === 'model' ? comment.modelId : kind === 'art' ? comment.artIdeaId : comment.gameId);
+    let image = '';
+    if (comment.imageBlob) image = await toDataUrl(comment.imageBlob);
+    if (image.length > 900000) image = '';
+    await api('/comments', {
+      method: 'POST',
+      body: { project_id: projectId, text: requiredText(comment.text, 500), image }
     });
   },
-  async getComments(parentId,kind='game'){
-    if(!await init()) return null;
-    const art=kind==='art',group=art?'artIdeas':'games';
-    const q=await F.getDocs(F.collection(db,group,parentId,'comments'));
-    return Promise.all(q.docs.map(async d=>{const x=d.data();let imageBlob=null;if(x.image){try{imageBlob=await (await fetch(x.image)).blob();}catch(_){}}
-      return {id:x.id,...(art?{artIdeaId:parentId}:{gameId:parentId}),name:x.name,owner:x.owner,text:x.text,imageBlob,createdAt:x.createdAt};}));
+  async getComments(parentId, kind = 'game') {
+    if (!categories[kind]) throw new Error('invalid-category');
+    const result = await api('/comments?project_id=' + encodeURIComponent(cloudId(parentId)));
+    return Promise.all(result.comments.map(async item => ({
+      id: item.id,
+      ...(kind === 'model' ? { modelId: String(parentId) } : kind === 'art' ? { artIdeaId: String(parentId) } : { gameId: String(parentId) }),
+      name: item.name, owner: item.owner, text: item.text,
+      imageBlob: item.image ? await asBlob(item.image) : null,
+      createdAt: item.createdAt, createdAtServer: Date.parse(item.createdAtServer) || 0
+    })));
   },
-  async putStat(id,key,p){
-    if(!await init()) return;
-    const o={u:F.arrayUnion(key)};if(p.view) o.vw=F.arrayUnion(key);if(p.rate) o.r={[key]:p.rate};
-    await F.setDoc(F.doc(db,'stats',id),o,{merge:true});
+  async putStat(id, key, values) {
+    requireOwnerAuth();
+    await api('/stats/' + encodeURIComponent(cloudId(id)), {
+      method: 'POST', body: { view: !!values.view, rating: values.rate || null }
+    });
   },
-  async getStat(id){
-    if(!await init()) return null;
-    const s=await F.getDoc(F.doc(db,'stats',id));return s.exists()?s.data():null;
+  async getStat(id) {
+    return (await api('/stats/' + encodeURIComponent(cloudId(id)))).stats;
   },
-  /* ---- المجسمات ثلاثية الأبعاد ---- */
-  async putModel(rec){
-    if(!await init()) throw new Error('no-cloud');
-    await claimName(rec.name,String(rec.id),rec.owner);
-    const m=await putBlob('m'+rec.id+'_'+Date.now(),rec.modelBlob);
-    await F.setDoc(F.doc(db,'models',String(rec.id)),{id:String(rec.id),name:rec.name,description:rec.description||'',fileName:rec.fileName||'',modelExt:rec.modelExt||'glb',
-      owner:rec.owner||'',ownerUid:uidOf(rec.owner),ownerName:rec.ownerName||'',ownerPhoto:(rec.ownerPhoto||'').slice(0,60000),
-      frames:JSON.stringify(rec.animationFrames||[]),createdAt:rec.createdAt||new Date().toISOString(),cloud:{model:m}});
-    return m;
+  async putModel(rec) {
+    requireOwnerAuth();
+    const name = requiredText(rec.name, 90), description = requiredText(rec.description, 800);
+    const previous = Number.isInteger(Number(rec.id)) ? await api('/projects/' + encodeURIComponent(cloudId(rec.id))).then(r => r.project).catch(error => error.status === 404 ? null : Promise.reject(error)) : null;
+    const oldMeta = previous && previous.cloud && previous.cloud.model;
+    if (!rec.modelBlob && !oldMeta) throw new Error('invalid-input');
+    const model = rec.modelBlob ? await putBlob('model_' + Date.now() + '_' + randomKey(), rec.modelBlob) : oldMeta;
+    const data = Object.assign(profileData(rec), {
+      name, title: name, description, cloud: { model },
+      frames: JSON.stringify(rec.animationFrames || []), createdAt: rec.createdAt || new Date().toISOString()
+    });
+    try {
+      const saved = await saveProject('models', rec, data);
+      return { model: saved.cloud.model, updatedAt: Date.now(), cleanupIncomplete: oldMeta ? await cleanBlobs([oldMeta]) : false };
+    } catch (error) {
+      if (rec.modelBlob) await cleanBlobs([model]);
+      throw error;
+    }
   },
-  async deleteModel(id){
-    if(!await init()) return;
-    const s=await F.getDoc(F.doc(db,'models',String(id))),d=s.data();if(!d) return;
-    await delBlob(d.cloud&&d.cloud.model);await F.deleteDoc(F.doc(db,'models',String(id)));await releaseName(d.name,String(id));
+  async deleteModel(id) {
+    const record = await getProject(id);
+    await api('/projects/' + encodeURIComponent(cloudId(id)), { method: 'DELETE' });
+    return { cleanupIncomplete: await cleanBlobs([record.cloud && record.cloud.model]) };
   },
-  async listModels(){
-    if(!await init()) return null;
-    const q=await F.getDocs(F.collection(db,'models'));return q.docs.map(d=>d.data());
+  async listModels() {
+    return (await api('/projects?category=models')).projects;
   }
 };
-window.tgCloudDeleteModel=id=>{try{window.tgCloud.deleteModel(id).catch(e=>console.warn('cloud delete',e));}catch(_){}};
-window.dispatchEvent(new Event('toryak-cloud-ready'));
+window.tgCloudDeleteModel = id => window.tgCloud.deleteModel(id);
 
-/* مزامنة المجسمات: ما ينشره أي شخص يظهر عند الجميع */
-const IDBN='toryakProjectDB';
-const idb=(mode,fn)=>new Promise((res,rej)=>{const q=indexedDB.open(IDBN,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('projects')) q.result.createObjectStore('projects',{keyPath:'id'});};
-  q.onsuccess=()=>{const d=q.result,t=d.transaction('projects',mode),r=fn(t.objectStore('projects'));t.oncomplete=()=>{d.close();res(r&&r.result);};t.onerror=t.onabort=()=>{d.close();rej(t.error);};};q.onerror=()=>rej(q.error);});
-const lsProjects=()=>{try{return JSON.parse(localStorage.getItem('toryakProjects')||'[]');}catch(_){return [];}};
-let syncingM=false;
-async function syncModels(){
-  if(syncingM||!await init()) return;syncingM=true;
-  try{
-    const rem=await window.tgCloud.listModels();if(!rem) return;
-    let local=lsProjects(),changed=false;const rids=new Set(rem.map(d=>Number(d.id)));
-    for(const d of rem){
-      const id=Number(d.id);
-      try{
-        const cached=await idb('readonly',s=>s.get(id));
-        if(cached?.modelBlob?.size)continue;
-        const blob=await getBlob(d.cloud.model);
-        const frames=(()=>{try{return JSON.parse(d.frames||'[]');}catch(_){return [];}})();
-        await idb('readwrite',s=>s.put({id,name:d.name,description:d.description,fileName:d.fileName,modelExt:d.modelExt||'glb',modelBlob:blob,animationFrames:frames,createdAt:d.createdAt,owner:d.owner,ownerName:d.ownerName,ownerPhoto:d.ownerPhoto}));
-        local=lsProjects();
-        const localIndex=local.findIndex(p=>Number(p.id)===id);
-        const metadata={id,name:d.name,description:d.description,fileName:d.fileName,createdAt:d.createdAt,hasModel:true,animationFrames:frames,owner:d.owner,ownerName:d.ownerName,ownerPhoto:d.ownerPhoto,cloudSynced:true};
-        if(localIndex>=0)local[localIndex]={...local[localIndex],...metadata};
+const IDBN = 'toryakProjectDB';
+const idb = (mode, fn) => new Promise((resolve, reject) => {
+  const request = indexedDB.open(IDBN, 1);
+  request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains('projects')) request.result.createObjectStore('projects', { keyPath: 'id' }); };
+  request.onsuccess = () => {
+    const db = request.result, transaction = db.transaction('projects', mode), result = fn(transaction.objectStore('projects'));
+    transaction.oncomplete = () => { db.close(); resolve(result && result.result); };
+    transaction.onerror = transaction.onabort = () => { db.close(); reject(transaction.error); };
+  };
+  request.onerror = () => reject(request.error);
+});
+const localProjects = () => { try { return JSON.parse(localStorage.getItem('toryakProjects') || '[]'); } catch (_) { return []; } };
+let syncing = false;
+async function syncModels() {
+  if (syncing || !await window.tgCloud.ok()) return;
+  syncing = true;
+  try {
+    const remote = await window.tgCloud.listModels();
+    const ids = new Set(remote.map(project => Number(project.id)));
+    let local = localProjects(), changed = false;
+    for (const project of remote) {
+      const id = Number(project.id);
+      const cached = await idb('readonly', store => store.get(id));
+      if (cached && cached.modelBlob && cached.modelBlob.size) continue;
+      try {
+        const modelBlob = await getBlob(project.cloud.model);
+        let frames = [];
+        try { frames = JSON.parse(project.frames || '[]'); } catch (_) {}
+        await idb('readwrite', store => store.put({
+          id, name: project.name, description: project.description, fileName: project.fileName,
+          modelExt: project.modelExt || 'glb', modelBlob, animationFrames: frames,
+          createdAt: project.createdAt, owner: project.owner, ownerName: project.ownerName,
+          ownerPhoto: project.ownerPhoto
+        }));
+        local = localProjects();
+        const at = local.findIndex(item => Number(item.id) === id);
+        const metadata = {
+          id, name: project.name, description: project.description, fileName: project.fileName,
+          createdAt: project.createdAt, hasModel: true, animationFrames: frames,
+          owner: project.owner, ownerName: project.ownerName, ownerPhoto: project.ownerPhoto,
+          cloudSynced: true
+        };
+        if (at >= 0) local[at] = Object.assign({}, local[at], metadata);
         else local.unshift(metadata);
-        localStorage.setItem('toryakProjects',JSON.stringify(local.slice(0,200)));changed=true;
-      }catch(e){console.warn('model sync',e);}
+        localStorage.setItem('toryakProjects', JSON.stringify(local.slice(0, 200)));
+        changed = true;
+      } catch (error) { console.warn('Model download failed:', error); }
     }
-    local=lsProjects();
-    const me=(window.__me&&window.__me())||{};
-    for(const p of local.slice()){
-      if(p.cloudSynced&&!rids.has(Number(p.id))&&(!p.owner||p.owner===me.id)){ /* حذفه صاحبه */
-        local=local.filter(x=>Number(x.id)!==Number(p.id));try{await idb('readwrite',s=>s.delete(Number(p.id)));}catch(_){}changed=true;
+    const me = window.__me ? window.__me() : {};
+    local = localProjects();
+    for (const item of local.slice()) {
+      if (item.cloudSynced && !ids.has(Number(item.id)) && (!item.owner || item.owner === me.id)) {
+        local = local.filter(project => Number(project.id) !== Number(item.id));
+        try { await idb('readwrite', store => store.delete(Number(item.id))); } catch (_) {}
+        changed = true;
       }
     }
-    localStorage.setItem('toryakProjects',JSON.stringify(local));
-    /* رفع مجسماتي القديمة التي لم تُنشر بعد */
-    for(const p of local){
-      if(p.cloudSynced||rids.has(Number(p.id))||!p.hasModel||!window.tgCloud.canWrite()) continue;
-      if(p.owner&&p.owner!==me.id) continue;
-      try{
-        const r=await idb('readonly',s=>s.get(Number(p.id)));if(!r||!r.modelBlob) continue;
-        r.owner=me.id||'';r.ownerName=me.name||'';r.ownerPhoto=me.photo||'';
-        if(await window.tgCloud.nameTaken(r.name,String(r.id))) continue;
-        await window.tgCloud.putModel(r);p.owner=r.owner;p.ownerName=r.ownerName;p.ownerPhoto=r.ownerPhoto;p.cloudSynced=true;changed=true;
-        await idb('readwrite',s=>s.put(r));
-      }catch(e){console.warn('model upload',e);}
-    }
-    localStorage.setItem('toryakProjects',JSON.stringify(local));
-    if(window.tgRenderModels) window.tgRenderModels();
-  }finally{syncingM=false;}
+    if (changed) localStorage.setItem('toryakProjects', JSON.stringify(local));
+    if (window.tgRenderModels) window.tgRenderModels();
+  } finally { syncing = false; }
 }
-window.tgSyncModels=syncModels;
-async function syncAll(){
-  try{if(window.tgSyncGames) await window.tgSyncGames();}catch(e){console.warn(e);}
-  try{await syncModels();}catch(e){console.warn(e);}
+window.tgSyncModels = syncModels;
+async function syncAll() {
+  try { if (window.tgSyncGames) await window.tgSyncGames(); } catch (error) { console.warn('Game sync failed:', error); }
+  try { await syncModels(); } catch (error) { console.warn('Model sync failed:', error); }
+  try { if (window.tgSyncArtIdeas) await window.tgSyncArtIdeas(); } catch (error) { console.warn('Art Lab sync failed:', error); }
 }
-window.tgSyncAll=syncAll;
-window.tgAugmentSearch=async function(raw,kind){
-  raw=String(raw||'').trim();if(!raw||!window.tgCloud) return;
-  let list;try{list=await window.tgCloud.searchNames(raw);}catch(_){return;}
-  const panel=document.getElementById('mainSearchSuggestions'),input=document.getElementById('mainSearchBox');
-  if(!panel||!input||input.value.trim()!==raw) return;
-  const have=new Set(Array.from(panel.querySelectorAll('.main-search-suggestion-title')).map(e=>window.tgNameKey(e.textContent)));
-  const add=list.filter(n=>(String(n.id).startsWith('game-')?'game':'model')===kind&&!have.has(window.tgNameKey(n.name)));
-  if(!add.length) return;
-  panel.querySelectorAll('.main-search-suggestion-empty').forEach(e=>e.remove());
-  add.slice(0,5).forEach(n=>{
-    const b=document.createElement('button');b.type='button';b.className='main-search-suggestion';b.setAttribute('role','option');
-    const a=document.createElement('span');a.className='main-search-suggestion-title';a.textContent=n.name;
-    const s=document.createElement('span');s.className='main-search-suggestion-subtitle';s.textContent=kind==='game'?'لعبة منشورة من مستخدم آخر':'مجسم منشور من مستخدم آخر';
-    b.append(a,s);
-    b.addEventListener('click',async()=>{
-      input.value=n.name;panel.classList.remove('active');input.setAttribute('aria-expanded','false');
-      try{await syncAll();}catch(_){}
-      if(kind==='game'){window.toryakShowGamesPage&&window.toryakShowGamesPage(n.name);}else{window.tgShowModels&&window.tgShowModels(n.name,true);}
+window.tgSyncAll = syncAll;
+window.tgAugmentSearch = async function(raw, kind) {
+  raw = String(raw || '').trim();
+  if (!raw) return;
+  let items;
+  try { items = await window.tgCloud.searchNames(raw); } catch (_) { return; }
+  const panel = document.getElementById('mainSearchSuggestions'), input = document.getElementById('mainSearchBox');
+  if (!panel || !input || input.value.trim() !== raw) return;
+  const have = new Set(Array.from(panel.querySelectorAll('.main-search-suggestion-title')).map(element => window.tgNameKey(element.textContent)));
+  const add = items.filter(item => (item.category === 'games' ? 'game' : 'model') === kind && !have.has(window.tgNameKey(item.name)));
+  if (!add.length) return;
+  panel.querySelectorAll('.main-search-suggestion-empty').forEach(element => element.remove());
+  add.slice(0, 5).forEach(item => {
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'main-search-suggestion'; button.setAttribute('role', 'option');
+    const title = document.createElement('span'); title.className = 'main-search-suggestion-title'; title.textContent = item.name;
+    const subtitle = document.createElement('span'); subtitle.className = 'main-search-suggestion-subtitle'; subtitle.textContent = kind === 'game' ? 'لعبة منشورة من مستخدم آخر' : 'مجسم منشور من مستخدم آخر';
+    button.append(title, subtitle);
+    button.addEventListener('click', async () => {
+      input.value = item.name; panel.classList.remove('active'); input.setAttribute('aria-expanded', 'false');
+      try { await syncAll(); } catch (_) {}
+      if (kind === 'game') window.toryakShowGamesPage && window.toryakShowGamesPage(item.name);
+      else window.tgShowModels && window.tgShowModels(item.name, true);
     });
-    panel.appendChild(b);
+    panel.appendChild(button);
   });
-  panel.classList.add('active');input.setAttribute('aria-expanded','true');
+  panel.classList.add('active'); input.setAttribute('aria-expanded', 'true');
 };
-async function health(){
-  const chip=document.createElement('div');chip.id='tgCloudChip';
-  chip.style.cssText='position:fixed;bottom:12px;left:12px;z-index:9999;padding:6px 12px;border-radius:999px;font:12px Arial,sans-serif;background:rgba(0,0,0,.75);color:#fff;border:1px solid rgba(255,255,255,.3);cursor:pointer;transition:opacity .6s';
-  let ok=false,msg='';
-  if(!window.__tgFB) msg='النشر المشترك غير مفعّل: إعدادات Firebase غير مضبوطة داخل الملف، أو أنك سجّلت دخولًا محليًا بدون Firebase. بدونه ما يشوف الآخرون ما تنشره.';
-  else if(!await init()) msg='تعذر تحميل قاعدة البيانات Firestore. تحقق من الاتصال بالإنترنت.';
-  else{
-    try{await F.setDoc(F.doc(db,'health','ping'),{t:Date.now()});await F.getDoc(F.doc(db,'health','ping'));ok=true;msg='النشر المشترك يعمل.';}
-    catch(e){
-      const c=String(e&&e.code||'');const m=String(e&&e.message||'');
-      msg=c==='permission-denied'?'قواعد Firestore ترفض الوصول. الصق القواعد في Firestore ← Rules ثم اضغط Publish.'
-        :(c==='failed-precondition'||c==='not-found'||/does not exist|NOT_FOUND/i.test(m))?'لم تُنشأ قاعدة Firestore بعد. من Firebase: Build ← Firestore Database ← Create database.'
-        :c==='unavailable'?'تعذر الاتصال بـ Firestore (الإنترنت).':'خطأ في Firestore: '+(c||m);
-    }
-  }
-  chip.textContent=ok?'☁ النشر المشترك يعمل':'⚠ النشر المشترك لا يعمل (اضغط)';
-  chip.title=msg;chip.addEventListener('click',()=>alert(msg));
-  document.body.appendChild(chip);
-  if(ok) setTimeout(()=>{chip.style.opacity='0';setTimeout(()=>chip.remove(),700);},5000);
+async function health() {
+  const chip = document.getElementById('tgCloudChip');
+  if (chip) chip.remove();
+  try { await window.tgCloud.ok(); }
+  catch (error) { console.warn('Shared database connection unavailable:', error); }
 }
-function start(){health();syncAll();setInterval(syncAll,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden) syncAll();});}
-if(window.__tgEntered) start();else window.addEventListener('tg-entered',start,{once:true});
+async function start() {
+  await health();
+  syncAll();
+  setInterval(syncAll, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncAll(); });
+}
+window.dispatchEvent(new Event('toryak-cloud-ready'));
+if (window.__tgEntered) start();
+else window.addEventListener('tg-entered', start, { once: true });
 </script>
 
 </body>

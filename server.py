@@ -1,0 +1,716 @@
+from __future__ import annotations
+
+import base64
+import hashlib
+import hmac
+import json
+import logging
+import mimetypes
+import os
+import re
+import secrets
+import sqlite3
+import time
+from http import HTTPStatus
+from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qs, unquote, urlsplit
+
+from database import Database
+
+
+ROOT = Path(__file__).resolve().parent
+def _database_path() -> str:
+    is_railway = bool(
+        os.environ.get("RAILWAY_ENVIRONMENT_NAME")
+        or os.environ.get("RAILWAY_ENVIRONMENT")
+    )
+    volume_path = os.environ.get("RAILWAY_VOLUME_MOUNT_PATH")
+    if is_railway and not volume_path:
+        raise RuntimeError(
+            "Attach a Railway Volume before starting the SQLite service."
+        )
+    configured = os.environ.get("TG_DATABASE_PATH")
+    if configured:
+        if is_railway:
+            try:
+                Path(configured).resolve().relative_to(Path(volume_path).resolve())
+            except ValueError as error:
+                raise RuntimeError(
+                    "TG_DATABASE_PATH must be inside the attached Railway Volume."
+                ) from error
+        return configured
+    if volume_path:
+        return str(Path(volume_path) / "site_private.db")
+    return str(ROOT / "site_private.db")
+
+
+DATABASE = Database(_database_path())
+SITE_HTML = Path(
+    os.environ.get(
+        "TG_SITE_HTML_PATH",
+        str(ROOT / "index.html"),
+    )
+).resolve()
+PORT = int(os.environ.get("PORT") or os.environ.get("TG_PORT", "8000"))
+HOST = os.environ.get("TG_HOST", "0.0.0.0")
+MODEL_ROOT = (ROOT / "models").resolve()
+COOKIE_NAME = "tg_session"
+SESSION_SECONDS = 7 * 24 * 60 * 60
+MAX_JSON_BYTES = 2_500_000
+MAX_CHUNK_BYTES = 900_000
+ALLOWED_CATEGORIES = {"models", "games", "artIdeas"}
+ALLOWED_ORIGINS = {
+    origin.strip().rstrip("/")
+    for origin in os.environ.get(
+        "TG_ALLOWED_ORIGINS", "https://bfsgff.github.io"
+    ).split(",")
+    if origin.strip()
+}
+PASSWORD_ITERATIONS = 310_000
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+
+def _session_secret() -> bytes:
+    configured = os.environ.get("TG_SESSION_SECRET")
+    if configured:
+        return configured.encode("utf-8")
+    path = DATABASE.path.with_name("site_private.session-key")
+    if path.exists():
+        return path.read_bytes()
+    value = secrets.token_bytes(32)
+    path.write_bytes(value)
+    return value
+
+
+SESSION_SECRET = _session_secret()
+
+
+def _hash_password(password: str) -> str:
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), salt, PASSWORD_ITERATIONS
+    )
+    return "$".join(
+        (
+            "pbkdf2_sha256",
+            str(PASSWORD_ITERATIONS),
+            base64.urlsafe_b64encode(salt).decode("ascii"),
+            base64.urlsafe_b64encode(digest).decode("ascii"),
+        )
+    )
+
+
+def _verify_password(password: str, stored: str) -> bool:
+    try:
+        algorithm, iterations, salt_text, digest_text = stored.split("$", 3)
+        if algorithm != "pbkdf2_sha256":
+            return False
+        expected = base64.urlsafe_b64decode(digest_text.encode("ascii"))
+        actual = hashlib.pbkdf2_hmac(
+            "sha256",
+            password.encode("utf-8"),
+            base64.urlsafe_b64decode(salt_text.encode("ascii")),
+            int(iterations),
+        )
+        return hmac.compare_digest(actual, expected)
+    except (ValueError, TypeError):
+        return False
+
+
+def _make_session(user_id: int) -> str:
+    expires = int(time.time()) + SESSION_SECONDS
+    body = f"{user_id}.{expires}"
+    signature = hmac.new(SESSION_SECRET, body.encode("ascii"), hashlib.sha256).hexdigest()
+    return f"{body}.{signature}"
+
+
+def _verify_session(value: str) -> int | None:
+    try:
+        user_text, expiry_text, signature = value.split(".", 2)
+        user_id, expires = int(user_text), int(expiry_text)
+        body = f"{user_id}.{expires}"
+        expected = hmac.new(
+            SESSION_SECRET, body.encode("ascii"), hashlib.sha256
+        ).hexdigest()
+        if expires < int(time.time()) or not hmac.compare_digest(signature, expected):
+            return None
+        return user_id if user_id > 0 else None
+    except (ValueError, TypeError):
+        return None
+
+
+def _asset_specs(value: Any) -> list[dict[str, Any]]:
+    found: dict[str, int] = {}
+
+    def visit(item: Any) -> None:
+        if isinstance(item, dict):
+            key, count = item.get("key"), item.get("n")
+            if isinstance(key, str) and isinstance(count, int) and not isinstance(count, bool):
+                if key in found and found[key] != count:
+                    raise ValueError("conflicting asset metadata")
+                found[key] = count
+            for child in item.values():
+                visit(child)
+        elif isinstance(item, list):
+            for child in item:
+                visit(child)
+
+    visit(value)
+    if len(found) > 128:
+        raise ValueError("too many assets")
+    return [{"key": key, "n": count} for key, count in found.items()]
+
+
+def _project_response(project: dict[str, Any]) -> dict[str, Any]:
+    data = dict(project.get("data") or {})
+    owner_uid = int(project["user_id"])
+    client_id = project.get("client_id")
+    if client_id is None:
+        client_id = str(project["id"])
+    if isinstance(client_id, str) and client_id.isdigit():
+        client_id = int(client_id)
+    data.update(
+        {
+            "id": client_id,
+            "name": project["title"],
+            "title": project["title"],
+            "description": project["description"],
+            "category": project["category"],
+            "owner": f"email:{owner_uid}",
+            "ownerUid": str(owner_uid),
+            "ownerName": project["username"],
+            "createdAtServer": project.get("published_at") or project.get("created_at"),
+            "updatedAt": project.get("updated_at"),
+        }
+    )
+    data.setdefault("createdAt", project.get("created_at"))
+    return data
+
+
+def _resolve_project_id(client_id: str) -> int | None:
+    if not client_id or len(client_id) > 128 or "/" in client_id:
+        raise ValueError("invalid-id")
+    project_id = DATABASE.get_project_id_by_client_id(client_id)
+    if project_id is not None:
+        return project_id
+    if client_id.isdigit():
+        project_id = int(client_id)
+        if DATABASE.get_project(project_id) is not None:
+            return project_id
+    return None
+
+
+class SiteHandler(BaseHTTPRequestHandler):
+    server_version = "PrivateSite/1.0"
+
+    def log_message(self, fmt: str, *args: Any) -> None:
+        logging.info("%s - %s", self.client_address[0], fmt % args)
+
+    def _send_json(
+        self, status: int, value: dict[str, Any], cookie: str | None = None
+    ) -> None:
+        body = json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self._send_cors_headers()
+        if cookie:
+            self.send_header("Set-Cookie", cookie)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_cors_headers(self) -> None:
+        origin = self.headers.get("Origin", "").rstrip("/")
+        if origin in ALLOWED_ORIGINS:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Access-Control-Allow-Credentials", "true")
+            self.send_header("Vary", "Origin")
+
+    def _send_error(self, status: int, code: str) -> None:
+        self._send_json(status, {"error": code})
+
+    def _send_file(self, path: Path) -> None:
+        body = path.read_bytes()
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_model_asset(self, request_path: str) -> None:
+        asset = (ROOT / unquote(request_path).lstrip("/")).resolve()
+        try:
+            asset.relative_to(MODEL_ROOT)
+        except ValueError:
+            self._send_error(HTTPStatus.NOT_FOUND, "not-found")
+            return
+        if not asset.is_file():
+            self._send_error(HTTPStatus.NOT_FOUND, "not-found")
+            return
+        body = asset.read_bytes()
+        self.send_response(HTTPStatus.OK)
+        self.send_header(
+            "Content-Type",
+            mimetypes.guess_type(str(asset))[0] or "application/octet-stream",
+        )
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "public, max-age=3600")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self._send_cors_headers()
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _read_json(self, maximum: int = MAX_JSON_BYTES) -> dict[str, Any]:
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError as exc:
+            raise ValueError("invalid-json") from exc
+        if length <= 0 or length > maximum:
+            raise ValueError("request-too-large" if length > maximum else "invalid-json")
+        try:
+            value = json.loads(self.rfile.read(length))
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            raise ValueError("invalid-json") from exc
+        if not isinstance(value, dict):
+            raise ValueError("invalid-json")
+        return value
+
+    def _session_user(self) -> dict[str, Any] | None:
+        cookie = SimpleCookie()
+        cookie.load(self.headers.get("Cookie", ""))
+        morsel = cookie.get(COOKIE_NAME)
+        user_id = _verify_session(morsel.value) if morsel else None
+        if user_id is None:
+            return None
+        user = DATABASE.get_user(user_id)
+        return user if user and user["is_active"] else None
+
+    def _require_user(self) -> dict[str, Any]:
+        user = self._session_user()
+        if user is None:
+            raise PermissionError("authentication-required")
+        return user
+
+    def _check_origin(self) -> None:
+        origin = self.headers.get("Origin")
+        if not origin:
+            return
+        parsed = urlsplit(origin)
+        expected_host = self.headers.get("Host", "").lower()
+        same_origin = (
+            parsed.netloc.lower() == expected_host
+            and parsed.scheme in {"http", "https"}
+        )
+        if not same_origin and origin.rstrip("/") not in ALLOWED_ORIGINS:
+            raise PermissionError("origin-rejected")
+
+    def do_OPTIONS(self) -> None:
+        origin = self.headers.get("Origin", "").rstrip("/")
+        if origin not in ALLOWED_ORIGINS:
+            self._send_error(HTTPStatus.FORBIDDEN, "origin-rejected")
+            return
+        self.send_response(HTTPStatus.NO_CONTENT)
+        self._send_cors_headers()
+        self.send_header(
+            "Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS"
+        )
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Max-Age", "600")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _dispatch_exception(self, error: Exception) -> None:
+        if isinstance(error, PermissionError):
+            status = HTTPStatus.FORBIDDEN
+            code = str(error) or "forbidden"
+        elif isinstance(error, LookupError):
+            status = HTTPStatus.NOT_FOUND
+            code = str(error) or "not-found"
+        elif isinstance(error, ValueError):
+            code = str(error) or "invalid-input"
+            status = HTTPStatus.REQUEST_ENTITY_TOO_LARGE if code == "request-too-large" else HTTPStatus.BAD_REQUEST
+        elif isinstance(error, sqlite3.IntegrityError):
+            status = HTTPStatus.CONFLICT
+            code = "record-conflict"
+        else:
+            logging.exception("API request failed", exc_info=error)
+            status = HTTPStatus.INTERNAL_SERVER_ERROR
+            code = "server-error"
+        self._send_error(status, code)
+
+    def do_GET(self) -> None:
+        parsed = urlsplit(self.path)
+        path = parsed.path
+        try:
+            if path in {"/", "/index.html"}:
+                if not SITE_HTML.is_file():
+                    self._send_error(HTTPStatus.NOT_FOUND, "site-file-not-found")
+                    return
+                self._send_file(SITE_HTML)
+                return
+            if path == "/api/health":
+                self._send_json(HTTPStatus.OK, {"ok": True})
+                return
+            if path == "/api/auth/me":
+                user = self._session_user()
+                if user is None:
+                    self._send_error(HTTPStatus.UNAUTHORIZED, "authentication-required")
+                    return
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "id": user["id"],
+                        "email": user["email"],
+                        "username": user["username"],
+                        "photo": user["profile_photo"] or "",
+                    },
+                )
+                return
+            if path == "/api/projects":
+                category = parse_qs(parsed.query).get("category", [None])[0]
+                projects = DATABASE.list_public_project_records(category)
+                self._send_json(
+                    HTTPStatus.OK,
+                    {"projects": [_project_response(project) for project in projects]},
+                )
+                return
+            if path == "/api/names":
+                query = parse_qs(parsed.query).get("q", [""])[0].strip().lower()
+                projects = DATABASE.list_public_project_records()
+                names = [
+                    {
+                        "id": _project_response(project)["id"],
+                        "name": project["title"],
+                        "category": project["category"],
+                    }
+                    for project in projects
+                    if query in project["title"].lower()
+                ][:30]
+                self._send_json(HTTPStatus.OK, {"names": names})
+                return
+            if path == "/api/comments":
+                query = parse_qs(parsed.query)
+                client_id = query.get("project_id", [""])[0]
+                project_id = _resolve_project_id(client_id)
+                if project_id is None or DATABASE.get_public_project_record(project_id) is None:
+                    raise LookupError("project-not-found")
+                comments = DATABASE.list_project_comments(project_id)
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "comments": [
+                            {
+                                "id": str(comment["id"]),
+                                "gameId": project_id,
+                                "name": comment["username"],
+                                "owner": f"email:{comment['user_id']}",
+                                "text": comment["text"],
+                                "image": comment["image"] or "",
+                                "createdAt": comment["created_at"],
+                                "createdAtServer": comment["created_at"],
+                            }
+                            for comment in comments
+                        ]
+                    },
+                )
+                return
+            if path.startswith("/api/projects/"):
+                project_id = _resolve_project_id(unquote(path.rsplit("/", 1)[1]))
+                if project_id is None:
+                    raise LookupError("project-not-found")
+                project = DATABASE.get_public_project_record(project_id)
+                if project is None:
+                    raise LookupError("project-not-found")
+                self._send_json(HTTPStatus.OK, {"project": _project_response(project)})
+                return
+            if path.startswith("/api/stats/"):
+                project_id = _resolve_project_id(unquote(path.rsplit("/", 1)[1]))
+                if project_id is None:
+                    raise LookupError("project-not-found")
+                if DATABASE.get_public_project_record(project_id) is None:
+                    raise LookupError("project-not-found")
+                stats = DATABASE.get_project_stats(project_id)
+                if stats is None:
+                    raise LookupError("project-not-found")
+                self._send_json(HTTPStatus.OK, {"stats": stats})
+                return
+            if path.startswith("/api/chunks/"):
+                _, _, _, key, index_text = path.split("/", 4)
+                chunk = DATABASE.get_project_chunk(
+                    unquote(key), int(index_text),
+                    (self._session_user() or {}).get("id"),
+                )
+                if chunk is None:
+                    raise LookupError("asset-not-found")
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "application/octet-stream")
+                self.send_header("Content-Length", str(len(chunk)))
+                self.send_header("Cache-Control", "public, max-age=3600")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                self.wfile.write(chunk)
+                return
+            if path.startswith("/models/"):
+                self._send_model_asset(path)
+                return
+            self._send_error(HTTPStatus.NOT_FOUND, "not-found")
+        except (ValueError, PermissionError, LookupError, sqlite3.IntegrityError) as error:
+            self._dispatch_exception(error)
+        except Exception as error:
+            self._dispatch_exception(error)
+
+    def do_POST(self) -> None:
+        path = urlsplit(self.path).path
+        try:
+            self._check_origin()
+            if path == "/api/auth/register":
+                body = self._read_json()
+                email = body.get("email")
+                password = body.get("password")
+                if not isinstance(email, str) or not re.fullmatch(
+                    r"[^\s@]+@[^\s@]+\.[^\s@]+", email.strip()
+                ):
+                    raise ValueError("invalid-email")
+                email = email.strip().lower()
+                if not isinstance(password, str) or not 10 <= len(password) <= 256:
+                    raise ValueError("weak-password")
+                username_base = re.sub(r"[^a-zA-Z0-9_-]", "", email.split("@")[0])[:20]
+                username = (username_base or "member") + "-" + secrets.token_hex(3)
+                user_id = DATABASE.create_user(
+                    username, email, _hash_password(password)
+                )
+                self._send_json(
+                    HTTPStatus.CREATED,
+                    {"id": user_id, "email": email, "username": username, "photo": ""},
+                    self._session_cookie(user_id),
+                )
+                return
+            if path == "/api/auth/login":
+                body = self._read_json()
+                email = body.get("email")
+                password = body.get("password")
+                if not isinstance(email, str) or not isinstance(password, str):
+                    raise ValueError("invalid-input")
+                user = DATABASE.get_user_by_email(email)
+                if (
+                    not user
+                    or not user["is_active"]
+                    or not _verify_password(password, user["password_hash"])
+                ):
+                    self._send_error(HTTPStatus.UNAUTHORIZED, "invalid-credentials")
+                    return
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "id": user["id"],
+                        "email": user["email"],
+                        "username": user["username"],
+                        "photo": user["profile_photo"] or "",
+                    },
+                    self._session_cookie(user["id"]),
+                )
+                return
+            if path == "/api/auth/logout":
+                self._send_json(
+                    HTTPStatus.OK,
+                    {"ok": True},
+                    f"{COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict",
+                )
+                return
+            if path == "/api/projects":
+                user = self._require_user()
+                body = self._read_json()
+                category = body.get("category")
+                if category not in ALLOWED_CATEGORIES:
+                    raise ValueError("invalid-category")
+                supplied = body.get("data")
+                if not isinstance(supplied, dict):
+                    raise ValueError("invalid-input")
+                client_id_value = body.get("id")
+                if isinstance(client_id_value, bool) or client_id_value is None:
+                    client_id = secrets.token_urlsafe(18)
+                elif isinstance(client_id_value, (str, int)):
+                    client_id = str(client_id_value)
+                else:
+                    raise ValueError("invalid-id")
+                if not client_id or len(client_id) > 128 or "/" in client_id:
+                    raise ValueError("invalid-id")
+                title = supplied.get("title") if category == "artIdeas" else supplied.get("name")
+                description = supplied.get("description")
+                payload = dict(supplied)
+                payload.update(
+                    {
+                        "name": title,
+                        "title": title,
+                        "description": description,
+                        "category": category,
+                        "owner": f"email:{user['id']}",
+                        "ownerUid": str(user["id"]),
+                        "ownerName": user["username"],
+                    }
+                )
+                project_id = _resolve_project_id(client_id)
+                asset_specs = _asset_specs(payload)
+                project_id = DATABASE.save_published_project(
+                    user["id"],
+                    title,
+                    description,
+                    category,
+                    json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+                    asset_specs,
+                    project_id,
+                    body.get("website_url"),
+                    body.get("repository_url"),
+                    client_id,
+                )
+                project = DATABASE.get_public_project_record(project_id)
+                self._send_json(
+                    HTTPStatus.OK,
+                    {"id": project_id, "data": _project_response(project)},
+                )
+                return
+            if path == "/api/comments":
+                user = self._require_user()
+                body = self._read_json()
+                client_id = body.get("project_id")
+                if isinstance(client_id, int) and not isinstance(client_id, bool):
+                    client_id = str(client_id)
+                if not isinstance(client_id, str):
+                    raise ValueError("invalid-id")
+                project_id = _resolve_project_id(client_id)
+                if project_id is None:
+                    raise LookupError("project-not-found")
+                project = DATABASE.get_public_project_record(project_id)
+                if project is None:
+                    raise LookupError("project-not-found")
+                image = body.get("image") or None
+                comment_id = DATABASE.add_comment(
+                    project_id, user["id"], body.get("text"), image
+                )
+                self._send_json(HTTPStatus.CREATED, {"id": comment_id})
+                return
+            if path == "/api/chunks":
+                user = self._require_user()
+                body = self._read_json(MAX_CHUNK_BYTES + 2048)
+                key, index, encoded = body.get("key"), body.get("index"), body.get("data")
+                if not isinstance(encoded, str):
+                    raise ValueError("invalid asset chunk")
+                try:
+                    data = base64.b64decode(encoded, validate=True)
+                except (ValueError, TypeError) as error:
+                    raise ValueError("invalid asset chunk") from error
+                DATABASE.upload_project_chunk(user["id"], key, index, data)
+                self._send_json(HTTPStatus.CREATED, {"ok": True})
+                return
+            if path.startswith("/api/stats/"):
+                user = self._require_user()
+                project_id = _resolve_project_id(unquote(path.rsplit("/", 1)[1]))
+                if project_id is None:
+                    raise LookupError("project-not-found")
+                body = self._read_json()
+                DATABASE.save_project_stat(
+                    project_id,
+                    user["id"],
+                    body.get("rating"),
+                    bool(body.get("view")),
+                )
+                self._send_json(HTTPStatus.OK, {"ok": True})
+                return
+            self._send_error(HTTPStatus.NOT_FOUND, "not-found")
+        except (ValueError, PermissionError, LookupError, sqlite3.IntegrityError) as error:
+            self._dispatch_exception(error)
+        except Exception as error:
+            self._dispatch_exception(error)
+
+    def do_DELETE(self) -> None:
+        path = urlsplit(self.path).path
+        try:
+            self._check_origin()
+            user = self._require_user()
+            if path.startswith("/api/projects/"):
+                project_id = _resolve_project_id(unquote(path.rsplit("/", 1)[1]))
+                if project_id is None:
+                    raise LookupError("project-not-found")
+                DATABASE.delete_project(project_id, user["id"])
+                self._send_json(HTTPStatus.OK, {"ok": True})
+                return
+            if path.startswith("/api/chunks/"):
+                key = unquote(path.rsplit("/", 1)[1])
+                deleted = DATABASE.delete_project_chunks(user["id"], key)
+                self._send_json(HTTPStatus.OK, {"deleted": deleted})
+                return
+            self._send_error(HTTPStatus.NOT_FOUND, "not-found")
+        except (ValueError, PermissionError, LookupError, sqlite3.IntegrityError) as error:
+            self._dispatch_exception(error)
+        except Exception as error:
+            self._dispatch_exception(error)
+
+    def do_PATCH(self) -> None:
+        path = urlsplit(self.path).path
+        try:
+            self._check_origin()
+            if path != "/api/auth/profile":
+                self._send_error(HTTPStatus.NOT_FOUND, "not-found")
+                return
+            user = self._require_user()
+            body = self._read_json()
+            profile = DATABASE.update_user_profile(
+                user["id"], body.get("username"), body.get("photo") or None
+            )
+            self._send_json(
+                HTTPStatus.OK,
+                {
+                    "id": profile["id"],
+                    "email": profile["email"],
+                    "username": profile["username"],
+                    "photo": profile["profile_photo"] or "",
+                },
+            )
+        except (ValueError, PermissionError, LookupError, sqlite3.IntegrityError) as error:
+            self._dispatch_exception(error)
+        except Exception as error:
+            self._dispatch_exception(error)
+
+    def _session_cookie(self, user_id: int) -> str:
+        cross_site = bool(
+            os.environ.get("RAILWAY_ENVIRONMENT_NAME")
+            or os.environ.get("RAILWAY_ENVIRONMENT")
+        )
+        same_site = "None" if cross_site else "Strict"
+        secure = (
+            "; Secure"
+            if os.environ.get("TG_COOKIE_SECURE") == "1"
+            or cross_site
+            else ""
+        )
+        return (
+            f"{COOKIE_NAME}={_make_session(user_id)}; Path=/; "
+            f"Max-Age={SESSION_SECONDS}; HttpOnly; SameSite={same_site}{secure}"
+        )
+
+
+def main() -> None:
+    if not SITE_HTML.is_file():
+        raise FileNotFoundError(
+            f"Site HTML was not found at {SITE_HTML}. "
+            "Set TG_SITE_HTML_PATH to the page file."
+        )
+    server = ThreadingHTTPServer((HOST, PORT), SiteHandler)
+    logging.info("Serving %s and SQLite API on %s:%s", SITE_HTML, HOST, PORT)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        logging.info("Server stopped.")
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

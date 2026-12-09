@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!database.py
+!server.py
+!index.html
+!models
+!models/**
