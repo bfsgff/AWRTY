@@ -156,6 +156,89 @@ class ServerAuthTests(unittest.TestCase):
         reopened = Database(server.DATABASE.path)
         self.assertEqual(reopened.get_user(user["id"])["is_active"], 1)
 
+    def test_imported_account_can_only_login_after_one_time_password_reset(self) -> None:
+        user_id = server.DATABASE.create_imported_user(
+            "legacy-user", "legacy@example.com", "unusable-password-hash"
+        )
+        sent = []
+
+        def capture_email(email, username, token, settings):
+            sent.append((email, username, token, settings))
+
+        request = json.dumps({"email": "legacy@example.com"}).encode()
+        with (
+            patch.object(server, "_smtp_settings", return_value=("smtp.test", 587, "from@example.com", "user", "secret", "starttls")),
+            patch.object(server, "_send_password_reset_email", side_effect=capture_email),
+        ):
+            status, _, body = self.request(
+                "POST",
+                "/api/auth/request-password-reset",
+                request,
+                "application/json",
+            )
+
+        self.assertEqual(status, 202)
+        self.assertEqual(json.loads(body), {"ok": True})
+        self.assertEqual(len(sent), 1)
+        token = sent[0][2]
+        self.assertEqual(server.DATABASE.get_user(user_id)["is_active"], 0)
+
+        with self.assertLogs(level="INFO") as captured:
+            status, _, prompt = self.request(
+                "GET", "/api/auth/reset-password?" + urlencode({"token": token})
+            )
+        self.assertEqual(status, 200)
+        self.assertIn(b'name="password"', prompt)
+        self.assertNotIn(token, "\n".join(captured.output))
+        self.assertIn("[redacted]", "\n".join(captured.output))
+
+        form = urlencode(
+            {"token": token, "password": "a-new-strong-password", "confirm": "a-new-strong-password"}
+        ).encode("ascii")
+        status, _, result = self.request(
+            "POST",
+            "/api/auth/reset-password",
+            form,
+            "application/x-www-form-urlencoded",
+        )
+        self.assertEqual(status, 200)
+        self.assertIn("تم تحديث كلمة المرور", result.decode("utf-8"))
+        self.assertEqual(server.DATABASE.get_user(user_id)["is_active"], 1)
+
+        status, _, result = self.request(
+            "POST",
+            "/api/auth/reset-password",
+            form,
+            "application/x-www-form-urlencoded",
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("تعذر تحديث كلمة المرور", result.decode("utf-8"))
+
+        login = json.dumps(
+            {"email": "legacy@example.com", "password": "a-new-strong-password"}
+        ).encode()
+        status, headers, body = self.request(
+            "POST", "/api/auth/login", login, "application/json"
+        )
+        self.assertEqual(status, 200)
+        self.assertIn("tg_session=", headers["Set-Cookie"])
+        self.assertEqual(json.loads(body)["id"], user_id)
+
+    def test_password_reset_email_contains_first_party_reset_link(self) -> None:
+        with patch.object(server, "_send_email_message") as deliver:
+            server._send_password_reset_email(
+                "person@example.com",
+                "person",
+                "single-use-token",
+                ("smtp.example.com", 587, "site@example.com", None, None, "starttls"),
+            )
+        message = deliver.call_args.args[0]
+        self.assertEqual(message["To"], "person@example.com")
+        self.assertIn(
+            "https://awrty-production.up.railway.app/api/auth/reset-password?token=single-use-token",
+            message.get_content(),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

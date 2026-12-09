@@ -96,6 +96,59 @@ class DatabaseTests(unittest.TestCase):
         )
         self.assertIsNotNone(result)
 
+    def test_password_reset_is_rate_limited_one_time_and_activates_imported_user(self) -> None:
+        user_id = self.database.create_imported_user(
+            "legacy-user", "legacy@example.com", "unusable-password-hash"
+        )
+        self.assertEqual(self.database.get_user(user_id)["is_active"], 0)
+
+        first_hash = hashlib.sha256(b"first-reset").hexdigest()
+        reset = self.database.refresh_password_reset(
+            "legacy@example.com", first_hash, expires_at=2000, now=1000
+        )
+        self.assertEqual(reset["id"], user_id)
+        self.assertIsNone(
+            self.database.refresh_password_reset(
+                "legacy@example.com",
+                hashlib.sha256(b"too-soon").hexdigest(),
+                expires_at=3000,
+                now=1059,
+            )
+        )
+
+        second_hash = hashlib.sha256(b"second-reset").hexdigest()
+        self.assertIsNotNone(
+            self.database.refresh_password_reset(
+                "legacy@example.com", second_hash, expires_at=3000, now=1060
+            )
+        )
+        self.assertFalse(
+            self.database.complete_password_reset(
+                second_hash, "new-password-hash", now=3000
+            )
+        )
+        self.assertEqual(self.database.get_user(user_id)["is_active"], 0)
+
+        third_hash = hashlib.sha256(b"third-reset").hexdigest()
+        self.database.refresh_password_reset(
+            "legacy@example.com", third_hash, expires_at=4000, now=3100
+        )
+        self.assertTrue(
+            self.database.complete_password_reset(
+                third_hash, "new-password-hash", now=3200
+            )
+        )
+        self.assertEqual(
+            self.database.get_user_by_email("legacy@example.com")["password_hash"],
+            "new-password-hash",
+        )
+        self.assertEqual(self.database.get_user(user_id)["is_active"], 1)
+        self.assertFalse(
+            self.database.complete_password_reset(
+                third_hash, "another-password-hash", now=3300
+            )
+        )
+
     def test_v5_database_migrates_verification_table_without_losing_users(self) -> None:
         with self.database._connect() as connection:
             connection.execute("DROP TABLE email_verifications")
@@ -105,11 +158,17 @@ class DatabaseTests(unittest.TestCase):
 
         self.assertEqual(migrated.get_user(self.user_id)["email"], "alice@example.com")
         with migrated._connect() as connection:
-            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 6)
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 7)
             self.assertIsNotNone(
                 connection.execute(
                     "SELECT 1 FROM sqlite_master "
                     "WHERE type='table' AND name='email_verifications'"
+                ).fetchone()
+            )
+            self.assertIsNotNone(
+                connection.execute(
+                    "SELECT 1 FROM sqlite_master "
+                    "WHERE type='table' AND name='password_resets'"
                 ).fetchone()
             )
         self.assertEqual(
@@ -439,7 +498,7 @@ class DatabaseTests(unittest.TestCase):
         migrated = Database(legacy_path)
 
         with migrated._connect() as connection:
-            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 6)
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 7)
             self.assertIn(
                 "image",
                 {row["name"] for row in connection.execute("PRAGMA table_info(comments)")},
@@ -462,7 +521,7 @@ class DatabaseTests(unittest.TestCase):
         backups = list(Path(self.temp_dir.name).glob("v3.db.pre-v*-*.bak"))
         self.assertEqual(
             {path.name.split(".pre-v", 1)[1].split("-", 1)[0] for path in backups},
-            {"5", "6"},
+            {"5", "6", "7"},
         )
 
     def test_user_profile_updates_are_validated_and_persisted(self) -> None:
